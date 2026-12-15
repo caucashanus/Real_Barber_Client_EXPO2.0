@@ -117,6 +117,8 @@ function ShopProductDetailScreenLoaded({ productId }: { productId: string }) {
   const [reviewsPagination, setReviewsPagination] =
     useState<ShopProductReviewsPagination | null>(null);
   const [reviewsLoadingMore, setReviewsLoadingMore] = useState(false);
+  /** Poukaz → Gift Studio: nepřepínat na „produkt se nepodařilo načíst“. */
+  const [giftStudioHandoff, setGiftStudioHandoff] = useState(false);
   const purchase = useShopProductDetailState(product);
 
   const fetchAllProductReviews = useCallback(
@@ -184,6 +186,8 @@ function ShopProductDetailScreenLoaded({ productId }: { productId: string }) {
     if (!apiToken || !productId) return;
     setLoading(true);
     setError(null);
+    setGiftStudioHandoff(false);
+    let handoffToGiftStudio = false;
     try {
       const detail = await crm.shop.getProductDetail(productId, 4);
       if (!detail?.product) {
@@ -193,7 +197,9 @@ function ShopProductDetailScreenLoaded({ productId }: { productId: string }) {
       }
 
       if (hasShopVoucherPresentation(detail.product) || !isShopMerchProduct(detail.product)) {
-        openGiftStudioWebView({ productId: detail.product.id });
+        handoffToGiftStudio = true;
+        setGiftStudioHandoff(true);
+        openGiftStudioWebView({ productId: detail.product.id, replace: true });
         return;
       }
 
@@ -223,7 +229,9 @@ function ShopProductDetailScreenLoaded({ productId }: { productId: string }) {
     } catch (e) {
       setError(e instanceof Error ? e.message : 'load_failed');
     } finally {
-      setLoading(false);
+      if (!handoffToGiftStudio) {
+        setLoading(false);
+      }
     }
   }, [apiToken, crm.shop, fetchAllProductReviews, productId]);
 
@@ -284,7 +292,7 @@ function ShopProductDetailScreenLoaded({ productId }: { productId: string }) {
     []
   );
 
-  if (loading && !product) {
+  if (giftStudioHandoff || (loading && !product)) {
     return (
       <View className="flex-1 bg-light-primary dark:bg-dark-primary">
         {showTopHeader ? <Header showBackButton title="" /> : null}

@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import GiftStudioSmCardFrame from '@/components/gift-studio/GiftStudioSmCardFrame';
+import GiftStudioStepAmountStyleCard from '@/components/gift-studio/GiftStudioStepAmountStyleCard';
 import GiftStudioStepLayout from '@/components/gift-studio/GiftStudioStepLayout';
 import Icon from '@/components/Icon';
 import SurfaceCard from '@/components/layout/SurfaceCard';
@@ -19,8 +19,9 @@ import { isVoucherDesignCodeAllowed } from '@/utils/shop/giftStudioVoucherDesign
 import { buildVoucherCartLineBody, czkToMinor } from '@/utils/shop/voucherPresentation';
 import { navigateToShopOrderCart } from '@/utils/shopOrderFlowNav';
 
-/** Větší mezera titulku → karta (jako krok 3). */
+/** Stejné jako `AMOUNT_CARD_SECTION_GAP` v kroku 3. */
 const PREVIEW_CARD_SECTION_GAP = 44;
+const PREVIEW_BELOW_CARD_GAP = 24;
 
 function SummaryRowDivider({ color }: { color: string }) {
   return (
@@ -103,8 +104,10 @@ export default function GiftStudioPreviewStep() {
       title={t('shopGiftVoucherPreviewTitle')}
       subtitle={t('shopGiftVoucherPreviewSubtitle')}
       sectionLeadGap={PREVIEW_CARD_SECTION_GAP}>
-      <View className="gap-6">
-        <GiftStudioSmCardFrame design={draft.design} showAmount />
+      <View style={{ width: '100%' }}>
+        <GiftStudioStepAmountStyleCard />
+
+        <View style={{ height: PREVIEW_BELOW_CARD_GAP, width: '100%' }} />
 
         <SurfaceCard rounded="2xl" className="gap-0 p-0">
           {rows.map((row, index) => (
@@ -121,7 +124,9 @@ export default function GiftStudioPreviewStep() {
         </SurfaceCard>
 
         {draft.type === 'digital' ? (
-          <SurfaceCard rounded="2xl" className="gap-0 p-0">
+          <>
+            <View style={{ height: PREVIEW_BELOW_CARD_GAP, width: '100%' }} />
+            <SurfaceCard rounded="2xl" className="gap-0 p-0">
             <Pressable
               onPress={() => setDigitalTipOpen((open) => !open)}
               accessibilityRole="button"
@@ -147,9 +152,15 @@ export default function GiftStudioPreviewStep() {
               </View>
             </Pressable>
           </SurfaceCard>
+          </>
         ) : null}
 
-        {error ? <ThemedText className="text-center text-sm text-red-500">{error}</ThemedText> : null}
+        {error ? (
+          <>
+            <View style={{ height: PREVIEW_BELOW_CARD_GAP, width: '100%' }} />
+            <ThemedText className="text-center text-sm text-red-500">{error}</ThemedText>
+          </>
+        ) : null}
       </View>
     </GiftStudioStepLayout>
   );

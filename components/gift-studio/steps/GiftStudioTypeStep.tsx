@@ -24,13 +24,13 @@ const TYPE_OPTIONS: {
     id: 'digital',
     labelKey: 'shopGiftVoucherTypeDigital',
     descKey: 'shopGiftVoucherTypeDigitalDesc',
-    icon: 'Mail',
+    icon: 'TabletSmartphone',
   },
   {
     id: 'physical',
     labelKey: 'shopGiftVoucherTypePhysical',
     descKey: 'shopGiftVoucherTypePhysicalDesc',
-    icon: 'Package',
+    icon: 'Mail',
   },
 ];
 

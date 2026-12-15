@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import Input from '@/components/forms/Input';
-import GiftStudioStepCardPreview from '@/components/gift-studio/GiftStudioStepCardPreview';
+import GiftStudioStepAmountStyleCard from '@/components/gift-studio/GiftStudioStepAmountStyleCard';
 import GiftStudioStepLayout from '@/components/gift-studio/GiftStudioStepLayout';
 import { useGiftStudio } from '@/contexts/GiftStudioContext';
 import { useGiftStudioStepFooter } from '@/contexts/GiftStudioStepFooterContext';
@@ -84,9 +84,7 @@ export default function GiftStudioAmountStep({ onContinue }: Props) {
       headerAddonLeadGap={AMOUNT_INPUT_LEAD_GAP}
       sectionLeadGap={AMOUNT_CARD_SECTION_GAP}
       headerAddon={amountInput}>
-      <View style={{ width: '100%', paddingHorizontal: 4 }}>
-        <GiftStudioStepCardPreview prominentGiftCardTitle />
-      </View>
+      <GiftStudioStepAmountStyleCard />
     </GiftStudioStepLayout>
   );
 }

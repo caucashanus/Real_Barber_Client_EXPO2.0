@@ -11,6 +11,7 @@ type Props = {
   compact?: boolean;
   size?: 'default' | 'sm';
   frameless?: boolean;
+  centeredWidth?: boolean;
 };
 
 /**
@@ -22,6 +23,7 @@ export default function GiftStudioStepCardPreview({
   compact,
   size,
   frameless,
+  centeredWidth,
 }: Props) {
   const { draft, displayAmount } = useGiftStudio();
   return (
@@ -33,6 +35,7 @@ export default function GiftStudioStepCardPreview({
       compact={compact}
       size={size}
       frameless={frameless}
+      centeredWidth={centeredWidth}
     />
   );
 }

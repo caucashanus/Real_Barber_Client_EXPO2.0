@@ -7,8 +7,12 @@ export const GIFT_STUDIO_ROUTE = '/screens/gift-studio' as const;
 /** @deprecated WebView screen — use native Gift Studio. */
 export const GIFT_STUDIO_WEB_SCREEN = '/screens/gift-studio-web' as const;
 
-export function openGiftStudioWebView(_options?: { productId?: string }): void {
-  router.push(GIFT_STUDIO_ROUTE as never);
+export function openGiftStudioWebView(options?: { productId?: string; replace?: boolean }): void {
+  if (options?.replace) {
+    router.replace(GIFT_STUDIO_ROUTE as never);
+  } else {
+    router.push(GIFT_STUDIO_ROUTE as never);
+  }
 }
 
 /** Křížek nebo šipka zpět z kroku 1 — návrat na e-shop. */
