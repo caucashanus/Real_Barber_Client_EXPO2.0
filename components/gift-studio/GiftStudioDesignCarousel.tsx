@@ -120,6 +120,7 @@ export default function GiftStudioDesignCarousel({
       contentContainerStyle={{
         minHeight: slotHeight,
         paddingHorizontal: sideInset,
+        alignItems: 'center',
       }}>
       {DESIGNS.map((item) => {
         const selected = item.id === highlightDesign;

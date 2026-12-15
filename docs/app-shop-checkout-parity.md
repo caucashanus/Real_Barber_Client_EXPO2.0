@@ -9,9 +9,11 @@ Mobil: **stejný flow a pravidla**, jiné URL (viz `constants/shopOrderPaths.ts`
 
 | Krok | Web URL | Web view | App route (`shopOrderPaths`) | Stav app |
 |------|---------|----------|------------------------------|----------|
-| **Order 1** | `/eshop/Order1` | `ShopCartView` | `SHOP_ORDER_1_HREF` → `cart` | částečně |
-| **Order 2** | `/eshop/Order2` | `ShopOrder2View` | `SHOP_ORDER_2_HREF` → `order-2` | TODO |
-| **Order 3** | `/eshop/Order3` | `ShopOrder3View` | `SHOP_ORDER_3_HREF` → `order-3` | TODO |
+| **Order 1** | `/eshop/Order1` | `ShopCartView` | `SHOP_ORDER_1_HREF` → `/shop-checkout/cart` | částečně |
+| **Order 2** | `/eshop/Order2` | `ShopOrder2View` | `SHOP_ORDER_2_HREF` → `/shop-checkout/order-2` | částečně |
+| **Order 3** | `/eshop/Order3` | `ShopOrder3View` | `SHOP_ORDER_3_HREF` → `/shop-checkout/order-3` | částečně |
+
+**Chrome (mobil):** Order 1–3 běží pod `HomeTabs` + spodní `NativeTabs` (jako web checkout v menu), ne fullscreen stack. Gift Studio zůstává izolované. Legacy `/screens/shop/cart` + `order-2` / `order-3` → redirect na nové cesty.
 
 Stepper na webu (`ShopOrderStepper`, md+): Košík → Doprava a platba → Dodací údaje.  
 Mobil: ekvivalent progress / titulky kroku, sticky lišta dole (ne desktop stepper).
@@ -21,7 +23,7 @@ Mobil: ekvivalent progress / titulky kroku, sticky lišta dole (ne desktop stepp
 | | Web | Mobil (cíl) |
 |---|-----|-------------|
 | Order 1 | jen `useShopCart` | `ShopCartContext` |
-| Order 2 + 3 | `ShopCheckoutProvider` v `eshop/(checkout)/layout` | `ShopCheckoutProvider` v layoutu kolem `order-2` + `order-3` |
+| Order 2 + 3 | `ShopCheckoutProvider` v `eshop/(checkout)/layout` | `ShopCheckoutProvider` v `app/(tabs)/(home)/shop-checkout/(checkout)/_layout` |
 | Preview / platba / submit | provider od Order 2 | stejně — přechod 2→3 bez ztráty preview |
 
 ## Flow (stejné jako web)
@@ -55,7 +57,7 @@ Mobil: ekvivalent progress / titulky kroku, sticky lišta dole (ne desktop stepp
 
 ## Order 1 — Košík (implementováno částečně)
 
-- Soubor: `app/screens/shop/cart.tsx`
+- Soubor: `components/shop/checkout/ShopOrder1Screen.tsx` → route `(home)/shop-checkout/cart`
 - API: `getCart`, `addCartLine`, `patchCartLine`, `deleteCartLine`
 - Chybí oproti webu: stepper, empty state parita, merge host košíku (`ShopCartMergeOnLogin`), confirm vyprázdnit, řádky jako `ShopCartLineItem` (PDP odkaz, cashback), `shopOrderCheckoutContinueHref`, sticky „Pokračovat“ + cena (`ShopCheckoutDueNow`)
 

@@ -5,24 +5,32 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const vendorRoot = path.join(root, 'vendor', 'real-barber-shared');
-const crmPkg = path.join(vendorRoot, 'packages', 'crm-client');
-const domainPkg = path.join(vendorRoot, 'packages', 'domain');
+const embeddedRoot = path.join(root, 'embedded', 'real-barber');
+const crmPkg = path.join(embeddedRoot, 'crm-client');
+const domainPkg = path.join(embeddedRoot, 'domain');
+
+function hasDist(cwd) {
+  return fs.existsSync(path.join(cwd, 'dist', 'index.js'));
+}
 
 function runBuild(cwd, label) {
   if (!fs.existsSync(path.join(cwd, 'package.json'))) {
     console.warn(`[real-barber-shared] skip ${label}: missing ${cwd}`);
     return;
   }
+  if (hasDist(cwd)) {
+    console.log(`[real-barber-shared] skip ${label}: dist already present (embedded snapshot)`);
+    return;
+  }
   console.log(`[real-barber-shared] build ${label}`);
   execSync('npm run build', { cwd, stdio: 'inherit' });
 }
 
-if (!fs.existsSync(vendorRoot)) {
+if (!fs.existsSync(embeddedRoot)) {
   console.warn(
-    '[real-barber-shared] vendor/real-barber-shared missing — clone caucashanus/real-barber-shared @ 48e10f1'
+    '[real-barber-shared] embedded/real-barber missing — sync from vendor/real-barber-shared @ 48e10f1'
   );
-  process.exit(0);
+  process.exit(1);
 }
 
 runBuild(crmPkg, '@real-barber/crm-client');

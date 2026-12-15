@@ -65,7 +65,7 @@ export const CardScroller = ({
         snapToInterval={enableSnapping ? snapInterval : undefined}
         nestedScrollEnabled={nestedScrollEnabled}
         className={scrollClassName}
-        contentContainerStyle={[{ columnGap: space, alignItems: 'center' }, contentContainerStyle]}
+        contentContainerStyle={[{ columnGap: space, alignItems: 'flex-start' }, contentContainerStyle]}
         style={style}>
         {children}
         {showTrailingSpacer ? <View className="h-px w-4" /> : null}

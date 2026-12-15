@@ -35,6 +35,7 @@ export default function ShopCheckoutStickyBar({
 }: Props) {
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
+  /** Stejně jako PDP — obsah `(tabs)` končí nad NativeTabs, bez extra `bottom` offsetu. */
   const bottomPad = Math.max(insets.bottom, 12) + SHOP_CHECKOUT_STICKY_FLOAT_EXTRA;
 
   return (

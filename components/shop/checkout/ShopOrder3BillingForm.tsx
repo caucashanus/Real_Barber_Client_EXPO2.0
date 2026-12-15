@@ -3,7 +3,6 @@ import { View } from 'react-native';
 
 import Input from '@/components/forms/Input';
 import PhoneInput from '@/components/forms/PhoneInput';
-import ThemedText from '@/components/ThemedText';
 import type { TranslationKey } from '@/locales';
 import type { ShopCheckoutContact } from '@/utils/shopCreateCheckoutOrderBody';
 
@@ -36,16 +35,13 @@ export default function ShopOrder3BillingForm({ value, onChange, t }: Props) {
         onPhoneChange={(phone) => onChange({ ...value, phone })}
       />
       <Input
-        label={t('shopOrder3EmailOptional')}
+        label={t('profileContactFormEmail')}
         value={value.email}
         onChangeText={(email) => onChange({ ...value, email })}
         keyboardType="email-address"
         autoCapitalize="none"
         autoComplete="email"
       />
-      <ThemedText className="text-xs text-light-subtext dark:text-dark-subtext">
-        {t('shopOrder3EmailOptionalHint')}
-      </ThemedText>
     </View>
   );
 }

@@ -91,10 +91,9 @@ export default function GiftStudioPreviewStep() {
 
   useEffect(() => {
     setFooter({
-      label: busy ? t('shopGiftVoucherPreviewAdding') : t('shopGiftVoucherPreviewAddToCart'),
+      label: t('shopGiftVoucherPreviewAddToCart'),
       onPress: () => void addToCart(),
       disabled: busy || !product || amount === null,
-      loading: busy,
     });
     return () => setFooter(null);
   }, [addToCart, amount, busy, product, setFooter, t]);

@@ -56,11 +56,9 @@ export default function ShopProductCard({
           />
         </View>
         <View className="w-full items-center pt-1.5">
-          <ShopProductRatingRow
-            reviewStats={reviewStats}
-            onPress={openPdp}
-            className="mb-1"
-          />
+          <View className="mb-1 min-h-[22px] w-full items-center justify-center">
+            <ShopProductRatingRow reviewStats={reviewStats} onPress={openPdp} />
+          </View>
           <ThemedText className="w-full text-center text-sm font-semibold" numberOfLines={2}>
             {name}
           </ThemedText>

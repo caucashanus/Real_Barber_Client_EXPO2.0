@@ -15,6 +15,8 @@ describe('shopCartChrome', () => {
   });
 
   it('hides floating on checkout and PDP', () => {
+    expect(shouldHideShopCartFloating('/shop-checkout/cart')).toBe(true);
+    expect(shouldHideShopCartFloating('/shop-checkout/order-2')).toBe(true);
     expect(shouldHideShopCartFloating('/screens/shop/cart')).toBe(true);
     expect(shouldHideShopCartFloating('/screens/shop/(checkout)/order-2')).toBe(true);
     expect(shouldHideShopCartFloating('/screens/shop/order-detail')).toBe(true);
@@ -29,6 +31,7 @@ describe('shopCartChrome', () => {
   it('tracks return on catalog and PDP', () => {
     expect(shouldTrackShopCartReturnPath('/eshop')).toBe(true);
     expect(shouldTrackShopCartReturnPath('/shop-product')).toBe(true);
+    expect(shouldTrackShopCartReturnPath('/shop-checkout/cart')).toBe(false);
     expect(shouldTrackShopCartReturnPath('/screens/shop/cart')).toBe(false);
     expect(shouldTrackShopCartReturnPath('/screens/shop/(checkout)/order-2')).toBe(false);
   });

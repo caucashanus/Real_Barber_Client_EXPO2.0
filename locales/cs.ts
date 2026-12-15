@@ -2168,7 +2168,7 @@ export const cs: Record<TranslationKey, string> = {
   shopOrder3LastName: 'Příjmení',
   shopOrder3Name: 'Jméno a příjmení',
   shopOrder3ChangeBilling: 'Změnit údaje',
-  shopOrder3EmailOptional: 'E-mail (nepovinný)',
+  shopOrder3EmailOptional: 'E-mail',
   shopOrder3EmailOptionalHint: 'E-mail je volitelný.',
   shopOrder3Phone: 'Telefon',
   shopOrder3Street: 'Ulice a číslo popisné',

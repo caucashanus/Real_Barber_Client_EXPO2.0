@@ -2,6 +2,7 @@ node_modules
 
 # Expo build artifacts
 dist/
+!embedded/**/dist/
 .expo/
 .expo-shared/
 web-build/

@@ -67,6 +67,7 @@ export function shouldHideShopCartFloating(pathname: string | null | undefined):
 export function shouldTrackShopCartReturnPath(pathname: string | null | undefined): boolean {
   if (!pathname) return false;
   if (isShopCheckoutFlowPath(pathname)) return false;
+  if (pathStarts(pathname, '/shop-checkout')) return false;
   if (pathStarts(pathname, '/screens/shop/cart')) return false;
   return (
     pathEquals(pathname, '/eshop') ||

@@ -1,0 +1,1 @@
+export { default } from '@/components/shop/checkout/ShopOrder3Screen';

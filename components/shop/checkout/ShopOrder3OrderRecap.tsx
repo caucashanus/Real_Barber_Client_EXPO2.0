@@ -3,7 +3,7 @@ import type { ShopCheckoutPreview } from '@real-barber/crm-client';
 import { parseShopProductCashback } from '@real-barber/crm-client';
 import { Image } from 'expo-image';
 import React from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import Icon from '@/components/Icon';
 import { shopCheckoutOrder3Styles } from '@/constants/shopCheckoutLayout';
@@ -25,6 +25,7 @@ type Props = {
   paymentMethod: ShopCheckoutPaymentMethod | null;
   locale: string;
   t: (key: TranslationKey) => string;
+  onGdprPress: () => void;
 };
 
 function RecapDivider() {
@@ -38,6 +39,7 @@ export default function ShopOrder3OrderRecap({
   paymentMethod,
   locale,
   t,
+  onGdprPress,
 }: Props) {
   const currency = preview.currency;
   const fulfillment = shopOrder3FulfillmentRecapLine(
@@ -133,6 +135,12 @@ export default function ShopOrder3OrderRecap({
             {formatPriceMinor(preview.totalAmountMinor, currency, locale)}
           </ThemedText>
         </View>
+
+        <Pressable onPress={onGdprPress} className="pb-1 pt-2 active:opacity-80">
+          <ThemedText className="text-xs text-light-subtext underline dark:text-dark-subtext">
+            {t('shopOrder3Gdpr')}
+          </ThemedText>
+        </Pressable>
       </View>
     </View>
   );

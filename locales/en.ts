@@ -2167,7 +2167,7 @@ export const en = {
   shopOrder3LastName: 'Last name',
   shopOrder3Name: 'Full name',
   shopOrder3ChangeBilling: 'Change details',
-  shopOrder3EmailOptional: 'Email (optional)',
+  shopOrder3EmailOptional: 'Email',
   shopOrder3EmailOptionalHint: 'Email is optional.',
   shopOrder3Phone: 'Phone',
   shopOrder3Street: 'Street and number',

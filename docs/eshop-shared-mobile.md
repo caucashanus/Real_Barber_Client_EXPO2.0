@@ -1,6 +1,6 @@
 # E-shop (mobil) — shared balíčky
 
-- **Logika + CRM:** `vendor/real-barber-shared` @ `48e10f1` → `@real-barber/crm-client`, `@real-barber/domain` (`file:` v `package.json`).
+- **Logika + CRM:** provizorně **v repu klienta** `embedded/real-barber/*` (snapshot shared `48e10f1`) → `@real-barber/crm-client`, `@real-barber/domain` (`file:` v `package.json`). Lokální vývoj může dál používat `vendor/real-barber-shared`; po sync zkopíruj balíčky do `embedded/real-barber/`.
 - **Build:** `npm install` spouští `scripts/build-real-barber-shared.mjs` (tsc v obou balících).
 - **Metro:** `unstable_enablePackageExports` v `metro.config.js`.
 - **App vrstva:** `contexts/ShopCrmContext.tsx`, `contexts/ShopCartContext.tsx`, katalog `/eshop` (`tabProducts` / Obchod), stack `app/screens/shop/*`.
@@ -36,11 +36,13 @@ Normalizace: `@real-barber/crm-client` — `parseShopReviewStats`, `shopHasVisib
 
 Stejný checkout jako web (`/eshop/Order1` | `Order2` | `Order3`). V appce jsou cesty v `constants/shopOrderPaths.ts` — v kódu vždy označuj **Order 1 / 2 / 3**, aby bylo jasné k webu.
 
-| Order | App | Web | Stav |
-|-------|-----|-----|------|
-| 1 | `cart` | `ShopCartView` | košík + Pokračovat |
-| 2 | `(checkout)/order-2` | `ShopOrder2View` | doprava + platba |
-| 3 | `(checkout)/order-3` | `ShopOrder3View` | údaje + submit |
+| Order | App route | Web | Chrome |
+|-------|-----------|-----|--------|
+| 1 | `/shop-checkout/cart` | `ShopCartView` | HomeTabs + spodní tab bar |
+| 2 | `/shop-checkout/order-2` | `ShopOrder2View` | stejně |
+| 3 | `/shop-checkout/order-3` | `ShopOrder3View` | stejně |
+
+Legacy `/screens/shop/cart` + `order-2` / `order-3` → redirect. Implementace: `components/shop/checkout/ShopOrder{1,2,3}Screen.tsx`.
 
 **Moje nákupy:** `(tabs)/profile/my-orders` (`SHOP_MY_ORDERS_HREF`) — stack pod záložkou Profil, spodní tab bar jako u rezervací; legacy `screens/shop/my-orders` → redirect. `GET client/orders`, filtry Vše / Čeká na platbu, karta → `order-detail`.
 
@@ -50,4 +52,4 @@ Stejný checkout jako web (`/eshop/Order1` | `Order2` | `Order3`). V appce jsou 
 
 **Košík v chrome:** `ShopCartContext` = jeden zdroj (`shopCartBadgeCount`, `useShopProductIdsInCart`). **`ShopCartFloatingButton`** v `AuthGuard` — pill ikona + „Košík“ bez počtu (jen `itemCount > 0` řídí viditelnost), skrytí `utils/shopCartChrome.ts`. PDP: `ShopPdpMobileCartShortcut` (s badge). Katalog header: `ShopHeaderCartButton` + `ShopCartCountPill`. Tap → `navigateToShopCartWithReturn`. **`ShopCartReturnTracker`** → `@shop_cart_return_href`.
 
-Aktualizace shared: bump commit ve `vendor/real-barber-shared` (`git pull` + `git checkout <sha>`), pak `npm install`.
+Aktualizace shared: bump ve `vendor/real-barber-shared`, zkopíruj `packages/crm-client` + `packages/domain` (bez `node_modules`) do `embedded/real-barber/`, pak `npm install`.

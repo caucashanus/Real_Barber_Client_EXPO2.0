@@ -2168,7 +2168,7 @@ export const uk: Record<TranslationKey, string> = {
   shopOrder3LastName: 'Прізвище',
   shopOrder3Name: 'Повне ім’я',
   shopOrder3ChangeBilling: 'Змінити дані',
-  shopOrder3EmailOptional: 'E-mail (необов’язково)',
+  shopOrder3EmailOptional: 'E-mail',
   shopOrder3EmailOptionalHint: 'E-mail необов’язковий.',
   shopOrder3Phone: 'Телефон',
   shopOrder3Street: 'Вулиця та номер',

@@ -150,6 +150,7 @@ export const MOBILE_HOME_TABS: readonly MobileHomeTabDef[] = [
     match: (p) =>
       pathEquals(p, '/eshop') ||
       pathStarts(p, '/eshop-category') ||
+      pathStarts(p, '/shop-checkout') ||
       pathStarts(p, '/profile/my-orders') ||
       pathStarts(p, '/shop-product') ||
       pathStarts(p, '/screens/shop'),
