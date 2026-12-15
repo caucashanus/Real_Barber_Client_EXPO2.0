@@ -1,28 +1,34 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
-import GiftCard from '@/components/gift-studio/GiftCard';
+import GiftStudioDesignCarousel from '@/components/gift-studio/GiftStudioDesignCarousel';
 import GiftStudioStepLayout from '@/components/gift-studio/GiftStudioStepLayout';
-import Icon from '@/components/Icon';
+import Icon, { type IconName } from '@/components/Icon';
 import ThemedText from '@/components/ThemedText';
 import { useGiftStudio } from '@/contexts/GiftStudioContext';
+import { useGiftStudioStepFooter } from '@/contexts/GiftStudioStepFooterContext';
+import { useThemeColors } from '@/contexts/ThemeColors';
 import { useTranslation } from '@/hooks/useTranslation';
-import { Chip } from '@/components/Chip';
-import { DESIGNS, isDigitalOnlyDesign, type DesignId } from '@/utils/shop/giftStudioOptions';
+import { isDigitalOnlyDesign, type DesignId } from '@/utils/shop/giftStudioOptions';
 
 type Props = {
   onContinue: () => void;
 };
 
-const DESIGN_ICON: Record<DesignId, 'CreditCard' | 'TreePine' | 'Cake'> = {
-  classic: 'CreditCard',
+const DESIGN_ICON: Record<DesignId, IconName> = {
+  classic: 'Sparkles',
   christmas: 'TreePine',
   birthday: 'Cake',
 };
 
+const ROW_GAP = 8;
+const CAROUSEL_FOOTER_GAP = 24;
+
 export default function GiftStudioDesignStep({ onContinue }: Props) {
   const { t } = useTranslation();
-  const { draft, update, displayAmount } = useGiftStudio();
+  const colors = useThemeColors();
+  const { setFooter } = useGiftStudioStepFooter();
+  const { draft, update } = useGiftStudio();
   const isDigital = draft.type === 'digital';
   const [previewDesign, setPreviewDesign] = useState<DesignId>(draft.design);
 
@@ -34,19 +40,13 @@ export default function GiftStudioDesignStep({ onContinue }: Props) {
     if (!isDigital) setPreviewDesign('classic');
   }, [isDigital]);
 
-  const carouselDesign = isDigital ? draft.design : previewDesign;
-  const index = DESIGNS.findIndex((d) => d.id === carouselDesign);
-  const prev = DESIGNS[(index - 1 + DESIGNS.length) % DESIGNS.length];
-  const next = DESIGNS[(index + 1) % DESIGNS.length];
-
-  const go = (dir: 1 | -1) => {
-    const id = (dir === 1 ? next : prev).id;
-    if (isDigital) update({ design: id });
-    else setPreviewDesign(id);
-  };
+  const highlightDesign = isDigital ? draft.design : previewDesign;
 
   const selectDesign = (id: DesignId) => {
-    if (!isDigital && isDigitalOnlyDesign(id)) return;
+    if (!isDigital && isDigitalOnlyDesign(id)) {
+      setPreviewDesign(id);
+      return;
+    }
     update({ design: id });
     setPreviewDesign(id);
   };
@@ -57,69 +57,47 @@ export default function GiftStudioDesignStep({ onContinue }: Props) {
     return 'shopGiftVoucherDesignBirthday';
   };
 
+  useEffect(() => {
+    setFooter({ label: t('shopGiftVoucherContinue'), onPress: onContinue });
+    return () => setFooter(null);
+  }, [onContinue, setFooter, t]);
+
   return (
     <GiftStudioStepLayout
       eyebrow={t('shopGiftVoucherStep2Eyebrow')}
       title={t('shopGiftVoucherStep2Title')}
-      subtitle={t('shopGiftVoucherStep2Subtitle')}
-      primaryLabel={t('shopGiftVoucherContinue')}
-      onPrimary={onContinue}>
-      <View className="gap-4">
-        <View className="flex-row items-center justify-center gap-2">
-          <Pressable
-            onPress={() => go(-1)}
-            accessibilityRole="button"
-            accessibilityLabel={t('shopGiftVoucherCardPrev').replace('{label}', t(designLabelKey(prev.id)))}
-            className="h-10 w-10 items-center justify-center rounded-full bg-light-surface dark:bg-dark-secondary">
-            <Icon name="ChevronLeft" size={22} />
-          </Pressable>
-          <View className="flex-1">
-            <GiftCard design={carouselDesign} amount={displayAmount} />
-            {!isDigital && isDigitalOnlyDesign(carouselDesign) ? (
-              <ThemedText className="mt-2 text-center text-xs text-light-subtext dark:text-dark-subtext">
-                {t('shopGiftVoucherDigitalOnlyHint')}
-              </ThemedText>
-            ) : null}
-          </View>
-          <Pressable
-            onPress={() => go(1)}
-            accessibilityRole="button"
-            accessibilityLabel={t('shopGiftVoucherCardNext').replace('{label}', t(designLabelKey(next.id)))}
-            className="h-10 w-10 items-center justify-center rounded-full bg-light-surface dark:bg-dark-secondary">
-            <Icon name="ChevronRight" size={22} />
-          </Pressable>
-        </View>
+      subtitle={t('shopGiftVoucherStep2Subtitle')}>
+      <View style={{ width: '100%' }}>
+        <GiftStudioDesignCarousel
+          highlightDesign={highlightDesign}
+          isDigital={isDigital}
+          onDesignPress={selectDesign}
+        />
+        {!isDigital && isDigitalOnlyDesign(highlightDesign) ? (
+          <>
+            <View style={{ height: ROW_GAP, width: '100%' }} />
+            <ThemedText className="text-center text-xs text-light-subtext dark:text-dark-subtext">
+              {t('shopGiftVoucherDigitalOnlyHint')}
+            </ThemedText>
+          </>
+        ) : null}
 
-        <View className="flex-row justify-center gap-2">
-          {DESIGNS.map((d) => (
-            <View
-              key={d.id}
-              className={`h-1.5 rounded-full ${d.id === carouselDesign ? 'w-6 bg-violet-500' : 'w-4 bg-black/15 dark:bg-white/20'}`}
-            />
-          ))}
-        </View>
+        <View style={{ height: CAROUSEL_FOOTER_GAP, width: '100%' }} />
 
         <View
-          className="flex-row flex-wrap gap-2"
-          accessibilityRole="radiogroup"
-          accessibilityLabel={t('shopGiftVoucherDesignGroup')}>
-          {DESIGNS.map((d) => {
-            const digitalOnlyDisabled = !isDigital && isDigitalOnlyDesign(d.id);
-            const active = isDigital
-              ? d.id === draft.design
-              : d.id === 'classic' && draft.design === 'classic';
-            return (
-              <Chip
-                key={d.id}
-                label={t(designLabelKey(d.id))}
-                icon={DESIGN_ICON[d.id]}
-                isSelected={active}
-                selectable
-                onPress={digitalOnlyDisabled ? undefined : () => selectDesign(d.id)}
-                size="md"
-              />
-            );
-          })}
+          style={{ width: '100%' }}
+          accessibilityRole="summary"
+          accessibilityLabel={`${t('shopGiftVoucherSelectedDesignLabel')}: ${t(designLabelKey(highlightDesign))}`}>
+          <ThemedText className="text-base text-light-subtext dark:text-dark-subtext">
+            {t('shopGiftVoucherSelectedDesignLabel')}
+          </ThemedText>
+          <View style={{ height: ROW_GAP, width: '100%' }} />
+          <View className="flex-row items-center gap-2">
+            <Icon name={DESIGN_ICON[highlightDesign]} size={24} color={colors.text} />
+            <ThemedText className="text-2xl font-semibold">
+              {t(designLabelKey(highlightDesign))}
+            </ThemedText>
+          </View>
         </View>
       </View>
     </GiftStudioStepLayout>

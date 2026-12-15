@@ -3,8 +3,6 @@ import Svg, {
   Circle,
   Defs,
   Ellipse,
-  FeGaussianBlur,
-  Filter,
   G,
   Line,
   LinearGradient,
@@ -13,6 +11,15 @@ import Svg, {
   Rect,
   Stop,
 } from 'react-native-svg';
+
+const SVG_LAYER_STYLE = {
+  position: 'absolute' as const,
+  top: 0,
+  left: 0,
+  right: 0,
+  bottom: 0,
+  backgroundColor: 'transparent',
+};
 
 function seeded(seed: number) {
   let s = seed;
@@ -25,7 +32,8 @@ function seeded(seed: number) {
 export function ClassicArt({ id }: { id: string }) {
   return (
     <Svg
-      style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+      pointerEvents="none"
+      style={SVG_LAYER_STYLE}
       width="100%"
       height="100%"
       viewBox="0 0 317 200"
@@ -36,15 +44,7 @@ export function ClassicArt({ id }: { id: string }) {
           <Stop offset="0.45" stopColor="#c084fc" stopOpacity="0.85" />
           <Stop offset="1" stopColor="#f5e8ff" stopOpacity="0.95" />
         </LinearGradient>
-        <LinearGradient id={`${id}b`} x1="0" y1="1" x2="1" y2="0">
-          <Stop offset="0" stopColor="#7c3aed" stopOpacity="0" />
-          <Stop offset="1" stopColor="#7c3aed" stopOpacity="0.7" />
-        </LinearGradient>
-        <Filter id={`${id}g`} x="-20%" y="-20%" width="140%" height="140%">
-          <FeGaussianBlur stdDeviation="6" />
-        </Filter>
       </Defs>
-      <Path d="M90 210 C 170 170, 230 120, 330 20 L 330 210 Z" fill={`url(#${id}b)`} opacity="0.55" />
       <Path
         d="M110 215 C 190 175, 250 110, 330 50"
         stroke={`url(#${id}a)`}
@@ -113,7 +113,8 @@ export function ChristmasArt({ id }: { id: string }) {
 
   return (
     <Svg
-      style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+      pointerEvents="none"
+      style={SVG_LAYER_STYLE}
       width="100%"
       height="100%"
       viewBox="0 0 317 200"
@@ -137,8 +138,8 @@ export function ChristmasArt({ id }: { id: string }) {
       <Path d="M330 40 Q250 80 175 150" stroke="#4a3220" strokeWidth="1.6" fill="none" opacity="0.8" />
       {lights.map((l, i) => (
         <G key={i}>
-          <Circle cx={l.x} cy={l.y} r={l.r * 2.8} fill={`url(#${id}l)`} />
-          <Circle cx={l.x} cy={l.y} r={l.r * 0.6} fill="#fff8dc" />
+          <Circle cx={l.x} cy={l.y} r={l.r * 1.6} fill={`url(#${id}l)`} />
+          <Circle cx={l.x} cy={l.y} r={l.r * 0.55} fill="#fff8dc" />
         </G>
       ))}
     </Svg>
@@ -162,7 +163,8 @@ export function BirthdayArt({ id }: { id: string }) {
 
   return (
     <Svg
-      style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+      pointerEvents="none"
+      style={SVG_LAYER_STYLE}
       width="100%"
       height="100%"
       viewBox="0 0 317 200"

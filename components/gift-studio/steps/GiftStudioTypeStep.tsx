@@ -1,10 +1,11 @@
-import React from 'react';
-import { Pressable, View } from 'react-native';
+import React, { useEffect } from 'react';
+import { View } from 'react-native';
 
-import GiftCard from '@/components/gift-studio/GiftCard';
+import Selectable from '@/components/forms/Selectable';
 import GiftStudioStepLayout from '@/components/gift-studio/GiftStudioStepLayout';
-import GiftStudioWalletBadges from '@/components/gift-studio/GiftStudioWalletBadges';
+import type { IconName } from '@/components/Icon';
 import { useGiftStudio } from '@/contexts/GiftStudioContext';
+import { useGiftStudioStepFooter } from '@/contexts/GiftStudioStepFooterContext';
 import { useGiftStudioProduct } from '@/contexts/GiftStudioProductContext';
 import { useTranslation } from '@/hooks/useTranslation';
 import type { VoucherType } from '@/utils/shop/giftStudioOptions';
@@ -13,79 +14,65 @@ type Props = {
   onContinue: () => void;
 };
 
+const TYPE_OPTIONS: {
+  id: VoucherType;
+  labelKey: 'shopGiftVoucherTypeDigital' | 'shopGiftVoucherTypePhysical';
+  descKey: 'shopGiftVoucherTypeDigitalDesc' | 'shopGiftVoucherTypePhysicalDesc';
+  icon: IconName;
+}[] = [
+  {
+    id: 'digital',
+    labelKey: 'shopGiftVoucherTypeDigital',
+    descKey: 'shopGiftVoucherTypeDigitalDesc',
+    icon: 'Mail',
+  },
+  {
+    id: 'physical',
+    labelKey: 'shopGiftVoucherTypePhysical',
+    descKey: 'shopGiftVoucherTypePhysicalDesc',
+    icon: 'Package',
+  },
+];
+
 export default function GiftStudioTypeStep({ onContinue }: Props) {
   const { t } = useTranslation();
   const { canDigital, canPhysical } = useGiftStudioProduct();
+  const { setFooter } = useGiftStudioStepFooter();
   const { draft, update } = useGiftStudio();
 
-  const types: {
-    id: VoucherType;
-    labelKey: 'shopGiftVoucherTypeDigital' | 'shopGiftVoucherTypePhysical';
-    descKey: 'shopGiftVoucherTypeDigitalDesc' | 'shopGiftVoucherTypePhysicalDesc';
-  }[] = [];
-  if (canDigital) {
-    types.push({
-      id: 'digital',
-      labelKey: 'shopGiftVoucherTypeDigital',
-      descKey: 'shopGiftVoucherTypeDigitalDesc',
-    });
-  }
-  if (canPhysical) {
-    types.push({
-      id: 'physical',
-      labelKey: 'shopGiftVoucherTypePhysical',
-      descKey: 'shopGiftVoucherTypePhysicalDesc',
-    });
-  }
+  useEffect(() => {
+    setFooter({ label: t('shopGiftVoucherContinue'), onPress: onContinue });
+    return () => setFooter(null);
+  }, [onContinue, setFooter, t]);
+
+  const visibleOptions = TYPE_OPTIONS.filter((item) =>
+    item.id === 'digital' ? canDigital : canPhysical
+  );
 
   return (
     <GiftStudioStepLayout
       eyebrow={t('shopGiftVoucherStep1Eyebrow')}
       title={t('shopGiftVoucherStep1Title')}
-      subtitle={t('shopGiftVoucherStep1Subtitle')}
-      primaryLabel={t('shopGiftVoucherContinue')}
-      onPrimary={onContinue}>
-      <View className="gap-4" accessibilityRole="radiogroup" accessibilityLabel={t('shopGiftVoucherTypeGroup')}>
-        {types.map((item) => {
-          const selected = draft.type === item.id;
-          const isDigital = item.id === 'digital';
-
-          const block = (
-            <Pressable
-              key={item.id}
-              onPress={() =>
-                update({
-                  type: item.id,
-                  ...(item.id === 'physical' ? { design: 'classic' as const } : {}),
-                })
-              }
-              accessibilityRole="radio"
-              accessibilityLabel={`${t(item.labelKey)}. ${t(item.descKey)}`}
-              accessibilityState={{ selected }}
-              className="gap-3">
-              <View
-                className={`self-center ${selected ? 'rounded-2xl border-2 border-violet-500 p-0.5' : ''}`}>
-                <GiftCard
-                  design={isDigital ? draft.design : 'classic'}
-                  compact
-                  frameless
-                  centeredWidth
-                  showCornerGiftIcon={!isDigital}
-                />
-              </View>
-            </Pressable>
-          );
-
-          if (isDigital) {
-            return (
-              <View key={item.id} className="gap-3">
-                {block}
-                <GiftStudioWalletBadges variant="inline" />
-              </View>
-            );
-          }
-          return block;
-        })}
+      subtitle={t('shopGiftVoucherStep1Subtitle')}>
+      <View
+        style={{ width: '100%' }}
+        accessibilityRole="radiogroup"
+        accessibilityLabel={t('shopGiftVoucherTypeGroup')}>
+        {visibleOptions.map((item) => (
+          <Selectable
+            key={item.id}
+            title={t(item.labelKey)}
+            description={t(item.descKey)}
+            icon={item.icon}
+            selected={draft.type === item.id}
+            onPress={() =>
+              update({
+                type: item.id,
+                ...(item.id === 'physical' ? { design: 'classic' as const } : {}),
+              })
+            }
+          />
+        ))}
       </View>
     </GiftStudioStepLayout>
   );

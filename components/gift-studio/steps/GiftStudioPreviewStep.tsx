@@ -1,13 +1,14 @@
-import React, { useState } from 'react';
-import { View } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import GiftCard from '@/components/gift-studio/GiftCard';
+import GiftStudioSmCardFrame from '@/components/gift-studio/GiftStudioSmCardFrame';
 import GiftStudioStepLayout from '@/components/gift-studio/GiftStudioStepLayout';
-import GiftStudioWalletBadges from '@/components/gift-studio/GiftStudioWalletBadges';
 import Icon from '@/components/Icon';
 import SurfaceCard from '@/components/layout/SurfaceCard';
 import ThemedText from '@/components/ThemedText';
+import useThemeColors from '@/contexts/ThemeColors';
 import { useGiftStudio } from '@/contexts/GiftStudioContext';
+import { useGiftStudioStepFooter } from '@/contexts/GiftStudioStepFooterContext';
 import { useGiftStudioProduct } from '@/contexts/GiftStudioProductContext';
 import { useShopCartActions } from '@/hooks/useShopCart';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -18,13 +19,32 @@ import { isVoucherDesignCodeAllowed } from '@/utils/shop/giftStudioVoucherDesign
 import { buildVoucherCartLineBody, czkToMinor } from '@/utils/shop/voucherPresentation';
 import { navigateToShopOrderCart } from '@/utils/shopOrderFlowNav';
 
+/** Větší mezera titulku → karta (jako krok 3). */
+const PREVIEW_CARD_SECTION_GAP = 44;
+
+function SummaryRowDivider({ color }: { color: string }) {
+  return (
+    <View
+      style={{
+        marginLeft: 16,
+        marginRight: 16,
+        height: StyleSheet.hairlineWidth,
+        backgroundColor: color,
+      }}
+    />
+  );
+}
+
 export default function GiftStudioPreviewStep() {
   const { t } = useTranslation();
+  const colors = useThemeColors();
   const { product } = useGiftStudioProduct();
+  const { setFooter } = useGiftStudioStepFooter();
   const { draft, amount } = useGiftStudio();
   const { addLine } = useShopCartActions();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [digitalTipOpen, setDigitalTipOpen] = useState(false);
 
   const rows = [
     { label: t('shopGiftVoucherSummaryType'), value: typeLabel(draft.type) },
@@ -35,7 +55,7 @@ export default function GiftStudioPreviewStep() {
     },
   ];
 
-  const addToCart = async () => {
+  const addToCart = useCallback(async () => {
     if (!product || amount === null) {
       setError(t('shopGiftVoucherPreviewProductMissing'));
       return;
@@ -66,36 +86,68 @@ export default function GiftStudioPreviewStep() {
     } finally {
       setBusy(false);
     }
-  };
+  }, [addLine, amount, draft.design, draft.type, product, t]);
+
+  useEffect(() => {
+    setFooter({
+      label: busy ? t('shopGiftVoucherPreviewAdding') : t('shopGiftVoucherPreviewAddToCart'),
+      onPress: () => void addToCart(),
+      disabled: busy || !product || amount === null,
+      loading: busy,
+    });
+    return () => setFooter(null);
+  }, [addToCart, amount, busy, product, setFooter, t]);
 
   return (
     <GiftStudioStepLayout
       title={t('shopGiftVoucherPreviewTitle')}
       subtitle={t('shopGiftVoucherPreviewSubtitle')}
-      primaryLabel={busy ? t('shopGiftVoucherPreviewAdding') : t('shopGiftVoucherPreviewAddToCart')}
-      onPrimary={addToCart}
-      primaryDisabled={busy || !product || amount === null}
-      primaryLoading={busy}>
+      sectionLeadGap={PREVIEW_CARD_SECTION_GAP}>
       <View className="gap-6">
-        <GiftCard design={draft.design} amount={amount ?? undefined} />
+        <GiftStudioSmCardFrame design={draft.design} showAmount />
 
         <SurfaceCard rounded="2xl" className="gap-0 p-0">
           {rows.map((row, index) => (
-            <View
-              key={row.label}
-              className={`flex-row items-center justify-between px-4 py-3.5 ${
-                index < rows.length - 1 ? 'border-b border-light-border dark:border-dark-border' : ''
-              }`}>
-              <View className="flex-row items-center gap-2">
-                <Icon name="Circle" size={8} className="text-violet-500" />
-                <ThemedText className="text-light-subtext dark:text-dark-subtext">{row.label}</ThemedText>
+            <View key={row.label}>
+              {index > 0 ? <SummaryRowDivider color={colors.border} /> : null}
+              <View className="flex-row items-center justify-between px-4 py-3.5">
+                <ThemedText className="text-light-subtext dark:text-dark-subtext">
+                  {row.label}
+                </ThemedText>
+                <ThemedText className="font-semibold">{row.value}</ThemedText>
               </View>
-              <ThemedText className="font-semibold">{row.value}</ThemedText>
             </View>
           ))}
         </SurfaceCard>
 
-        {draft.type === 'digital' ? <GiftStudioWalletBadges variant="panel" /> : null}
+        {draft.type === 'digital' ? (
+          <SurfaceCard rounded="2xl" className="gap-0 p-0">
+            <Pressable
+              onPress={() => setDigitalTipOpen((open) => !open)}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: digitalTipOpen }}
+              accessibilityLabel={t('shopGiftVoucherDigitalTipLabel')}
+              className="active:opacity-90">
+              <View className="px-4 py-3.5">
+                <View className="flex-row items-center justify-between gap-2">
+                  <ThemedText className="min-w-0 flex-1 text-light-subtext dark:text-dark-subtext">
+                    {t('shopGiftVoucherDigitalTipLabel')}
+                  </ThemedText>
+                  <Icon
+                    name={digitalTipOpen ? 'ChevronUp' : 'ChevronDown'}
+                    size={20}
+                    className="shrink-0 text-light-subtext dark:text-dark-subtext"
+                  />
+                </View>
+                {digitalTipOpen ? (
+                  <ThemedText className="mt-2 text-sm leading-5 text-light-text dark:text-dark-text">
+                    {t('shopGiftVoucherDigitalTipBody')}
+                  </ThemedText>
+                ) : null}
+              </View>
+            </Pressable>
+          </SurfaceCard>
+        ) : null}
 
         {error ? <ThemedText className="text-center text-sm text-red-500">{error}</ThemedText> : null}
       </View>

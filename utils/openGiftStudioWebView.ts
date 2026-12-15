@@ -1,5 +1,7 @@
 import { router } from 'expo-router';
 
+import { SHOP_ESHOP_HOME_HREF } from '@/constants/shopNavigation';
+
 export const GIFT_STUDIO_ROUTE = '/screens/gift-studio' as const;
 
 /** @deprecated WebView screen — use native Gift Studio. */
@@ -7,4 +9,14 @@ export const GIFT_STUDIO_WEB_SCREEN = '/screens/gift-studio-web' as const;
 
 export function openGiftStudioWebView(_options?: { productId?: string }): void {
   router.push(GIFT_STUDIO_ROUTE as never);
+}
+
+/** Křížek nebo šipka zpět z kroku 1 — návrat na e-shop. */
+export function navigateGiftStudioCloseToEshop(): void {
+  router.replace(SHOP_ESHOP_HOME_HREF as never);
+}
+
+/** @deprecated Alias — stejné chování jako {@link navigateGiftStudioCloseToEshop}. */
+export function navigateGiftStudioBackFromStep1(): void {
+  navigateGiftStudioCloseToEshop();
 }

@@ -1,5 +1,5 @@
 import { Link } from 'expo-router';
-import { ScrollView, View, ViewStyle } from 'react-native';
+import { Ref, ScrollView, View, ViewStyle } from 'react-native';
 
 import ThemedText from './ThemedText';
 
@@ -16,6 +16,11 @@ interface CardScrollerProps {
   space?: number;
   snapToAlignment?: 'start' | 'center' | 'end';
   nestedScrollEnabled?: boolean;
+  contentContainerStyle?: ViewStyle;
+  scrollRef?: Ref<ScrollView>;
+  /** Výchozí `-mx-global px-global`. Gift studio používá jen `-mx-global` + vlastní inset v contentu. */
+  scrollClassName?: string;
+  showTrailingSpacer?: boolean;
 }
 
 export const CardScroller = ({
@@ -28,6 +33,12 @@ export const CardScroller = ({
   className,
   style,
   space = 10,
+  snapToAlignment = 'center',
+  nestedScrollEnabled,
+  contentContainerStyle,
+  scrollRef,
+  scrollClassName = '-mx-global px-global',
+  showTrailingSpacer = true,
 }: CardScrollerProps) => {
   return (
     <View
@@ -46,16 +57,18 @@ export const CardScroller = ({
         )}
       </View>
       <ScrollView
+        ref={scrollRef}
         horizontal
         showsHorizontalScrollIndicator={false}
-        snapToAlignment="center"
+        snapToAlignment={snapToAlignment}
         decelerationRate={enableSnapping ? 0.85 : 'normal'}
         snapToInterval={enableSnapping ? snapInterval : undefined}
-        className="-mx-global px-global"
-        contentContainerStyle={{ columnGap: space }}
+        nestedScrollEnabled={nestedScrollEnabled}
+        className={scrollClassName}
+        contentContainerStyle={[{ columnGap: space, alignItems: 'center' }, contentContainerStyle]}
         style={style}>
         {children}
-        <View className="h-px w-4" />
+        {showTrailingSpacer ? <View className="h-px w-4" /> : null}
       </ScrollView>
     </View>
   );

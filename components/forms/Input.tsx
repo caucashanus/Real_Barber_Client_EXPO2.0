@@ -1,6 +1,14 @@
 import { styled } from 'nativewind';
 import React, { useState, useRef, useEffect } from 'react';
-import { View, TextInput as RNTextInput, Animated, Pressable, TextInputProps } from 'react-native';
+import {
+  View,
+  TextInput as RNTextInput,
+  Animated,
+  Pressable,
+  TextInputProps,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 
 import Icon, { IconName } from '../Icon';
 import ThemedText from '../ThemedText';
@@ -17,6 +25,10 @@ interface CustomTextInputProps extends TextInputProps {
   isPassword?: boolean;
   className?: string;
   containerClassName?: string;
+  containerStyle?: StyleProp<ViewStyle>;
+  labelClassName?: string;
+  /** Zarovnání plovoucího labelu k levé hraně pole (bez `left: 4` u animovaného inputu). */
+  labelFlush?: boolean;
   isMultiline?: boolean;
   variant?: InputVariant;
   inRow?: boolean;
@@ -32,6 +44,9 @@ const Input: React.FC<CustomTextInputProps> = ({
   isPassword = false,
   className = '',
   containerClassName = '',
+  containerStyle,
+  labelClassName = '',
+  labelFlush = false,
   value,
   onChangeText,
   isMultiline = false,
@@ -80,7 +95,7 @@ const Input: React.FC<CustomTextInputProps> = ({
       inputRange: [0, 1],
       outputRange: [colors.placeholder, colors.text],
     }),
-    left: 12, // Consistent left padding
+    left: labelFlush ? 4 : 12,
     paddingHorizontal: 8, // Consistent padding on both sides
     position: 'absolute' as 'absolute',
     zIndex: 50,
@@ -120,7 +135,9 @@ const Input: React.FC<CustomTextInputProps> = ({
   if (variant === 'classic') {
     return (
       <View className={`relative mb-global ${containerClassName}`} style={{ position: 'relative' }}>
-        {label && <ThemedText className="mb-2 font-medium">{label}</ThemedText>}
+        {label ? (
+          <ThemedText className={`mb-2 font-medium ${labelClassName}`.trim()}>{label}</ThemedText>
+        ) : null}
         <View className="relative">
           <StyledTextInput
             ref={inputRef}
@@ -215,10 +232,12 @@ const Input: React.FC<CustomTextInputProps> = ({
 
   // Default animated input (original)
   return (
-    <View className={`relative mb-8 ${containerClassName}`}>
+    <View
+      className={`relative mb-8 w-full ${containerClassName}`}
+      style={containerStyle}>
       <Pressable
         className="z-40 bg-light-primary px-1 dark:bg-dark-primary"
-        style={{ position: 'absolute', left: 4, top: 0 }}
+        style={{ position: 'absolute', left: labelFlush ? 0 : 4, top: 0 }}
         onPress={() => inputRef.current?.focus()}>
         <Animated.Text
           style={[labelStyle]}
@@ -229,7 +248,7 @@ const Input: React.FC<CustomTextInputProps> = ({
 
       <StyledTextInput
         ref={inputRef}
-        className={`rounded-xl border px-3 py-3 ${isMultiline ? 'h-36 pt-4' : 'h-14'} ${isPassword || rightIcon ? 'pr-10' : ''} 
+        className={`w-full rounded-xl border px-3 py-3 ${isMultiline ? 'h-36 pt-4' : 'h-14'} ${isPassword || rightIcon ? 'pr-10' : ''} 
             bg-transparent text-black dark:text-white
             ${isFocused ? 'border-neutral-400 dark:border-neutral-500' : 'border-neutral-200 dark:border-neutral-700'}
             ${error ? 'border-red-500 dark:border-red-400' : ''}

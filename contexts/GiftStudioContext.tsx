@@ -10,7 +10,7 @@ import React, {
 
 import { useGiftStudioProduct } from '@/contexts/GiftStudioProductContext';
 import { giftStudioValidateCustomAmountCzk } from '@/utils/shop/giftStudioAmount';
-import type { DesignId, VoucherType } from '@/utils/shop/giftStudioOptions';
+import { MAX_AMOUNT, type DesignId, type VoucherType } from '@/utils/shop/giftStudioOptions';
 
 export interface VoucherDraft {
   type: VoucherType;
@@ -23,7 +23,7 @@ export interface VoucherDraft {
 export const DEFAULT_DRAFT: VoucherDraft = {
   type: 'digital',
   design: 'classic',
-  amountMode: 'preset',
+  amountMode: 'custom',
   presetAmount: 2000,
   customAmount: '',
 };
@@ -35,9 +35,15 @@ function sanitizeDraft(input: Partial<VoucherDraft> | null, defaultPreset: numbe
     design: (['classic', 'christmas', 'birthday'] as const).includes(d.design) ? d.design : 'classic',
     amountMode: d.amountMode === 'custom' ? 'custom' : 'preset',
     presetAmount: Number.isFinite(d.presetAmount) && d.presetAmount > 0 ? d.presetAmount : defaultPreset,
-    customAmount: String(d.customAmount ?? '')
-      .replace(/\D/g, '')
-      .slice(0, 6),
+    customAmount: (() => {
+      const digits = String(d.customAmount ?? '')
+        .replace(/\D/g, '')
+        .slice(0, String(MAX_AMOUNT).length);
+      if (!digits) return '';
+      const value = Number(digits);
+      if (!Number.isFinite(value)) return '';
+      return value > MAX_AMOUNT ? String(MAX_AMOUNT) : digits;
+    })(),
   };
 }
 
@@ -88,19 +94,13 @@ export function GiftStudioProvider({ children }: { children: ReactNode }) {
     );
   }, [defaultPresetCzk, canDigital]);
 
-  const amountError =
-    draft.amountMode === 'custom' ? giftStudioValidateCustomAmountCzk(draft.customAmount, product) : null;
-  const presetValid =
-    draft.amountMode === 'preset' && presetAmountsCzk.includes(draft.presetAmount);
+  const amountError = giftStudioValidateCustomAmountCzk(draft.customAmount, product);
   const amount =
-    draft.amountMode === 'preset'
-      ? presetValid
-        ? draft.presetAmount
-        : null
-      : amountError
-        ? null
-        : Number(draft.customAmount);
-  const displayAmount = amount ?? draft.presetAmount;
+    draft.customAmount.trim() === '' || amountError ? null : Number(draft.customAmount);
+  const typedPreview = Number(draft.customAmount);
+  const displayAmount =
+    amount ??
+    (Number.isFinite(typedPreview) && typedPreview > 0 ? typedPreview : defaultPresetCzk);
 
   const value = useMemo<GiftStudioContextValue>(
     () => ({

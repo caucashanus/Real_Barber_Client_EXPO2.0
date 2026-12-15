@@ -1,11 +1,17 @@
+import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useId } from 'react';
-import { Image, View, useWindowDimensions } from 'react-native';
+import { View, useWindowDimensions } from 'react-native';
 
 import Icon from '@/components/Icon';
 import ThemedText from '@/components/ThemedText';
 import { BirthdayArt, ChristmasArt, ClassicArt } from '@/components/gift-studio/GiftCardArt';
-import { formatCzk, type DesignId } from '@/utils/shop/giftStudioOptions';
+import {
+  formatCzk,
+  giftCardDefaultWidth,
+  giftCardSmWidth,
+  type DesignId,
+} from '@/utils/shop/giftStudioOptions';
 
 const WORDMARK = require('@/assets/img/wallet/realbarber-light.png');
 
@@ -42,6 +48,11 @@ type GiftCardProps = {
   showCornerGiftIcon?: boolean;
   /** Pevná šířka karty (vycentrovaná), ne celý sloupec. */
   centeredWidth?: boolean;
+  size?: 'default' | 'sm';
+  /** Skryje velký text GIFT CARD (náhled v kroku typu). */
+  hideGiftCardTitle?: boolean;
+  /** Větší „GIFT CARD“ (krok 3). */
+  prominentGiftCardTitle?: boolean;
 };
 
 export default function GiftCard({
@@ -52,9 +63,12 @@ export default function GiftCard({
   frameless = false,
   showCornerGiftIcon = true,
   centeredWidth = false,
+  size = 'default',
+  hideGiftCardTitle = false,
+  prominentGiftCardTitle = false,
 }: GiftCardProps) {
   const { width } = useWindowDimensions();
-  const cardWidth = Math.min(width - 48, 400);
+  const cardWidth = size === 'sm' ? giftCardSmWidth(width) : giftCardDefaultWidth(width);
   const cardHeight = cardWidth / CARD_ASPECT;
   const artId = useId().replace(/:/g, '');
   const theme = THEME_GRADIENTS[design];
@@ -89,32 +103,58 @@ export default function GiftCard({
           {design === 'birthday' && <BirthdayArt id={artId} />}
 
           <View
-            className="absolute inset-0 rounded-2xl"
-            style={{ backgroundColor: 'rgba(255,255,255,0.06)' }}
-          />
-
-          <View className="absolute inset-0 flex-1 justify-between p-4">
-            <View className="flex-row items-start justify-between">
-              <Image
-                source={WORDMARK}
-                accessibilityIgnoresInvertColors
-                resizeMode="contain"
-                style={{ height: cardHeight * 0.08, width: cardWidth * 0.42, maxHeight: 28 }}
-              />
+            pointerEvents="box-none"
+            style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, padding: 16 }}
+            className="justify-between">
+            <View className="flex-row items-start justify-end">
               {showCornerGiftIcon ? (
                 <Icon name="Gift" size={Math.round(cardHeight * 0.12)} color="#f5f3ff" />
               ) : null}
             </View>
 
-            <ThemedText className="mt-2 text-lg font-light tracking-[0.35em] text-white/90">
-              GIFT{'\n'}CARD
-            </ThemedText>
-
-            {!compact && amount !== undefined ? (
-              <ThemedText className="mt-auto text-2xl font-semibold text-white">
-                {formatCzk(amount)}
+            {!hideGiftCardTitle ? (
+              <ThemedText
+                className={`font-light tracking-[0.35em] text-white/90 ${
+                  prominentGiftCardTitle
+                    ? size === 'sm'
+                      ? 'text-xl leading-7'
+                      : 'text-2xl leading-8'
+                    : 'text-lg'
+                }`}>
+                GIFT{'\n'}CARD
               </ThemedText>
             ) : null}
+
+            {!compact && amount !== undefined ? (
+              <ThemedText className="self-end text-2xl font-semibold text-white">
+                {formatCzk(amount)}
+              </ThemedText>
+            ) : (
+              <View />
+            )}
+          </View>
+
+          <View
+            pointerEvents="none"
+            style={{
+              position: 'absolute',
+              left: 16,
+              bottom: 16,
+              width: '46%',
+              maxWidth: 168,
+              alignItems: 'flex-start',
+            }}>
+            <Image
+              source={WORDMARK}
+              contentFit="contain"
+              contentPosition="left bottom"
+              tintColor="#FFFFFF"
+              accessibilityLabel="Real Barber"
+              style={{
+                width: '100%',
+                height: Math.min(38, Math.round(cardHeight * 0.12)),
+              }}
+            />
           </View>
         </LinearGradient>
       </View>

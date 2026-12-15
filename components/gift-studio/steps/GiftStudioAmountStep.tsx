@@ -1,112 +1,91 @@
-import React, { useState } from 'react';
-import { TextInput, View } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { View } from 'react-native';
 
-import GiftCard from '@/components/gift-studio/GiftCard';
+import Input from '@/components/forms/Input';
+import GiftStudioStepCardPreview from '@/components/gift-studio/GiftStudioStepCardPreview';
 import GiftStudioStepLayout from '@/components/gift-studio/GiftStudioStepLayout';
-import ThemedText from '@/components/ThemedText';
-import { Chip } from '@/components/Chip';
 import { useGiftStudio } from '@/contexts/GiftStudioContext';
-import { useGiftStudioProduct } from '@/contexts/GiftStudioProductContext';
-import { useThemeColors } from '@/contexts/ThemeColors';
+import { useGiftStudioStepFooter } from '@/contexts/GiftStudioStepFooterContext';
 import { useTranslation } from '@/hooks/useTranslation';
-import { formatCzk } from '@/utils/shop/giftStudioOptions';
+import { MAX_AMOUNT } from '@/utils/shop/giftStudioOptions';
 
 type Props = {
   onContinue: () => void;
 };
 
+function sanitizeGiftAmountInput(raw: string): string {
+  const digits = raw.replace(/\D/g, '').replace(/^0+/, '');
+  if (digits === '') return '';
+  const value = Number(digits);
+  if (!Number.isFinite(value)) return '';
+  if (value > MAX_AMOUNT) return String(MAX_AMOUNT);
+  return digits.slice(0, String(MAX_AMOUNT).length);
+}
+
+/** Mezery řízené přes `GiftStudioStepLayout` + spacer `View` (spolehlivé v RN). */
+const AMOUNT_INPUT_LEAD_GAP = 24;
+const AMOUNT_CARD_SECTION_GAP = 44;
+
 export default function GiftStudioAmountStep({ onContinue }: Props) {
-  const { t, locale } = useTranslation();
-  const colors = useThemeColors();
-  const { presetAmountsCzk, bounds, fixedAmountOnly } = useGiftStudioProduct();
-  const { draft, update, displayAmount, amountError } = useGiftStudio();
+  const { t } = useTranslation();
+  const { setFooter } = useGiftStudioStepFooter();
+  const { draft, update, amountError } = useGiftStudio();
   const [touched, setTouched] = useState(false);
-  const isCustom = draft.amountMode === 'custom';
-  const showError = isCustom && touched && amountError;
+  const showError = touched && amountError;
 
-  const customLabel = t('shopGiftVoucherCustomAmountLabel')
-    .replace('{min}', bounds.minCzk.toLocaleString(locale))
-    .replace('{max}', bounds.maxCzk.toLocaleString(locale));
+  useEffect(() => {
+    update({ amountMode: 'custom' });
+  }, [update]);
 
-  const handleContinue = () => {
-    if (isCustom && amountError) {
+  const handleContinue = useCallback(() => {
+    if (amountError || draft.customAmount.trim() === '') {
       setTouched(true);
       return;
     }
     onContinue();
-  };
+  }, [amountError, draft.customAmount, onContinue]);
+
+  useEffect(() => {
+    setFooter({ label: t('shopGiftVoucherContinue'), onPress: handleContinue });
+    return () => setFooter(null);
+  }, [handleContinue, setFooter, t]);
+
+  const amountInput = (
+    <View style={{ width: '100%', paddingRight: 12 }}>
+      <Input
+        label={t('shopGiftVoucherAmountFieldLabel')}
+        labelFlush
+        containerClassName="mb-0 w-full"
+        containerStyle={{ marginBottom: 0 }}
+        className="w-full"
+        value={draft.customAmount}
+        onChangeText={(text) =>
+          update({
+            amountMode: 'custom',
+            customAmount: sanitizeGiftAmountInput(text),
+          })
+        }
+        keyboardType="number-pad"
+        inputMode="numeric"
+        maxLength={String(MAX_AMOUNT).length}
+        autoComplete="off"
+        autoCorrect={false}
+        error={showError ? amountError ?? undefined : undefined}
+        accessibilityLabel={t('shopGiftVoucherAmountInputLabel')}
+      />
+    </View>
+  );
 
   return (
     <GiftStudioStepLayout
       eyebrow={t('shopGiftVoucherStep3Eyebrow')}
       title={t('shopGiftVoucherStep3Title')}
-      subtitle={
-        fixedAmountOnly
-          ? t('shopGiftVoucherStep3SubtitleFixed')
-          : t('shopGiftVoucherStep3SubtitleOpen')
-      }
-      primaryLabel={t('shopGiftVoucherContinue')}
-      onPrimary={handleContinue}>
-      <View className="gap-6">
-        <View
-          className="flex-row flex-wrap gap-2"
-          accessibilityRole="radiogroup"
-          accessibilityLabel={t('shopGiftVoucherAmountGroup')}>
-          {presetAmountsCzk.map((value) => {
-            const active = !isCustom && draft.presetAmount === value;
-            return (
-              <Chip
-                key={value}
-                label={formatCzk(value)}
-                isSelected={active}
-                selectable
-                onPress={() => update({ amountMode: 'preset', presetAmount: value })}
-                size="lg"
-              />
-            );
-          })}
-          {!fixedAmountOnly ? (
-            <Chip
-              label={t('shopGiftVoucherCustomAmount')}
-              isSelected={isCustom}
-              selectable
-              onPress={() => update({ amountMode: 'custom' })}
-              size="lg"
-            />
-          ) : null}
-        </View>
-
-        {isCustom ? (
-          <View className="gap-2">
-            <ThemedText className="text-sm font-medium">{customLabel}</ThemedText>
-            <View className="flex-row items-center gap-2 rounded-2xl border border-light-border bg-light-surface px-4 py-3 dark:border-dark-border dark:bg-dark-secondary">
-              <TextInput
-                value={draft.customAmount}
-                onChangeText={(text) =>
-                  update({
-                    customAmount: text.replace(/\D/g, '').replace(/^0+/, '').slice(0, 6),
-                  })
-                }
-                onBlur={() => setTouched(true)}
-                keyboardType="number-pad"
-                placeholder={t('shopGiftVoucherCustomAmountPlaceholder')}
-                placeholderTextColor={colors.placeholder}
-                className="flex-1 text-base text-light-text dark:text-dark-text"
-                accessibilityLabel={customLabel}
-              />
-              <ThemedText className="font-medium">Kč</ThemedText>
-            </View>
-            {showError ? (
-              <ThemedText className="text-sm text-red-500">{amountError}</ThemedText>
-            ) : (
-              <ThemedText className="text-sm text-light-subtext dark:text-dark-subtext">
-                {t('shopGiftVoucherCustomAmountHint')}
-              </ThemedText>
-            )}
-          </View>
-        ) : null}
-
-        <GiftCard design={draft.design} amount={displayAmount} />
+      subtitle={t('shopGiftVoucherAmountInputLabel')}
+      headerAddonLeadGap={AMOUNT_INPUT_LEAD_GAP}
+      sectionLeadGap={AMOUNT_CARD_SECTION_GAP}
+      headerAddon={amountInput}>
+      <View style={{ width: '100%', paddingHorizontal: 4 }}>
+        <GiftStudioStepCardPreview prominentGiftCardTitle />
       </View>
     </GiftStudioStepLayout>
   );
