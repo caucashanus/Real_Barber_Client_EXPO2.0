@@ -45,6 +45,10 @@ interface AppButtonProps {
   accessibilityLabel?: string;
   impactFeedbackStyle?: Haptics.ImpactFeedbackStyle;
   disableHaptic?: boolean;
+  titleNumberOfLines?: number;
+  titleAdjustsFontSize?: boolean;
+  titleMinimumFontScale?: number;
+  titleTextAlign?: 'left' | 'center' | 'right';
 }
 
 export default function AppButton({
@@ -70,6 +74,10 @@ export default function AppButton({
   accessibilityLabel,
   impactFeedbackStyle = Haptics.ImpactFeedbackStyle.Medium,
   disableHaptic = false,
+  titleNumberOfLines,
+  titleAdjustsFontSize,
+  titleMinimumFontScale,
+  titleTextAlign,
 }: AppButtonProps) {
   const { isDark } = useThemeColors();
   const { accentColor } = useAccentColor();
@@ -123,22 +131,29 @@ export default function AppButton({
   const spinnerSize =
     size === 'xs' || size === 'sm' || size === 'icon-sm' ? ('compact' as const) : ('default' as const);
 
+  const titleRowJustify =
+    titleTextAlign === 'right'
+      ? 'justify-end'
+      : titleTextAlign === 'left'
+        ? 'justify-start'
+        : variant === 'panel'
+          ? 'justify-start'
+          : variant === 'choice' && (iconStart || iconEnd)
+            ? 'justify-start'
+            : 'justify-center';
+
   const content = loading ? (
     <SiteLoadingSpinner size={spinnerSize} />
   ) : (
     children ?? (
       <View
-        className={`flex-row items-center ${
+        className={`flex-row items-center ${titleNumberOfLines != null || titleTextAlign != null ? 'min-w-0 w-full' : ''} ${
           variant === 'panel'
-            ? 'justify-start gap-3'
+            ? 'gap-3'
             : variant === 'soft'
               ? 'gap-1.5'
-              : variant === 'choice'
-                ? iconStart || iconEnd
-                  ? 'justify-start'
-                  : 'justify-center'
-                : 'justify-center'
-        }`}>
+              : ''
+        } ${titleRowJustify}`}>
         {iconStart && !loading ? (
           <Icon
             name={iconStart}
@@ -153,12 +168,18 @@ export default function AppButton({
           />
         ) : null}
         {title ? (
-          <ButtonText className={text} style={textStyle}>
-            {title}
-          </ButtonText>
-        ) : null}
-        {iconEnd && !loading ? (
-          <Icon
+          <ButtonText
+            className={text}
+            style={[
+              titleNumberOfLines != null ? { flexShrink: 1 } : null,
+              titleTextAlign
+                ? {
+                    textAlign: titleTextAlign,
+                    ...(iconStart ? { flex: 1, minWidth: 0 } : { width: '100%' as const }),
+                  }
+                : null,
+              textStyle,
+            ]}
             name={iconEnd}
             size={resolvedIconSize}
             color={iconColor}

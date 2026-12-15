@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import { HomePromoCarousel } from '@/components/HomePromoCarousel';
+import Section from '@/components/layout/Section';
 import type { HomeReferralPromo } from '@/api/home';
 import type { ClientCoupon } from '@/api/client-coupons';
 import type { ClientPoster } from '@/api/client-posters';
@@ -59,15 +60,17 @@ function HomePromoFeedSection({
   if (feed.length === 0) return null;
 
   return (
-    <View className="mt-6">
-      <HomePromoCarousel
-        feed={feed}
-        layout={layout}
-        loading={false}
-        t={t}
-        onReferralPress={handleReferral}
-      />
-    </View>
+    <Section title={t('homePromoTitle')} titleSize="lg" titleAlign="left" className="mt-10">
+      <View className="mt-3">
+        <HomePromoCarousel
+          feed={feed}
+          layout={layout}
+          loading={false}
+          t={t}
+          onReferralPress={handleReferral}
+        />
+      </View>
+    </Section>
   );
 }
 

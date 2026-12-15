@@ -1,4 +1,4 @@
-import { Redirect, usePathname } from 'expo-router';
+import { router, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import React, { useEffect } from 'react';
 import { View } from 'react-native';
@@ -14,6 +14,7 @@ import {
 import { isClientMissingRequiredEmail } from '@/utils/signupHelpers';
 import AppColdStartSplash from '@/components/AppColdStartSplash';
 import OperatorFloatingButton from '@/components/OperatorFloatingButton';
+import ShopCartFloatingButton from '@/components/shop/ShopCartFloatingButton';
 import { useAppBootstrapGate } from '@/hooks/useAppBootstrapGate';
 import { useColdStartHomePrefetchGate } from '@/hooks/useColdStartHomePrefetchGate';
 import { useNetworkConnectivity } from '@/hooks/useNetworkConnectivity';
@@ -33,29 +34,43 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
     void SplashScreen.hideAsync();
   }, [showColdStart]);
 
+  /** Imperativní navigace — `<Redirect>` zde odpojovalo celý root `Stack` a při odhlášení házelo expo-router do smyčky. */
+  useEffect(() => {
+    if (showColdStart) return;
+
+    if (!apiToken && !isPublicRoute(pathname)) {
+      if (pathname !== LOGIN_PATH && !pathname.startsWith(`${LOGIN_PATH}/`)) {
+        router.replace(LOGIN_PATH);
+      }
+      return;
+    }
+
+    if (
+      apiToken &&
+      client &&
+      isClientMissingRequiredEmail(client) &&
+      !isLoginCompleteEmailRoute(pathname)
+    ) {
+      if (
+        pathname !== LOGIN_COMPLETE_EMAIL_PATH &&
+        !pathname.startsWith(`${LOGIN_COMPLETE_EMAIL_PATH}/`)
+      ) {
+        router.replace(LOGIN_COMPLETE_EMAIL_PATH);
+      }
+      return;
+    }
+
+    if (apiToken && isAuthFlowRoute(pathname)) {
+      router.replace('/real-barber');
+    }
+  }, [showColdStart, apiToken, client, pathname]);
+
   if (showColdStart) {
     return (
       <View className={ROOT_SHELL_CLASS}>
         <AppColdStartSplash />
       </View>
     );
-  }
-
-  if (!apiToken && !isPublicRoute(pathname)) {
-    return <Redirect href={LOGIN_PATH} />;
-  }
-
-  if (
-    apiToken &&
-    client &&
-    isClientMissingRequiredEmail(client) &&
-    !isLoginCompleteEmailRoute(pathname)
-  ) {
-    return <Redirect href={LOGIN_COMPLETE_EMAIL_PATH} />;
-  }
-
-  if (apiToken && isAuthFlowRoute(pathname)) {
-    return <Redirect href="/real-barber" />;
   }
 
   return (

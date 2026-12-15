@@ -26,6 +26,8 @@ export const APP_KNOWN_ROUTE_PATHS = [
   '/',
   '/real-barber',
   '/wallet',
+  '/eshop',
+  '/shop-product',
   '/my-haircuts',
   '/inspirace',
   '/experience',
@@ -38,6 +40,7 @@ export const APP_KNOWN_ROUTE_PATHS = [
   '/hairstyle-detail',
   '/favorites',
   '/bookings',
+  '/profile/my-orders',
   '/profile',
   '/chat',
 ] as const;

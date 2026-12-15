@@ -26,11 +26,48 @@ export {
   PHONE_COUNTRIES,
 };
 
-export function formatPhoneDisplay(text: string): string {
-  const cleaned = text.replace(/\D/g, '');
-  const match = cleaned.match(/^(\d{0,3})(\d{0,3})(\d{0,3})$/);
-  if (match) return [match[1], match[2], match[3]].filter(Boolean).join(' ');
-  return text;
+/** Národní část čísla (bez předvolby, bez úvodní nuly) — min/max délka. */
+const NATIONAL_PHONE_LENGTH_BY_ISO2: Record<string, { min: number; max: number }> = {
+  CZ: { min: 9, max: 9 },
+  SK: { min: 9, max: 9 },
+  UA: { min: 9, max: 9 },
+  PL: { min: 9, max: 9 },
+  HU: { min: 9, max: 9 },
+  RO: { min: 9, max: 9 },
+  DE: { min: 10, max: 11 },
+  AT: { min: 10, max: 13 },
+  CH: { min: 9, max: 9 },
+  GB: { min: 10, max: 10 },
+  FR: { min: 9, max: 9 },
+  IT: { min: 9, max: 10 },
+  ES: { min: 9, max: 9 },
+  NL: { min: 9, max: 9 },
+  BE: { min: 9, max: 9 },
+  US: { min: 10, max: 10 },
+  CA: { min: 10, max: 10 },
+};
+
+const DEFAULT_NATIONAL_PHONE_LENGTH = { min: 9, max: 15 };
+
+export function getNationalPhoneLengthBounds(countrySelectValue: string): {
+  min: number;
+  max: number;
+} {
+  const row = findPhoneCountryByValue(countrySelectValue);
+  if (!row) return DEFAULT_NATIONAL_PHONE_LENGTH;
+  return NATIONAL_PHONE_LENGTH_BY_ISO2[row.iso2] ?? DEFAULT_NATIONAL_PHONE_LENGTH;
+}
+
+/** Max. počet znaků v poli včetně mezer (bloky po 3 číslicích). */
+export function phoneDisplayMaxLength(maxDigits: number): number {
+  if (maxDigits <= 0) return 0;
+  return maxDigits + Math.floor((maxDigits - 1) / 3);
+}
+
+export function formatPhoneDisplay(text: string, maxDigits?: number): string {
+  let cleaned = digitsOnlyPhone(text);
+  if (maxDigits != null) cleaned = cleaned.slice(0, maxDigits);
+  return cleaned.replace(/(\d{3})(?=\d)/g, '$1 ');
 }
 
 export function digitsOnlyPhone(value: string): string {
@@ -46,13 +83,36 @@ export interface PhoneValidationResult {
   errorKey?: 'signupPhoneRequired' | 'signupPhoneInvalid';
 }
 
-/** Shared phone validation for auth screens (min 9 local digits). */
-export function validatePhoneDigits(value: string, minDigits = 9): PhoneValidationResult {
+export type ValidatePhoneDigitsOptions = {
+  countryCode?: string;
+  minDigits?: number;
+  maxDigits?: number;
+};
+
+/** Validace národní části — s předvolbou podle ISO2, jinak min 9 / max 15. */
+export function validatePhoneDigits(
+  value: string,
+  options?: ValidatePhoneDigitsOptions | number
+): PhoneValidationResult {
+  let min = 9;
+  let max = DEFAULT_NATIONAL_PHONE_LENGTH.max;
+
+  if (typeof options === 'number') {
+    min = options;
+  } else if (options?.countryCode) {
+    const bounds = getNationalPhoneLengthBounds(options.countryCode);
+    min = bounds.min;
+    max = bounds.max;
+  } else {
+    min = options?.minDigits ?? 9;
+    max = options?.maxDigits ?? DEFAULT_NATIONAL_PHONE_LENGTH.max;
+  }
+
   const digits = digitsOnlyPhone(value);
   if (digits.length === 0) {
     return { valid: false, errorKey: 'signupPhoneRequired' };
   }
-  if (digits.length < minDigits) {
+  if (digits.length < min || digits.length > max) {
     return { valid: false, errorKey: 'signupPhoneInvalid' };
   }
   return { valid: true };

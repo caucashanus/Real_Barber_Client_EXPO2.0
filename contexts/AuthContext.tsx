@@ -1,5 +1,4 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { router } from 'expo-router';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 import type { CrmClient } from '@/api/auth';
@@ -7,7 +6,6 @@ import { getClientMe } from '@/api/client';
 import { setUnauthorizedHandler } from '@/api/session';
 import { resolveClientAfterStorageLoad } from '@/utils/resolveClientAfterStorageLoad';
 import { clientMeToCrm } from '@/utils/signupHelpers';
-import { LOGIN_PATH } from '@/constants/authRoutes';
 import { getVexoDeviceId } from '@/lib/analytics/vexoIdentity';
 import { clearBookingDraft } from '@/lib/booking/engine/bookingDraft';
 import { identifyDevice } from 'vexo-analytics';
@@ -57,7 +55,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signOutToLogin = useCallback(async () => {
     await clearAuth();
-    router.replace(LOGIN_PATH);
+    // Navigaci na login řeší AuthGuard (jeden zdroj — bez kolize s root Stackem).
   }, [clearAuth]);
 
   useEffect(() => {

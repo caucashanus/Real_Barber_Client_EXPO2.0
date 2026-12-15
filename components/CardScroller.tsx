@@ -14,6 +14,8 @@ interface CardScrollerProps {
   className?: string;
   style?: ViewStyle;
   space?: number;
+  snapToAlignment?: 'start' | 'center' | 'end';
+  nestedScrollEnabled?: boolean;
 }
 
 export const CardScroller = ({

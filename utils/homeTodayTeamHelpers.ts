@@ -20,6 +20,10 @@ import {
   resolveEmployeeBirthdayBadgeForCard,
   type EmployeeBirthdayBadgeModel,
 } from '@/utils/employeeBirthday';
+import {
+  resolveTeamCardMediaForMember,
+  type ResolvedTeamCardMedia,
+} from '@/utils/cardMediaPreview';
 
 export type HomeTodayShiftPhase = 'upcoming' | 'active' | 'ended' | 'none';
 export type HomeTodayLiveDotVariant = 'green' | 'orange' | 'red';
@@ -39,6 +43,7 @@ export interface HomeTodayTeamCardModel {
   id: string;
   name: string;
   avatarUrl: string | null;
+  cardMedia: ResolvedTeamCardMedia;
   branches: HomepageTodayTeamBranch[];
   shiftStatusLabel: string | null;
   shiftPhase: HomeTodayShiftPhase;
@@ -380,10 +385,13 @@ export function buildHomeTodayTeamCards(params: {
       params.t
     );
 
+    const cardMedia = resolveTeamCardMediaForMember(member, params.locale, displayName);
+
     return {
       id: member.id,
       name: displayName,
       avatarUrl: member.avatarUrl?.trim() || null,
+      cardMedia,
       branches: member.branches ?? [],
       shiftStatusLabel,
       shiftPhase: phase,

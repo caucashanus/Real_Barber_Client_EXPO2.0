@@ -1,3 +1,4 @@
+/** Nejbližší pobočka — session cache + foreground GPS (viz `requestForegroundCoordinates`). */
 import * as Location from 'expo-location';
 import { useCallback, useState } from 'react';
 
@@ -6,11 +7,14 @@ import type { BranchInternalId } from '@/constants/crmBranchIds';
 import type { NearestApiBranch } from '@/lib/branches/postNearestBranches';
 import { postNearestBranches } from '@/lib/branches/postNearestBranches';
 import { resolveCoarseUserLocationLabel } from '@/utils/formatCoarseUserLocation';
+import {
+  foregroundLocationErrorFromUnknown,
+  readForegroundCoordinatesIfGranted,
+  requestForegroundCoordinates,
+  type ForegroundLocationError,
+} from '@/utils/location/requestForegroundCoordinates';
 
-export type NearestBranchError = 'denied' | 'unavailable' | 'failed';
-
-const LOCATION_TIMEOUT_MS = 12_000;
-const LAST_KNOWN_MAX_AGE_MS = 60_000;
+export type NearestBranchError = ForegroundLocationError;
 
 type ResolveResult = {
   nearest: NearestApiBranch | null;
@@ -33,59 +37,6 @@ function clearSessionCache() {
 
 function isBranchInternalId(id: string): id is BranchInternalId {
   return ALL_BRANCH_INTERNAL_IDS.includes(id as BranchInternalId);
-}
-
-async function readGrantedCoordinates(): Promise<{ latitude: number; longitude: number }> {
-  const permission = await Location.getForegroundPermissionsAsync();
-  if (permission.status !== 'granted') {
-    throw new Error('location_denied');
-  }
-
-  const servicesEnabled = await Location.hasServicesEnabledAsync();
-  if (!servicesEnabled) {
-    throw new Error('location_unavailable');
-  }
-
-  const lastKnown = await Location.getLastKnownPositionAsync();
-  if (lastKnown && Date.now() - lastKnown.timestamp <= LAST_KNOWN_MAX_AGE_MS) {
-    return {
-      latitude: lastKnown.coords.latitude,
-      longitude: lastKnown.coords.longitude,
-    };
-  }
-
-  const position = await Promise.race([
-    Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }),
-    new Promise<never>((_, reject) => {
-      setTimeout(() => reject(new Error('location_timeout')), LOCATION_TIMEOUT_MS);
-    }),
-  ]);
-
-  return {
-    latitude: position.coords.latitude,
-    longitude: position.coords.longitude,
-  };
-}
-
-async function readDeviceCoordinatesWithRequest(): Promise<{ latitude: number; longitude: number }> {
-  const servicesEnabled = await Location.hasServicesEnabledAsync();
-  if (!servicesEnabled) {
-    throw new Error('location_unavailable');
-  }
-
-  const permission = await Location.requestForegroundPermissionsAsync();
-  if (permission.status !== 'granted') {
-    throw new Error('location_denied');
-  }
-
-  return readGrantedCoordinates();
-}
-
-function mapFetchError(error: unknown): NearestBranchError {
-  const code = error instanceof Error ? error.message : '';
-  if (code === 'location_denied') return 'denied';
-  if (code === 'location_unavailable') return 'unavailable';
-  return 'failed';
 }
 
 async function fetchNearestAtCoordinates(
@@ -111,12 +62,16 @@ async function fetchNearestAtCoordinates(
 async function runNearestResolve(requestPermission: boolean): Promise<ResolveResult> {
   try {
     const coords = requestPermission
-      ? await readDeviceCoordinatesWithRequest()
-      : await readGrantedCoordinates();
+      ? await requestForegroundCoordinates()
+      : await readForegroundCoordinatesIfGranted();
     return await fetchNearestAtCoordinates(coords);
   } catch (err) {
     if (__DEV__) console.warn('[nearest-branch] resolve failed', err);
-    return { nearest: null, error: mapFetchError(err), userLocationLabel: null };
+    return {
+      nearest: null,
+      error: foregroundLocationErrorFromUnknown(err),
+      userLocationLabel: null,
+    };
   }
 }
 

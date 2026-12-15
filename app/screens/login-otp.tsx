@@ -15,8 +15,20 @@ import {
   resumeLoginOtpMonitorSession,
   trackLoginOtpMonitor,
 } from '@/lib/auth/loginOtpMonitor';
+import { matchLoginOtpApiErrorKey } from '@/utils/loginOtpApiError';
 
 const OTP_LENGTH = 6;
+
+function otpApiErrorMessage(
+  e: unknown,
+  t: (key: string) => string,
+  fallbackKey: 'loginOtpFailed' | 'loginOtpRequestFailed'
+): string {
+  if (!(e instanceof Error)) return t(fallbackKey);
+  const key = matchLoginOtpApiErrorKey(e.message);
+  if (key) return t(key);
+  return e.message.trim() || t(fallbackKey);
+}
 
 function paramString(v: string | string[] | undefined): string {
   if (v === undefined) return '';
@@ -260,7 +272,7 @@ export default function LoginOtpScreen() {
         phone,
         clientName: welcomeName || null,
       });
-      setApiError(e instanceof Error ? e.message : t('loginOtpFailed'));
+      setApiError(otpApiErrorMessage(e, t, 'loginOtpFailed'));
     } finally {
       setLoading(false);
     }
@@ -283,7 +295,7 @@ export default function LoginOtpScreen() {
       setOtpError('');
       setResendCooldownSec(30);
     } catch (e) {
-      setApiError(e instanceof Error ? e.message : t('loginOtpRequestFailed'));
+      setApiError(otpApiErrorMessage(e, t, 'loginOtpRequestFailed'));
     } finally {
       setResendLoading(false);
     }

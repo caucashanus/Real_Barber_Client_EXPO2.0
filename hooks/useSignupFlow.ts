@@ -17,7 +17,7 @@ import { MOCK_SIGNUP } from '@/constants/mockSignup';
 import { formatBirthdayToIsoUtcMidnight } from '@/utils/date';
 import { getEmailDomainChipSuggestions } from '@/utils/emailSuggestions';
 import { uploadInputFromPickerAsset } from '@/utils/normalizeUploadImage';
-import { formatPhoneDisplay } from '@/utils/phone';
+import { formatPhoneDisplay, validatePhoneDigits } from '@/utils/phone';
 import {
   avatarChoiceToStoredUrl,
   avatarUrlForRegister,
@@ -98,13 +98,9 @@ export function useSignupFlow() {
   const emailDomainSuggestions = useMemo(() => getEmailDomainChipSuggestions(email), [email]);
 
   const validatePhone = (value: string) => {
-    const digits = value.replace(/\D/g, '');
-    if (digits.length === 0) {
-      setPhoneError(t('signupPhoneRequired'));
-      return false;
-    }
-    if (digits.length < 9) {
-      setPhoneError(t('signupPhoneInvalid'));
+    const validation = validatePhoneDigits(value, { countryCode });
+    if (!validation.valid) {
+      setPhoneError(t(validation.errorKey!));
       return false;
     }
     setPhoneError('');

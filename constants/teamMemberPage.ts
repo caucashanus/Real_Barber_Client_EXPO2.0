@@ -9,6 +9,8 @@ export const TEAM_MEMBER_PAGE_INCLUDE =
 
 export const TEAM_MEMBER_PAGE_DAYS = 14;
 export const TEAM_MEMBER_PAGE_REVIEWS_LIMIT = 4;
+/** GET /api/public/reviews po úvodní čtyřce z profilu (parita s webem). */
+export const PUBLIC_REVIEWS_LOAD_MORE_BATCH = 20;
 export const TEAM_MEMBER_PAGE_STORIES_LIMIT = 6;
 export const TEAM_MEMBER_PAGE_MEDIA_LIMIT = 12;
 export const TEAM_MEMBER_PAGE_CACHE_MS = LISTING_TTL_MS;

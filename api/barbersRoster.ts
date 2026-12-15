@@ -1,4 +1,5 @@
 import { CrmHttpError, fetchCrm } from '@/api/http';
+import type { CardMediaPreview } from '@/utils/cardMediaPreview';
 import { HOME_AVAILABILITY_SERVICE_ID } from '@/constants/teamMemberPage';
 
 export interface BarberRosterSlot {
@@ -39,6 +40,7 @@ export interface BarberRosterEmployee {
   avatarAlt?: string | null;
   avatarAltEn?: string | null;
   avatarAltUk?: string | null;
+  cardMediaPreview?: CardMediaPreview | null;
   webUrl?: string | null;
   webUrlEn?: string | null;
   webUrlUk?: string | null;

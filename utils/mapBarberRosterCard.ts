@@ -10,6 +10,7 @@ import { HOMEPAGE_TODAY_TEAM_MAX_SLOTS } from '@/constants/homepage';
 import type { TranslationKey } from '@/locales';
 import { localeCompareTag } from '@/utils/intlLocaleTag';
 import { formatRelativeDayLabel, formatWaitlistDayWhen } from '@/utils/formatRelativeDayLabel';
+import { resolveTeamCardMediaForMember } from '@/utils/cardMediaPreview';
 import {
   buildLiveDotVariantFromShiftPhase,
   filterTodaySlots,
@@ -342,10 +343,13 @@ export function mapBarberRosterCard(params: {
     params.t
   );
 
+  const cardMedia = resolveTeamCardMediaForMember(params.employee, params.locale, displayName);
+
   return {
     id: params.employee.id,
     name: displayName,
     avatarUrl: params.employee.avatarUrl?.trim() || null,
+    cardMedia,
     branches,
     shiftStatusLabel,
     shiftPhase: phase,

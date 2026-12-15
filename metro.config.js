@@ -7,6 +7,12 @@ const config = getDefaultConfig(__dirname);
 config.resolver = {
   ...config.resolver,
   assetExts: [...config.resolver.assetExts, 'avif'],
+  unstable_enablePackageExports: true,
+};
+
+config.transformer = {
+  ...config.transformer,
+  unstable_allowRequireContext: true,
 };
 
 module.exports = config;

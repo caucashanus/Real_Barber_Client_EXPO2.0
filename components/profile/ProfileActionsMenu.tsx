@@ -49,10 +49,17 @@ type ProfileActionsMenuServiceProps = ProfileActionsMenuBaseProps & {
   onScrollToReviews: () => void;
 };
 
+type ProfileActionsMenuProductProps = ProfileActionsMenuBaseProps & {
+  mode: 'product';
+  onScrollToReviews: () => void;
+  onAddToCart: () => void;
+};
+
 export type ProfileActionsMenuProps =
   | ProfileActionsMenuEmployeeProps
   | ProfileActionsMenuBranchProps
-  | ProfileActionsMenuServiceProps;
+  | ProfileActionsMenuServiceProps
+  | ProfileActionsMenuProductProps;
 
 /** ⋮ menu — Sdílet / Ohodnotit / rezervace (web TeamProfileActionsMenu). */
 export default function ProfileActionsMenu(props: ProfileActionsMenuProps) {

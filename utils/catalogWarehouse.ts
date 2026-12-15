@@ -4,7 +4,11 @@ import type { ClientCatalogWarehouse } from '@/api/products';
 const MAIN_CENTRAL_WAREHOUSE_NAME = 'Hl. Sklad';
 
 export function isMainCentralWarehouse(name: string | undefined): boolean {
-  return (name?.trim().toLowerCase() ?? '') === MAIN_CENTRAL_WAREHOUSE_NAME.toLowerCase();
+  const n = name?.trim().toLowerCase() ?? '';
+  if (n === MAIN_CENTRAL_WAREHOUSE_NAME.toLowerCase()) return true;
+  if (n.includes('hl') && n.includes('sklad')) return true;
+  if (n.includes('centr') && n.includes('sklad')) return true;
+  return false;
 }
 
 export function warehouseUiName(name: string | undefined, centralDisplayLabel: string): string {

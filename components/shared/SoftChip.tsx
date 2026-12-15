@@ -14,6 +14,7 @@ interface SoftChipProps {
   icon?: IconName | null;
   className?: string;
   textClassName?: string;
+  iconSize?: number;
 }
 
 /** Non-interactive soft brand chip — web `softChipClassName()`. */
@@ -22,6 +23,7 @@ export default function SoftChip({
   icon = 'Sparkles',
   className,
   textClassName,
+  iconSize = SOFT_CHIP_LAYOUT.iconSize,
 }: SoftChipProps) {
   const { accentColor } = useAccentColor();
   const { container, text, containerStyle, textStyle } = getSoftChipClasses(
@@ -37,7 +39,7 @@ export default function SoftChip({
         {icon ? (
           <Icon
             name={icon}
-            size={SOFT_CHIP_LAYOUT.iconSize}
+            size={iconSize}
             strokeWidth={SOFT_CHIP_LAYOUT.iconStrokeWidth}
             color={iconColor}
           />

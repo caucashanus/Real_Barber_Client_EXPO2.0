@@ -1,3 +1,5 @@
+import type { CardMediaPreview } from '@/utils/cardMediaPreview';
+
 export interface HomepageTodayTeamBranch {
   id: string;
   name: string;
@@ -18,6 +20,10 @@ export interface HomepageTodayTeamMember {
   nameEn?: string | null;
   nameUk?: string | null;
   avatarUrl?: string | null;
+  avatarAlt?: string | null;
+  avatarAltEn?: string | null;
+  avatarAltUk?: string | null;
+  cardMediaPreview?: CardMediaPreview | null;
   webUrl?: string | null;
   branches?: HomepageTodayTeamBranch[];
   workIntervals?: HomepageWorkInterval[];

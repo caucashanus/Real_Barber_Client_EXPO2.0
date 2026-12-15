@@ -5,6 +5,7 @@ import type { TranslationKey } from '@/locales';
 export type MobileHomeTabId =
   | 'realBarber'
   | 'wallet'
+  | 'shop'
   | 'myStyle'
   | 'branches'
   | 'barbers'
@@ -53,7 +54,7 @@ export function isAppBookingFlowPath(pathname: string): boolean {
   );
 }
 
-/** HomeTabs — pořadí a assety jako web `mobileHomeChrome.ts` (bez products). */
+/** HomeTabs — pořadí a assety jako web `mobileHomeChrome.ts` (+ e-shop tab). */
 export const MOBILE_HOME_TABS: readonly MobileHomeTabDef[] = [
   {
     id: 'realBarber',
@@ -140,6 +141,18 @@ export const MOBILE_HOME_TABS: readonly MobileHomeTabDef[] = [
     icon: require('@/assets/img/inspirace.png'),
     match: (p) =>
       pathStarts(p, '/inspirace') || pathStarts(p, '/hairstyle-detail'),
+  },
+  {
+    id: 'shop',
+    labelKey: 'tabProducts',
+    href: '/eshop',
+    icon: require('@/assets/img/home-tabs/products.png'),
+    match: (p) =>
+      pathEquals(p, '/eshop') ||
+      pathStarts(p, '/eshop-category') ||
+      pathStarts(p, '/profile/my-orders') ||
+      pathStarts(p, '/shop-product') ||
+      pathStarts(p, '/screens/shop'),
   },
   {
     id: 'guides',

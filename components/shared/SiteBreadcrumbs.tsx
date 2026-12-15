@@ -4,6 +4,7 @@ import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 
 import Icon from '@/components/Icon';
 import ThemedText from '@/components/ThemedText';
+import { HORIZONTAL_BLEED_INSET_CLASSNAME } from '@/utils/carouselMobileBleed';
 import type { BreadcrumbItem } from '@/utils/breadcrumbs';
 
 interface SiteBreadcrumbsProps {
@@ -87,7 +88,7 @@ export default function SiteBreadcrumbs({
       <View
         accessibilityRole="header"
         accessibilityLabel={accessibilityLabel}
-        className={`flex-row flex-wrap items-center ${className}`.trim()}>
+        className={`${HORIZONTAL_BLEED_INSET_CLASSNAME} flex-row flex-wrap items-center ${className}`.trim()}>
         <BreadcrumbTrail items={items} />
       </View>
     );
@@ -97,9 +98,12 @@ export default function SiteBreadcrumbs({
     <View accessibilityRole="header" accessibilityLabel={accessibilityLabel} className={className}>
       <ScrollView
         horizontal
+        nestedScrollEnabled
         showsHorizontalScrollIndicator={false}
+        className={`${HORIZONTAL_BLEED_INSET_CLASSNAME} shrink-0`}
         contentContainerStyle={{ flexDirection: 'row', alignItems: 'center' }}>
         <BreadcrumbTrail items={items} />
+        <View className="h-px w-4 shrink-0" />
       </ScrollView>
     </View>
   );

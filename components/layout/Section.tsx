@@ -153,7 +153,7 @@ export const Section: React.FC<SectionProps> = ({
       )}
 
       {/* Content — pb-4 = standardní mezera před další sekcí (mt-6 na Section). */}
-      {children ? <View className="pb-4">{children}</View> : null}
+      {children ? <View className="shrink-0 pb-4">{children}</View> : null}
 
       {/* Footer Section */}
       {footer && <View className="mt-4">{footer}</View>}

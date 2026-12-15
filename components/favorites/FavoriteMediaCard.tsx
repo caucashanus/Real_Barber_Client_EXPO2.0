@@ -16,6 +16,13 @@ interface FavoriteMediaCardProps {
   showFavorite?: boolean;
   /** Volitelný badge vlevo nahoře na fotce (např. CRM isNew). */
   imageTopLeftOverlay?: React.ReactNode;
+  /** Nahradí výchozí obrázek (např. carousel portfolia). */
+  imageSlot?: React.ReactNode;
+  /**
+   * `card` = tap na celý horní blok naviguje.
+   * `title` = jen jméno (swipe galerie bez otevření profilu).
+   */
+  pressTarget?: 'card' | 'title';
   address?: string;
   onFavoriteToggle?: (isFavorite: boolean) => void;
   /** Seznam oblíbených — srdce hned vyplněné. Jinak stav z API. */
@@ -47,38 +54,43 @@ export default function FavoriteMediaCard({
   belowTitle,
   footer,
   imageTopLeftOverlay,
+  imageSlot,
+  pressTarget = 'card',
 }: FavoriteMediaCardProps) {
   const imageSource = typeof image === 'string' ? { uri: image } : image;
   const showFavoriteHeart =
     showFavorite !== false && Boolean(entityType && entityId);
 
-  const cardBody = (
+  const mediaBlock = imageSlot ?? (
+    <View className="relative w-full overflow-hidden rounded-2xl bg-black">
+      <Image
+        source={imageSource}
+        className="w-full"
+        style={{ aspectRatio: 2 / 3 }}
+        contentFit="cover"
+      />
+      {imageTopLeftOverlay ? (
+        <View className="absolute left-2 top-2 z-10">{imageTopLeftOverlay}</View>
+      ) : null}
+      {showFavoriteHeart ? (
+        <View className="absolute right-3 top-3 z-10">
+          <Favorite
+            initialState={favoriteInitialState}
+            isWhite
+            showToggleSheet={showFavoriteToggleSheet}
+            title={title}
+            entityType={entityType!}
+            entityId={entityId!}
+            size={24}
+            onToggle={onFavoriteToggle}
+          />
+        </View>
+      ) : null}
+    </View>
+  );
+
+  const titleBlock = (
     <>
-      <View className="relative w-full overflow-hidden rounded-2xl bg-black">
-        <Image
-          source={imageSource}
-          className="w-full"
-          style={{ aspectRatio: 2 / 3 }}
-          contentFit="cover"
-        />
-        {imageTopLeftOverlay ? (
-          <View className="absolute left-2 top-2 z-10">{imageTopLeftOverlay}</View>
-        ) : null}
-        {showFavoriteHeart ? (
-          <View className="absolute right-3 top-3 z-10">
-            <Favorite
-              initialState={favoriteInitialState}
-              isWhite
-              showToggleSheet={showFavoriteToggleSheet}
-              title={title}
-              entityType={entityType!}
-              entityId={entityId!}
-              size={24}
-              onToggle={onFavoriteToggle}
-            />
-          </View>
-        ) : null}
-      </View>
       <View className={`w-full ${MEDIA_CARD_IMAGE_TITLE_GAP_CLASS}`}>
         {titleTrailing ? (
           <View className="max-w-full flex-row items-center">
@@ -95,14 +107,26 @@ export default function FavoriteMediaCard({
     </>
   );
 
+  const navigate = href ? () => router.push(href as never) : undefined;
+
   return (
     <View className="w-full">
-      {href ? (
-        <Pressable className="w-full" onPress={() => router.push(href as never)}>
-          {cardBody}
+      {pressTarget === 'card' && navigate ? (
+        <Pressable className="w-full" onPress={navigate}>
+          {mediaBlock}
+          {titleBlock}
         </Pressable>
       ) : (
-        <View className="w-full">{cardBody}</View>
+        <>
+          {mediaBlock}
+          {navigate ? (
+            <Pressable className="w-full" onPress={navigate}>
+              {titleBlock}
+            </Pressable>
+          ) : (
+            titleBlock
+          )}
+        </>
       )}
       {address ? (
         <BranchAddress address={address} className="mt-0.5" numberOfLines={2} />

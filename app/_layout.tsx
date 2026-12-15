@@ -17,6 +17,8 @@ import { vexo } from 'vexo-analytics';
 import { AccentColorProvider } from '@/contexts/AccentColorContext';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { BookingsBadgeProvider } from '@/contexts/BookingsBadgeContext';
+import { ShopCartProvider } from '@/contexts/ShopCartContext';
+import { ShopCrmProvider } from '@/contexts/ShopCrmContext';
 import { BranchFilterProvider } from '@/contexts/BranchFilterContext';
 import { FavoritesSyncProvider } from '@/contexts/FavoritesSyncContext';
 import { LanguageProvider } from '@/contexts/LanguageContext';
@@ -88,6 +90,14 @@ function ThemedLayout() {
             gestureEnabled: true,
           }}
         />
+        <Stack.Screen
+          name="screens/gift-studio-web"
+          options={{
+            headerShown: false,
+            presentation: 'fullScreenModal',
+            gestureEnabled: true,
+          }}
+        />
       </Stack>
     </>
   );
@@ -107,6 +117,8 @@ export default function RootLayout() {
           <CopyFeedbackProvider>
             <AccentColorProvider>
               <AuthProvider>
+                <ShopCrmProvider>
+                  <ShopCartProvider>
                 <BookingsBadgeProvider>
                   <TransferRecipientProvider>
                     <SelectedPurchaseProvider>
@@ -134,6 +146,8 @@ export default function RootLayout() {
                     </SelectedPurchaseProvider>
                   </TransferRecipientProvider>
                 </BookingsBadgeProvider>
+                  </ShopCartProvider>
+                </ShopCrmProvider>
               </AuthProvider>
             </AccentColorProvider>
           </CopyFeedbackProvider>

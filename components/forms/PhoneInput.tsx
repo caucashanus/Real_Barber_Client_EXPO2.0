@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo } from 'react';
 import { View } from 'react-native';
 
 import { useTranslation } from '@/hooks/useTranslation';
@@ -11,6 +11,8 @@ import type { PhoneCountrySelectOption } from '@/utils/phoneCountryData';
 import {
   COUNTRY_CODE_OPTIONS,
   formatPhoneDisplay,
+  getNationalPhoneLengthBounds,
+  phoneDisplayMaxLength,
   PHONE_COUNTRY_FILTER_ROWS,
   validatePhoneDigits,
   type PhoneValidationResult,
@@ -27,8 +29,11 @@ interface PhoneInputProps {
   placeholder?: string;
 }
 
-export function validatePhoneField(value: string): PhoneValidationResult {
-  return validatePhoneDigits(value);
+export function validatePhoneField(
+  value: string,
+  countryCode?: string
+): PhoneValidationResult {
+  return countryCode ? validatePhoneDigits(value, { countryCode }) : validatePhoneDigits(value);
 }
 
 function localizedCountryName(option: PhoneCountrySelectOption, locale: CountryFilterLocale): string {
@@ -81,6 +86,18 @@ export default function PhoneInput({
     [filterLocale, optionsByValue]
   );
 
+  const nationalLength = useMemo(
+    () => getNationalPhoneLengthBounds(countryCode),
+    [countryCode]
+  );
+  const displayMaxLength = phoneDisplayMaxLength(nationalLength.max);
+
+  useEffect(() => {
+    const digits = phone.replace(/\D/g, '');
+    if (digits.length <= nationalLength.max) return;
+    onPhoneChange(formatPhoneDisplay(digits.slice(0, nationalLength.max), nationalLength.max));
+  }, [countryCode, nationalLength.max, onPhoneChange, phone]);
+
   return (
     <View className="mb-4">
       {label ? (
@@ -108,16 +125,17 @@ export default function PhoneInput({
           <Input
             value={phone}
             onChangeText={(text) => {
-              const formatted = formatPhoneDisplay(text);
+              const formatted = formatPhoneDisplay(text, nationalLength.max);
               onPhoneChange(formatted);
               if (error && onValidate) {
-                onValidate(validatePhoneDigits(text));
+                onValidate(validatePhoneDigits(text, { countryCode }));
               }
             }}
             error={error}
             keyboardType="phone-pad"
             placeholder={placeholder}
             autoComplete="tel"
+            maxLength={displayMaxLength}
             containerClassName="mb-0"
           />
         </View>

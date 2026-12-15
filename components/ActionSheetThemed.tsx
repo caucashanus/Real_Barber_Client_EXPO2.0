@@ -15,6 +15,8 @@ interface ActionSheetThemedProps extends ActionSheetProps {
   fitContent?: boolean;
   /** Reset měření výšky (např. při otevření jiné položky). */
   fitContentMeasureKey?: string | number | null;
+  /** Odhad před prvním onLayout (menší = méně prázdna u kompaktních sheetů). */
+  fitContentFallbackHeight?: number;
 }
 
 const ActionSheetThemed = forwardRef<ActionSheetRef, ActionSheetThemedProps>(
@@ -24,6 +26,7 @@ const ActionSheetThemed = forwardRef<ActionSheetRef, ActionSheetThemedProps>(
       indicatorStyle,
       fitContent = false,
       fitContentMeasureKey = null,
+      fitContentFallbackHeight = COMPACT_SHEET_FALLBACK_CONTENT_HEIGHT,
       overdrawEnabled,
       children,
       ...props
@@ -49,7 +52,7 @@ const ActionSheetThemed = forwardRef<ActionSheetRef, ActionSheetThemedProps>(
     const resolvedHeight = fitContent
       ? (contentHeight != null && contentHeight > 0
           ? contentHeight
-          : COMPACT_SHEET_FALLBACK_CONTENT_HEIGHT) + COMPACT_SHEET_HANDLE_HEIGHT
+          : fitContentFallbackHeight) + COMPACT_SHEET_HANDLE_HEIGHT
       : undefined;
 
     return (
@@ -70,6 +73,7 @@ const ActionSheetThemed = forwardRef<ActionSheetRef, ActionSheetThemedProps>(
         }}>
         {fitContent ? (
           <View
+            style={{ flexGrow: 0, flexShrink: 0, width: '100%', alignSelf: 'flex-start' }}
             onLayout={(event) => {
               onFitContentLayout(event.nativeEvent.layout.height);
             }}>

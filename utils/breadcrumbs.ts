@@ -17,7 +17,15 @@ export const BREADCRUMB_APP_ROUTES = {
   team: '/experience' as Href,
   inspirace: '/inspirace' as Href,
   guides: '/guides' as Href,
+  eshop: '/eshop' as Href,
 } as const;
+
+/** Mobil PDP — zkrácený aktuální segment (parita web breadcrumbs). */
+export function truncateBreadcrumbLabel(label: string, maxLen = 28): string {
+  const trimmed = label.trim();
+  if (trimmed.length <= maxLen) return trimmed;
+  return `${trimmed.slice(0, Math.max(1, maxLen - 1)).trimEnd()}…`;
+}
 
 type Translate = (key: TranslationKey) => string;
 

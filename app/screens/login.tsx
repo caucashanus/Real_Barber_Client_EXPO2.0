@@ -11,6 +11,7 @@ import ThemedText from '@/components/ThemedText';
 import PhoneInput from '@/components/forms/PhoneInput';
 import AuthScreenLayout from '@/components/layout/AuthScreenLayout';
 import { beginLoginOtpMonitorSession } from '@/lib/auth/loginOtpMonitor';
+import { matchLoginOtpApiErrorKey } from '@/utils/loginOtpApiError';
 import { buildFullPhone, validatePhoneDigits } from '@/utils/phone';
 
 function ShimmerButton({ children }: { children: React.ReactNode }) {
@@ -79,7 +80,7 @@ export default function LoginScreen() {
 
   const handleContinue = async () => {
     setApiError('');
-    const validation = validatePhoneDigits(phone);
+    const validation = validatePhoneDigits(phone, { countryCode });
     if (!validation.valid) {
       setPhoneError(t(validation.errorKey!));
       return;
@@ -108,7 +109,12 @@ export default function LoginScreen() {
         },
       });
     } catch (e) {
-      setApiError(e instanceof Error ? e.message : t('loginOtpRequestFailed'));
+      if (e instanceof Error) {
+        const key = matchLoginOtpApiErrorKey(e.message);
+        setApiError(key ? t(key) : e.message.trim() || t('loginOtpRequestFailed'));
+      } else {
+        setApiError(t('loginOtpRequestFailed'));
+      }
     } finally {
       setLoading(false);
     }

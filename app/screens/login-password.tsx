@@ -27,7 +27,7 @@ export default function LoginPasswordScreen() {
 
   const handleLogin = async () => {
     setApiError('');
-    const phoneValidation = validatePhoneDigits(phone);
+    const phoneValidation = validatePhoneDigits(phone, { countryCode });
     if (!phoneValidation.valid) {
       setPhoneError(t(phoneValidation.errorKey!));
     } else {

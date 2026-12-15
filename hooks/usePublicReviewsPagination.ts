@@ -4,7 +4,10 @@ import {
   getPublicEntityReviews,
   type TeamMemberPageReview,
 } from '@/api/publicTeamMember';
-import { TEAM_MEMBER_PAGE_REVIEWS_LIMIT } from '@/constants/teamMemberPage';
+import {
+  PUBLIC_REVIEWS_LOAD_MORE_BATCH,
+  TEAM_MEMBER_PAGE_REVIEWS_LIMIT,
+} from '@/constants/teamMemberPage';
 import { buildPageReviewsSeedSignature } from '@/utils/publicReviewHelpers';
 
 export const REVIEWS_PAGE_SIZE = TEAM_MEMBER_PAGE_REVIEWS_LIMIT;
@@ -78,7 +81,7 @@ export function usePublicReviewsPagination(
       let merged = allReviews;
       while (merged.length < requiredCount && merged.length < totalReviews) {
         const data = await getPublicEntityReviews(entityType, entityId, {
-          limit: REVIEWS_PAGE_SIZE,
+          limit: PUBLIC_REVIEWS_LOAD_MORE_BATCH,
           offset: merged.length,
         });
         const batch = data.reviews ?? [];

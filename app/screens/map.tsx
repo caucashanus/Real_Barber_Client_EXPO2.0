@@ -16,6 +16,7 @@ import { BranchQuickSheet } from '@/components/branch/BranchQuickSheet';
 import CustomCard from '@/components/CustomCard';
 import Header, { HeaderIcon } from '@/components/Header';
 import ImageCarousel from '@/components/ImageCarousel';
+import MapUserAvatarMarker from '@/components/map/MapUserAvatarMarker';
 import PriceMarker from '@/components/PriceMarker';
 import SearchBar from '@/components/SearchBar';
 import ShowRating from '@/components/ShowRating';
@@ -30,6 +31,8 @@ import { getBranchServicesList, getMediaUrlsSorted } from '@/utils/branchMediaHe
 import { buildMinimalBranchTravel, fetchBranchTravelInfo } from '@/utils/branchTravelHelpers';
 import type { NearestApiBranch } from '@/lib/branches/postNearestBranches';
 import SiteLoadingSpinner from '@/components/SiteLoadingSpinner';
+import { requestForegroundCoordinatesOrNull } from '@/utils/location/requestForegroundCoordinates';
+import { animateMapRegion } from '@/utils/map/animateMapRegion';
 
 const CENTRAL_WAREHOUSE_TEL = '+420774522114';
 
@@ -123,25 +126,34 @@ function stringSearchParam(v: string | string[] | undefined): string | undefined
   return typeof x === 'string' && x.trim().length > 0 ? x : undefined;
 }
 
+function truthySearchParam(v: string | string[] | undefined): boolean {
+  const s = stringSearchParam(v);
+  return s === '1' || s?.toLowerCase() === 'true';
+}
+
 const MapScreen = () => {
   const colors = useThemeColors();
-  const { apiToken } = useAuth();
+  const { apiToken, client } = useAuth();
   const { t, locale } = useTranslation();
   const { slotsForBranch, loading: branchSlotsLoading } = useBranchHomeSlotsCatalog();
   const params = useLocalSearchParams<{
     mapQuery?: string;
     mapLabel?: string;
     mapCentralWarehouse?: string;
+    mapUserLocation?: string;
   }>();
   const mapQuery = stringSearchParam(params.mapQuery);
   const mapLabel = stringSearchParam(params.mapLabel);
-  const mapCentralWarehouse =
-    stringSearchParam(params.mapCentralWarehouse) === '1' ||
-    stringSearchParam(params.mapCentralWarehouse)?.toLowerCase() === 'true';
+  const mapCentralWarehouse = truthySearchParam(params.mapCentralWarehouse);
+  const mapUserLocation = truthySearchParam(params.mapUserLocation);
   const { filter, resetFilter } = useBranchFilter();
   const [mapFocus, setMapFocus] = useState<{ lat: number; lng: number; title: string } | null>(
     null
   );
+  const [userMapPosition, setUserMapPosition] = useState<{
+    latitude: number;
+    longitude: number;
+  } | null>(null);
 
   useEffect(() => {
     return () => {
@@ -191,16 +203,7 @@ const MapScreen = () => {
         if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return;
         const title = mapLabel ?? mapQuery;
         setMapFocus({ lat: latitude, lng: longitude, title });
-        requestAnimationFrame(() => {
-          mapRef.current?.animateToRegion(
-            {
-              latitude,
-              longitude,
-              latitudeDelta: 0.05,
-              longitudeDelta: 0.05},
-            500
-          );
-        });
+        animateMapRegion(mapRef, latitude, longitude, 0.05);
       } catch {
         if (!cancelled) setMapFocus(null);
       }
@@ -209,6 +212,23 @@ const MapScreen = () => {
       cancelled = true;
     };
   }, [mapQuery, mapLabel]);
+
+  useEffect(() => {
+    if (!mapUserLocation) {
+      setUserMapPosition(null);
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      const coords = await requestForegroundCoordinatesOrNull();
+      if (cancelled || !coords) return;
+      setUserMapPosition(coords);
+      animateMapRegion(mapRef, coords.latitude, coords.longitude, 0.14);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [mapUserLocation]);
 
   useEffect(() => {
     actionSheetRef.current?.show();
@@ -277,6 +297,13 @@ const MapScreen = () => {
               }}
             />
           ))}
+          {userMapPosition ? (
+            <MapUserAvatarMarker
+              coordinate={userMapPosition}
+              avatarUrl={client?.avatarUrl}
+              name={client?.name?.trim() || client?.email?.split('@')[0]}
+            />
+          ) : null}
           {mapFocus ? (
             mapCentralWarehouse ? (
               <Marker

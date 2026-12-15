@@ -278,9 +278,17 @@ export default function NotificationsScreen() {
     : null;
   const primaryActionLabel = primaryActionLabelKey ? t(primaryActionLabelKey) : null;
 
+  const handleHeaderBack = useCallback(() => {
+    if (router.canGoBack()) {
+      router.back();
+      return;
+    }
+    router.replace('/real-barber');
+  }, []);
+
   return (
     <>
-      <Header showBackButton title={t('notificationsHistoryTitle')} />
+      <Header showBackButton title={t('notificationsHistoryTitle')} onBackPress={handleHeaderBack} />
       <View className="flex-1 bg-light-primary dark:bg-dark-primary">
         <View className="px-4 pb-2 pt-4">
           <CardScroller space={8}>

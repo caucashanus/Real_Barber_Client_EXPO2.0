@@ -28,6 +28,8 @@ import ThemedText from '@/components/ThemedText';
 import type { ProfileCompletionStepId } from '@/constants/profileCompletionSchema';
 import { useTheme } from '@/contexts/ThemeContext';
 import { PROFILE_BOOKINGS_ROUTE } from '@/constants/profileContacts';
+import { SHOP_MY_ORDERS_HREF } from '@/constants/shopNavigation';
+import { isShopPublicNavEnabled } from '@/utils/shopCartChrome';
 import { useProfileCompletionPrompt } from '@/hooks/useProfileCompletionPrompt';
 import { maybeRequestAppStoreReview } from '@/utils/appStoreReview';
 import { hasServerProfileAvatar } from '@/utils/editProfileAvatar';
@@ -273,6 +275,14 @@ const PersonalProfile = ({
           icon="Calendar"
           href={PROFILE_BOOKINGS_ROUTE}
         />
+        {isShopPublicNavEnabled() ? (
+          <ListLink
+            showChevron
+            title={t('profileMyPurchases')}
+            icon="ShoppingBag"
+            href={SHOP_MY_ORDERS_HREF}
+          />
+        ) : null}
         <ListLink
           showChevron
           title={t('profileWallet')}

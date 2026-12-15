@@ -22,6 +22,8 @@ interface ImageCarouselProps {
   /** Dots over image (default) or in a row below the carousel. */
   paginationPlacement?: 'overlay' | 'below';
   paginationBelowClassName?: string;
+  /** Overlay tečky na světlém pozadí (např. PDP `contain` na bílé). */
+  paginationOverlayLightBackground?: boolean;
   onImagePress?: (index: number) => void;
   renderOverlay?: (index: number) => React.ReactNode;
   getAccessibilityLabel?: (index: number) => string | undefined;
@@ -30,6 +32,7 @@ interface ImageCarouselProps {
   loop?: boolean;
   /** Placeholder behind remote images while loading (e.g. `#000` for interior tiles). */
   imageBackgroundColor?: string;
+  imageContentFit?: 'cover' | 'contain';
   className?: string;
   rounded?: 'none' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full';
   /** Parent scroll value for stretchy hero pull-down effect. */
@@ -46,6 +49,7 @@ const ImageCarousel: React.FC<ImageCarouselProps> = ({
   paginationStyle = 'dots',
   paginationPlacement = 'overlay',
   paginationBelowClassName = 'mt-2',
+  paginationOverlayLightBackground = false,
   onImagePress,
   renderOverlay,
   getAccessibilityLabel,
@@ -53,6 +57,7 @@ const ImageCarousel: React.FC<ImageCarouselProps> = ({
   autoPlayInterval = 3000,
   loop = true,
   imageBackgroundColor = '#f0f0f0',
+  imageContentFit = 'cover',
   className = '',
   rounded = 'none',
   scrollY,
@@ -148,10 +153,10 @@ const ImageCarousel: React.FC<ImageCarouselProps> = ({
     if (!showPagination || images.length <= 1) return null;
 
     const isBelow = paginationPlacement === 'below';
-    const activeDotClass = isBelow
-      ? 'bg-light-text dark:bg-dark-text'
-      : 'bg-white';
-    const inactiveDotClass = isBelow
+    const overlayOnLight = paginationPlacement === 'overlay' && paginationOverlayLightBackground;
+    const useThemeDots = isBelow || overlayOnLight;
+    const activeDotClass = useThemeDots ? 'bg-light-text dark:bg-dark-text' : 'bg-white';
+    const inactiveDotClass = useThemeDots
       ? 'bg-light-subtext/40 dark:bg-dark-subtext/40'
       : 'bg-white/40';
 

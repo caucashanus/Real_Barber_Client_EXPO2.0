@@ -49,6 +49,7 @@ const WEB_PATH_EXACT_ROUTES: Record<string, string> = {
   '/sluzby': '/services',
   '/cenik': '/services',
   '/mapa': '/screens/map',
+  '/eshop': '/eshop',
 };
 
 /**

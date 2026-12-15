@@ -13,6 +13,13 @@ export type HomePromoCarouselLayout = {
   slideGap: number;
 };
 
+/** Pod obrázkem: `mt-3` + titulek (+ volitelný podtitulek). */
+export const HOME_PROMO_CAPTION_BLOCK_PX = 56;
+
+export function getHomePromoCarouselTrackHeight(layout: HomePromoCarouselLayout): number {
+  return layout.imageHeight + HOME_PROMO_CAPTION_BLOCK_PX;
+}
+
 export function getHomePromoCarouselLayout(screenWidth: number): HomePromoCarouselLayout {
   const slideWidth = Math.max(
     0,

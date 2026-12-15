@@ -4,6 +4,8 @@ import { useWindowDimensions, View } from 'react-native';
 
 import type { Locale } from '@/contexts/LanguageContext';
 import FavoriteMediaCard from '@/components/favorites/FavoriteMediaCard';
+import TeamMemberCardMediaSlot from '@/components/team/TeamMemberCardMediaSlot';
+import { teamCardMediaPressTarget } from '@/utils/cardMediaPreview';
 import HomeTodayTeamWaitlistSheet, {
   type HomeTodayTeamWaitlistSheetHandle} from '@/components/home/HomeTodayTeamWaitlistSheet';
 import LiveIndicator from '@/components/LiveIndicator';
@@ -175,13 +177,25 @@ function BarberAvailabilityGridCard({
       </View>
     ) : null;
 
+  const profileHref = barberDetailHref(card.id);
+  const hasGallery = card.cardMedia.slides.length > 0;
+  const primaryImage =
+    card.cardMedia.slides[0]?.url ?? card.avatarUrl ?? require('@/assets/img/barbers.png');
+
   return (
     <FavoriteMediaCard
-      href={barberDetailHref(card.id)}
+      href={profileHref}
       title={card.name}
-      image={card.avatarUrl ?? require('@/assets/img/barbers.png')}
+      image={primaryImage}
+      pressTarget={teamCardMediaPressTarget(card.cardMedia)}
+      imageSlot={
+        hasGallery ? (
+          <TeamMemberCardMediaSlot card={card} profileHref={profileHref} t={t} />
+        ) : undefined
+      }
       entityType="employee"
       entityId={card.id}
+      showFavorite={!hasGallery}
       titleTrailing={
         card.liveDotVariant || card.birthdayBadge ? (
           <View className="shrink-0 flex-row items-center">
@@ -200,7 +214,7 @@ function BarberAvailabilityGridCard({
       }
       belowTitle={belowTitle}
       footer={actionRow ? <View className={CARD_FOOTER_GAP_CLASS}>{actionRow}</View> : null}
-      imageTopLeftOverlay={card.isNew ? <IsNewBadge /> : undefined}
+      imageTopLeftOverlay={!hasGallery && card.isNew ? <IsNewBadge /> : undefined}
     />
   );
 }

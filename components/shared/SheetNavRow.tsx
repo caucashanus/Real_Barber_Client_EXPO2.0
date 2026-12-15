@@ -11,6 +11,8 @@ interface SheetNavRowProps {
   /** Volitelná hodnota vpravo na stejném řádku (např. telefon z profilu). */
   detail?: string;
   detailMuted?: boolean;
+  /** Bez šedého podkladu / ripple při stisku (např. kontextové menu). */
+  suppressPressHighlight?: boolean;
 }
 
 /** List-row v bottom sheetu (Sdílet / kontaktní kanály) — web `siteDrawerNavRow`. */

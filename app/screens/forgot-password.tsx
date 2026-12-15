@@ -48,7 +48,7 @@ export default function ForgotPasswordScreen() {
   };
 
   const validatePhone = (value: string) => {
-    const validation = validatePhoneDigits(value);
+    const validation = validatePhoneDigits(value, { countryCode });
     if (!validation.valid) {
       setPhoneError(
         validation.errorKey === 'signupPhoneRequired'

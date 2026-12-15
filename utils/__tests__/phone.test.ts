@@ -13,9 +13,19 @@ describe('phone utils', () => {
     expect(formatPhoneDisplay('774522114')).toBe('774 522 114');
   });
 
+  it('truncates display to national max for předvolba', () => {
+    expect(formatPhoneDisplay('77452211499', 9)).toBe('774 522 114');
+  });
+
   it('validates minimum digit count', () => {
     expect(validatePhoneDigits('12345678').valid).toBe(false);
     expect(validatePhoneDigits('123456789').valid).toBe(true);
+  });
+
+  it('validates CZ national length exactly 9', () => {
+    expect(validatePhoneDigits('123456789', { countryCode: '+420' }).valid).toBe(true);
+    expect(validatePhoneDigits('1234567890', { countryCode: '+420' }).valid).toBe(false);
+    expect(validatePhoneDigits('12345678', { countryCode: '+420' }).valid).toBe(false);
   });
 
   it('builds E.164-style full phone', () => {
