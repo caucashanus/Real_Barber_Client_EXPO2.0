@@ -10,6 +10,7 @@ import { SURFACE_CARD_BG_CLASS } from '@/components/layout/SurfaceCard';
 import ThemedText from '@/components/ThemedText';
 import { HOME_FAST_BOOK_SERVICES } from '@/constants/homeFastBookServices';
 import { HOME_MORE_CIRCLES, type HomeMoreCircleDef } from '@/constants/homeMoreCircles';
+import { SHOP_MY_ORDERS_HREF } from '@/constants/shopNavigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { useKidsWatchSheetLauncher } from '@/hooks/useKidsWatchSheetLauncher';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -48,6 +49,9 @@ export default function HomeMoreCirclesSection({ className }: Props) {
       switch (item.id) {
         case 'style':
           router.push('/my-haircuts' as never);
+          return;
+        case 'myPurchases':
+          router.push(SHOP_MY_ORDERS_HREF as never);
           return;
         case 'guides':
           router.push('/guides' as never);

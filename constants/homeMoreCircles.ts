@@ -3,7 +3,13 @@ import type { ImageSourcePropType } from 'react-native';
 import type { IconName } from '@/components/Icon';
 import type { TranslationKey } from '@/locales';
 
-export type HomeMoreCircleId = 'style' | 'kids' | 'guides' | 'interval' | 'bored';
+export type HomeMoreCircleId =
+  | 'style'
+  | 'myPurchases'
+  | 'interval'
+  | 'kids'
+  | 'guides'
+  | 'bored';
 
 export type HomeMoreCircleDef = {
   id: HomeMoreCircleId;
@@ -15,12 +21,24 @@ export type HomeMoreCircleDef = {
   imageInset?: boolean;
 };
 
-/** „Pro tebe“ — Můj styl, Děti, Návody, Můj interval (web `homeMoreCircles.ts`). */
+/** „Pro tebe“ — parita web `homeMoreCircles.ts` (jen přihlášený). */
 export const HOME_MORE_CIRCLES: readonly HomeMoreCircleDef[] = [
   {
     id: 'style',
     labelKey: 'homeMoreStyle',
     icon: require('@/assets/img/muj-styl-ikonka-home.png'),
+    imageInset: true,
+  },
+  {
+    id: 'myPurchases',
+    labelKey: 'homeMoreMyPurchases',
+    icon: require('@/assets/img/home-tabs/moje-nakupy.png'),
+    imageInset: true,
+  },
+  {
+    id: 'interval',
+    labelKey: 'homeMoreInterval',
+    icon: require('@/assets/img/home/visit-plan/muj-plan-navstev-ikonka.png'),
     imageInset: true,
   },
   {
@@ -33,12 +51,6 @@ export const HOME_MORE_CIRCLES: readonly HomeMoreCircleDef[] = [
     id: 'guides',
     labelKey: 'homeMoreGuides',
     icon: require('@/assets/img/home-tabs/guides.png'),
-  },
-  {
-    id: 'interval',
-    labelKey: 'homeMoreInterval',
-    icon: require('@/assets/img/home/visit-plan/muj-plan-navstev-ikonka.png'),
-    imageInset: true,
   },
   {
     id: 'bored',

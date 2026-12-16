@@ -1,6 +1,6 @@
 {
   "name": "real-barber-client",
-  "version": "2.3.8",
+  "version": "2.3.9",
   "scripts": {
     "android": "bash scripts/run-android.sh",
     "ios": "expo run:ios",
@@ -14,7 +14,7 @@
     "sync:locales": "node scripts/sync-locales-from-csv.mjs",
     "test": "vitest run",
     "format": "eslint \"**/*.{js,jsx,ts,tsx}\" --fix && prettier \"**/*.{js,jsx,ts,tsx,json}\" --write",
-    "postinstall": "patch-package && node scripts/build-real-barber-shared.mjs"
+    "postinstall": "patch-package"
   },
   "dependencies": {
     "@expo-google-fonts/outfit": "^0.3.0",
@@ -24,8 +24,6 @@
     "@react-native-community/datetimepicker": "9.1.0",
     "@react-native-community/netinfo": "12.0.1",
     "@react-native-community/slider": "5.2.0",
-    "@real-barber/crm-client": "file:embedded/real-barber/crm-client",
-    "@real-barber/domain": "file:embedded/real-barber/domain",
     "babel-preset-expo": "~57.0.0",
     "expo": "^57.0.17",
     "expo-asset": "~57.0.16",

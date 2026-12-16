@@ -211,6 +211,7 @@ export const cs: Record<TranslationKey, string> = {
   homeMoreTitle: 'Pro tebe',
   homePromoTitle: 'Promo',
   homeMoreStyle: 'Můj styl',
+  homeMoreMyPurchases: 'Moje nákupy',
   homeMoreKids: 'Děti',
   homeMoreGuides: 'Návody',
   homeMoreInterval: 'Můj interval',
@@ -2037,7 +2038,7 @@ export const cs: Record<TranslationKey, string> = {
   haircutStatsStatusOverdue: 'Je čas se objednat',
   haircutStatsBookCta: 'Objednat nový termín',
 
-  // E-shop (shared @real-barber/*)
+  // E-shop (lib/real-barber — import alias @real-barber/*)
   shopTitle: 'E-shop',
   shopProductTitle: 'Produkt',
   shopCartTitle: 'Košík',

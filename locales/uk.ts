@@ -211,6 +211,7 @@ export const uk: Record<TranslationKey, string> = {
   homeMoreTitle: 'Для тебе',
   homePromoTitle: 'Promo',
   homeMoreStyle: 'Мій стиль',
+  homeMoreMyPurchases: 'Мої покупки',
   homeMoreKids: 'Діти',
   homeMoreGuides: 'Гайди',
   homeMoreInterval: 'Мій інтервал',

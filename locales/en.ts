@@ -207,6 +207,7 @@ export const en = {
   homeMoreTitle: 'For you',
   homePromoTitle: 'Promo',
   homeMoreStyle: 'My style',
+  homeMoreMyPurchases: 'My purchases',
   homeMoreKids: 'Kids',
   homeMoreGuides: 'Guides',
   homeMoreInterval: 'My interval',

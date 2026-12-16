@@ -4,9 +4,12 @@
     "ignoreDeprecations": "6.0",
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./*"],
+      "@real-barber/crm-client": ["./lib/real-barber/crm-client/index.ts"],
+      "@real-barber/domain": ["./lib/real-barber/domain/index.ts"]
     }
   },
   "extends": "expo/tsconfig.base",
-  "include": ["**/*.ts", "**/*.tsx"]
+  "include": ["**/*.ts", "**/*.tsx"],
+  "exclude": ["node_modules", "vendor", "embedded", "android", "ios"]
 }
