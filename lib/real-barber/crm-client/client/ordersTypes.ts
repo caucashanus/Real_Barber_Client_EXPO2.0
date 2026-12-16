@@ -92,6 +92,8 @@ export type ClientOrderDetail = {
   id: string;
   status: string;
   paymentState?: string | null;
+  /** U `paid` — skutečná úhrada (cash/card/…), parita web `order.paymentMethod`. */
+  paymentMethod?: string | null;
   remainderDueMinor?: number | null;
   remainderPaymentMethod?: string | null;
   paymentDueMinor?: number | null;

@@ -196,6 +196,7 @@ export function parseClientOrderDetail(data: unknown): ClientOrderDetail | null 
     id,
     status: asString(row.status) ?? "unknown",
     paymentState: asString(row.paymentState),
+    paymentMethod: asString(row.paymentMethod),
     remainderDueMinor: asNumber(row.remainderDueMinor),
     remainderPaymentMethod: asString(row.remainderPaymentMethod),
     paymentDueMinor: asNumber(row.paymentDueMinor),

@@ -1,0 +1,5 @@
+path=/Users/josefhanus/Real_Barber_Client_EXPO2.0-2/app/screens/shop/(checkout)/order-2.tsx
+transcript=/Users/josefhanus/.cursor/projects/Users-josefhanus-Real-Barber-Client-EXPO2-0-2/agent-transcripts/517ef5c1-9728-480e-96be-ee4c0870a23e/517ef5c1-9728-480e-96be-ee4c0870a23e.jsonl
+writes=[(3372, 7452), (3409, 10118), (3476, 10533), (3900, 11128)]
+most_recent_line=3900
+chars=11128

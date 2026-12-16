@@ -37,6 +37,7 @@ import {
   resolveShopOrderDisplayPaymentMethod,
   shopOrderDetailPaymentMethodLabel,
 } from '@/utils/shop/shopOrderDetailPaymentLabel';
+import { shopOrderPaymentMethodForDisplay } from '@/utils/shop/shopOrderPaymentMethodForDisplay';
 import type { ShopOrderCancelProfile } from '@/utils/shop/shopOrderCancelRequest';
 import {
   shopOrderHasCrmPaymentQr,
@@ -108,21 +109,18 @@ export default function ShopOrderDetailScreen() {
     order && shopOrderShowPaymentActions(order, canPay, showPayOnline)
   );
   const showQrInPaymentUi = Boolean(showPaymentHero && showQrPayment && paymentTransfer);
-  const displayPaymentMethod = order
+  const displayPaymentMethodKey = order
+    ? shopOrderPaymentMethodForDisplay(order)?.trim().toLowerCase() ?? null
+    : null;
+  const unpaidMethodKey = order
     ? resolveShopOrderDisplayPaymentMethod(order.remainderPaymentMethod, order.payment.method)
     : null;
   const isCardGatewayPayment =
-    displayPaymentMethod === 'card_online' || displayPaymentMethod === 'comgate';
-  const paymentMethod = order?.payment.method ?? '';
+    displayPaymentMethodKey === 'card_online' || displayPaymentMethodKey === 'comgate';
   const paymentMethodLabel =
-    order && situationId !== 'cancelled'
-      ? shopOrderDetailPaymentMethodLabel(
-          order.remainderPaymentMethod,
-          order.payment.method,
-          t
-        )
-      : null;
-  const paymentMethodKey = paymentMethod.trim().toLowerCase();
+    order && situationId !== 'cancelled' ? shopOrderDetailPaymentMethodLabel(order, t) : null;
+  const paymentMethodKey =
+    (order?.paymentState === 'paid' ? displayPaymentMethodKey : unpaidMethodKey) ?? '';
   const paymentMethodIcon =
     showQrPayment || paymentMethodKey === 'qr_bank_transfer'
       ? ('QrCode' as const)

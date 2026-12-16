@@ -1,4 +1,6 @@
 import type { TranslationKey } from '@/locales';
+import type { ShopOrderDetailUi } from '@/utils/shop/shopOrderDetailUi';
+import { shopOrderPaymentMethodForDisplay } from '@/utils/shop/shopOrderPaymentMethodForDisplay';
 
 /** CRM / checkout method keys → copy (parita web `shopOrderPaymentMethodLabel`). */
 const METHOD_KEYS: Record<string, TranslationKey> = {
@@ -10,10 +12,11 @@ const METHOD_KEYS: Record<string, TranslationKey> = {
   comgate: 'shopOrderDetailPaymentCardOnline',
   cash: 'shopPaymentCash',
   card: 'shopPaymentCard',
+  rbcoins: 'paymentMethodRbc',
   bank_transfer: 'shopCheckoutPaymentMethodManual',
 };
 
-/** `remainderPaymentMethod ?? payment.method`, trim + lowercase. */
+/** `remainderPaymentMethod ?? payment.method`, trim + lowercase (nezaplacené / legacy). */
 export function resolveShopOrderDisplayPaymentMethod(
   remainderPaymentMethod: string | null | undefined,
   paymentMethod: string | null | undefined
@@ -25,13 +28,16 @@ export function resolveShopOrderDisplayPaymentMethod(
 }
 
 export function shopOrderDetailPaymentMethodLabel(
-  remainderPaymentMethod: string | null | undefined,
-  paymentMethod: string | null | undefined,
+  order: Pick<
+    ShopOrderDetailUi,
+    'paymentState' | 'paymentMethod' | 'remainderPaymentMethod' | 'payment'
+  >,
   t: (key: TranslationKey) => string
-): string {
-  const key = resolveShopOrderDisplayPaymentMethod(remainderPaymentMethod, paymentMethod);
-  if (!key) return '—';
+): string | null {
+  const raw = shopOrderPaymentMethodForDisplay(order);
+  if (!raw?.trim()) return null;
+  const key = raw.trim().toLowerCase();
   const translationKey = METHOD_KEYS[key];
   if (translationKey) return t(translationKey);
-  return '—';
+  return null;
 }

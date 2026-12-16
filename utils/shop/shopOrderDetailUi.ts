@@ -61,6 +61,7 @@ export type ShopOrderDetailUi = {
   status: string;
   fulfillmentStatus: ShopOrderFulfillmentStatus;
   paymentState: ShopOrderPaymentState;
+  paymentMethod: string | null;
   remainderDueMinor: number;
   remainderPaymentMethod: string | null;
   createdAt: string;
@@ -74,6 +75,11 @@ export type ShopOrderDetailUi = {
     method: string | null;
     paidAt: string | null;
     deadlineAt: string | null;
+    breakdown?: {
+      cashMinor?: number;
+      cardMinor?: number;
+      coinsMinor?: number;
+    } | null;
   };
   billing: ShopOrderDetailBillingUi | null;
   bankTransfer: ShopOrderDetailBankTransfer | null;
@@ -167,6 +173,7 @@ export function mapClientOrderToShopOrderDetail(order: ClientOrderDetail): ShopO
     status: order.status,
     fulfillmentStatus,
     paymentState,
+    paymentMethod: order.paymentMethod?.trim() || null,
     remainderDueMinor,
     remainderPaymentMethod: order.remainderPaymentMethod ?? null,
     createdAt: order.createdAt,
@@ -192,13 +199,10 @@ export function mapClientOrderToShopOrderDetail(order: ClientOrderDetail): ShopO
       reviewId: line.reviewId,
     })),
     payment: {
-      method: (() => {
-        const remainder = order.remainderPaymentMethod?.trim();
-        const method = order.payment.method?.trim();
-        return remainder || method || null;
-      })(),
+      method: order.payment.method?.trim() || null,
       paidAt: order.payment.paidAt,
       deadlineAt: paymentDeadlineAt,
+      breakdown: order.payment.breakdown ?? null,
     },
     billing: billingFromClient(order.billing),
     paymentInstructions,

@@ -361,54 +361,139 @@ Fallback pokud CRM nepošle pole: web odvodí `["pay","cancel"]` u unpaid s `rem
 
 ---
 
-## 8. Platební metoda v souhrnu — jak číst z API (ne `manual` v UI)
+## 8. Platební metoda v souhrnu — jak číst z API
 
-Řádek **metody platby** nad **Celkem** / balné **není** odvozen z `paymentInstructions`. Zobrazuje **jak byl nákup evidován v CRM** (checkout volba nebo legacy typ objednávky).
+Řádek **metody platby** v souhrnu (nad Celkem / balné) **není** odvozen z `paymentInstructions` — jen z polí objednávky podle stavu zaplacení.
 
-### 8.1 Která pole z `GET /api/client/orders/{id}`
+**Admin změna platby v CRM** (cash / card / mince po zaplacení): [crm-commerce-order-payment-admin-handoff.md](./crm-commerce-order-payment-admin-handoff.md).
 
-| Pole v JSON | Význam |
-|-------------|--------|
-| `remainderPaymentMethod` | **Preferovaný** zdroj — metoda pro zbylou částku / aktuální platební kanál |
-| `payment.method` | Metoda uvnitř objektu `payment`; parser webu doplní z `remainderPaymentMethod`, pokud chybí |
+### 8.1 Pravidlo podle `paymentState` (parita webu)
 
-**Jedna hodnota pro UI (parita web `mapClientOrderToShopOrderDetail`):**
+Web: `shopOrderPaymentMethodForDisplay` → `shopOrderPaymentMethodLabel` / `TotalsSection`.
 
-```text
-displayPaymentMethod = remainderPaymentMethod ?? payment.method
+| `paymentState` | Co použít pro label řádku metody |
+|----------------|-----------------------------------|
+| **`paid`** | 1. kořenové **`order.paymentMethod`** (trim) |
+| | 2. pokud chybí → odvodit z **`payment.breakdown`** (haléře, viz §8.3) |
+| | 3. pokud chybí → `payment.method`, **ale ne** `"manual"` |
+| | 4. jinak žádný label (řádek skrýt nebo neutrální text — **ne** „Platba převodem“ jen kvůli `manual`) |
+| **`unpaid`** (a ostatní ne‑`paid`) | `remainderPaymentMethod ?? payment.method` |
+
+**Proč:** Po „Potvrdit platbu“ / admin úpravě CRM často nechá `payment.provider: "manual"` a `payment.method: "manual"`, zatímco skutečná úhrada je v **`paymentMethod: "cash"`** a **`payment.breakdown.cashMinor`**.
+
+#### Příklad z produkce (zaplacený poukaz, staff přepsal na hotovost)
+
+```json
+"paymentState": "paid",
+"paymentMethod": "cash",
+"payment": {
+  "status": "paid",
+  "method": "manual",
+  "provider": "manual",
+  "breakdown": { "cashMinor": 50000, "cardMinor": 0, "coinsMinor": 0 }
+}
 ```
 
-Normalizace: `trim` + `toLowerCase` před mapováním.
+| Chybně (jen `payment.method`) | Správně (`paymentMethod` / breakdown) |
+|------------------------------|----------------------------------------|
+| „Platba převodem“ (`manual`) | „Hotově při převzetí“ (`cash` → `paymentOptionCash`) |
 
-### 8.2 Co znamená `manual` (a proč app nesmí psát „manual“)
+### 8.2 Pole z `GET /api/client/orders/{id}`
 
-CRM často vrací řetězec **`manual`** u objednávek placených **bankovním převodem** (včetně QR přes SPD — kanál úhrady, ne nutně checkout klíč `qr_bank_transfer`).
+| Pole | Kdy číst |
+|------|----------|
+| `paymentState` | Rozhodne větev §8.1 (`paid` vs zbytek) |
+| `paymentMethod` | **Primárně u `paid`** — `cash`, `card`, `rbcoins`, `combined`, nebo legacy checkout klíče |
+| `remainderPaymentMethod` | **Nezaplacené** — kanál zbytku / checkout |
+| `payment.method` | Nezaplacené; u `paid` jen fallback, **ignorovat `manual`** |
+| `payment.breakdown` | U `paid` — `{ cashMinor, cardMinor, coinsMinor }` v **haléřích** |
+| `paymentInstructions` | Účet + QR u **`unpaid`** — **ne** label řádku metody |
 
-| API hodnota | Zobrazit uživateli (CS) | i18n klíč (`Shop.checkout`) |
-|-------------|-------------------------|-----------------------------|
-| **`manual`** | **Platba převodem** | `paymentMethodManual` |
+Parser na webu: `clientOrdersApi.ts` (`paymentMethod`, `payment.breakdown`).
+
+### 8.3 Odvodění metody z `breakdown` (když chybí `paymentMethod`)
+
+Stejná logika jako web `shopOrderPaymentMethodFromBreakdown`:
+
+```text
+count > 0 z: cashMinor, cardMinor, coinsMinor
+  0 aktivních → null
+  1 aktivní   → "cash" | "card" | "rbcoins"
+  2+ aktivní  → "combined"
+```
+
+### 8.4 Mapování API token → copy (CS reference)
+
+Normalizace před mapováním: `trim` + `lowerCase`.
+
+| API hodnota | Zobrazit (CS) | i18n (`Shop.checkout`) |
+|-------------|---------------|-------------------------|
+| **`manual`** | **Platba převodem** | `paymentMethodManual` — typicky **`unpaid`**, ne po admin cash u `paid` |
 | `qr_bank_transfer` | Okamžitá platba QR kódem | `paymentOptionQr` |
 | `cash_on_pickup` | Hotově při převzetí | `paymentOptionCash` |
 | `card_on_pickup` | Kartou při převzetí | `paymentOptionCard` |
+| **`cash`** (CRM admin) | Hotově při převzetí* | `paymentOptionCash` |
+| **`card`** (CRM admin) | Kartou při převzetí* | `paymentOptionCard` |
 | `card_online`, `comgate` | Platba kartou online | `paymentMethodCardOnline` |
-| neznámé / prázdné | řádek metody **neskrýt** jen proto — pokud neumíte mapovat, nechte prázdný řádek; **nikdy** neuvádět surový token z API |
+| `combined` | *(doplnit copy)* | zatím fallback / vlastní klíč |
+| `rbcoins` | *(doplnit copy)* | zatím fallback / vlastní klíč |
+| neznámé | **Nikdy** surový token | skrýt řádek nebo generický text |
 
-Web: `shopOrderPaymentMethodLabel.ts` + `shopOrder2PaymentOptions.tsx`.
+\*U digitálního poukazu může být copy „Hotově“ přesnější než „při převzetí“ — produktově volitelné; web zatím sdílí `paymentOptionCash`.
 
-**Důležité:**
+**Poznámky:**
 
-- **`manual` v API = správně → „Platba převodem“ v UI.** Není to debug hodnota ani chyba parsování.
-- **`paymentInstructions` u `unpaid`** může být vyplněné **zároveň** s `manual` — údaje k převodu/QR; label metody zůstává z §8.1.
-- Checkout na webu ukládá `qr_bank_transfer`; pokud CRM na detailu vrátí `manual` místo `qr_bank_transfer`, **UI drží CRM** (převod). Produktově je to OK.
+- U **`unpaid`**: `manual` + vyplněné `paymentInstructions` = převod/QR v hero, label metody stále z `remainderPaymentMethod ?? payment.method`.
+- Checkout může poslat `qr_bank_transfer`; CRM na detailu někdy vrátí `manual` — u **nezaplacené** je „Platba převodem“ OK.
 
-### 8.3 Seznam objednávek
+### 8.5 Pseudokód (Swift / Kotlin — držet u detailu objednávky)
 
-Stejná logika pro badge / podtitul platby, pokud ho zobrazujete: `ClientOrderListItem.payment.method` + případně `remainderPaymentMethod` ze seznamu, stejná tabulka mapování.
+```text
+function displayPaymentMethod(order):
+  if order.paymentState == "paid":
+    if order.paymentMethod?.trim().notEmpty:
+      return order.paymentMethod
+    b = order.payment.breakdown
+    if b != null:
+      m = methodFromBreakdown(b)  // §8.3
+      if m != null: return m
+    legacy = order.payment.method?.lowercased()
+    if legacy != null && legacy != "manual":
+      return order.payment.method
+    return null
+  return order.remainderPaymentMethod ?? order.payment.method
 
-### 8.4 Reference (web)
+function methodFromBreakdown(b):
+  kinds = []
+  if (b.cashMinor ?? 0) > 0: kinds.append("cash")
+  if (b.cardMinor ?? 0) > 0: kinds.append("card")
+  if (b.coinsMinor ?? 0) > 0: kinds.append("rbcoins")
+  if kinds.isEmpty: return null
+  if kinds.count > 1: return "combined"
+  return kinds[0]
 
-- Parser: `src/lib/shop/clientOrdersApi.ts` → `payment.method`, `remainderPaymentMethod`
-- UI label: `TotalsSection` v `ShopOrderDetailView.tsx` → `shopOrderPaymentMethodLabelKey(order.payment.method)`
+label = mapToI18n(displayPaymentMethod(order))  // §8.4
+```
+
+Doména v shared balíčku zatím **není** — přenést 1:1 nebo číst z webového `shopOrderPaymentMethodForDisplay.ts` při code review.
+
+### 8.6 Seznam objednávek (`GET /api/client/orders`)
+
+Položka seznamu často **nemá** `paymentMethod` ani `breakdown`. Dokud CRM neobohatí list:
+
+- stejná mapování jako dřív: `remainderPaymentMethod ?? payment.method` ze `ClientOrderListItem`;
+- u položek, kde víte že jsou **`paid`** a list vrací jen `manual`, preferujte **otevření detailu** pro správný label, nebo požádejte CRM o pole v listu.
+
+### 8.7 Reference (web)
+
+| Krok | Soubor |
+|------|--------|
+| Výběr metody pro UI | `src/lib/shop/shopOrderPaymentMethodForDisplay.ts` |
+| Token → i18n klíč | `src/lib/shop/shopOrderPaymentMethodLabel.ts` |
+| Checkout klíče | `src/lib/shop/shopOrder2PaymentOptions.tsx` |
+| Parsování API | `src/lib/shop/clientOrdersApi.ts` |
+| Řádek v UI | `TotalsSection` v `ShopOrderDetailView.tsx` |
+| Testy | `shopOrderPaymentMethodForDisplay.test.ts` |
 
 ---
 
@@ -566,7 +651,7 @@ Plné Wordingy: `messages/cs.json`, `en.json`, `uk.json`.
 - [ ] Po Comgate: polling dokud `paymentState === "paid"`, pak zmizí hero a případně se objeví PDF na řádcích.
 - [ ] Situace a timeline stejná doména jako web (`resolveShopOrderSituation`, `buildOrderStatusTimeline`).
 - [ ] Platební hero / QR / Zaplatit online **jen** při `paymentState === unpaid` + §9.3; u `cancelled` / `expired` / `paid` / `failed` **nikdy**.
-- [ ] Metoda platby: `remainderPaymentMethod ?? payment.method` → mapování na copy; **`manual` → Platba převodem**, ne raw string.
+- [ ] Metoda platby v souhrnu: **`paid`** → `paymentMethod` / `payment.breakdown` (§8), **ne** `payment.method: manual`; **`unpaid`** → `remainderPaymentMethod ?? payment.method`; mapování §8.4, nikdy raw API token.
 
 ---
 
@@ -583,6 +668,7 @@ Plné Wordingy: `messages/cs.json`, `en.json`, `uk.json`.
 | PDF pravidla řádku | `src/lib/shop/shopOrderVoucherPdf.ts` |
 | Share QR | `src/lib/shop/shopOrderQrShare.ts` |
 | Typy client API | `src/lib/shop/clientOrdersTypes.ts` |
+| Výběr metody (`paid` vs `unpaid`) | `src/lib/shop/shopOrderPaymentMethodForDisplay.ts` |
 | Label metody platby | `src/lib/shop/shopOrderPaymentMethodLabel.ts` |
 | CRM handoff (backend) | `docs/crm-client-order-detail-extensions-handoff.md` |
 
