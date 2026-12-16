@@ -10,6 +10,6 @@ export function shopOrderDetailToRules(order: ShopOrderDetailUi): ShopOrderDetai
     remainderPaymentMethod: order.remainderPaymentMethod,
     allowedActions: order.allowedActions,
     payment: { method: order.payment.method },
-    bankTransfer: null,
+    bankTransfer: order.bankTransfer,
   };
 }

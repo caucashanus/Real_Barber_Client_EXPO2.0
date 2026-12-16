@@ -14,6 +14,8 @@ interface BarberProfileHeaderActionsProps {
   shareEmailBody: string;
   onScrollToReviews: () => void;
   t: (key: TranslationKey) => string;
+  /** Srdíčko je na hero médiu (detail Propia-style). */
+  showFavorite?: boolean;
 }
 
 export default function BarberProfileHeaderActions({
@@ -25,16 +27,19 @@ export default function BarberProfileHeaderActions({
   shareEmailBody,
   onScrollToReviews,
   t,
+  showFavorite = true,
 }: BarberProfileHeaderActionsProps) {
   return (
     <View className="shrink-0 flex-row items-center gap-1">
-      <Favorite
-        productName={displayName}
-        title={displayName}
-        entityType="employee"
-        entityId={employeeId}
-        size={22}
-      />
+      {showFavorite ? (
+        <Favorite
+          productName={displayName}
+          title={displayName}
+          entityType="employee"
+          entityId={employeeId}
+          size={22}
+        />
+      ) : null}
       <ProfileActionsMenu
         mode="employee"
         displayName={displayName}

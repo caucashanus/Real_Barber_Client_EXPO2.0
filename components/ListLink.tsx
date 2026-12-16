@@ -1,4 +1,4 @@
-import { Link } from 'expo-router';
+import { router } from 'expo-router';
 import React, { type ReactNode } from 'react';
 import { View, Pressable, ViewStyle } from 'react-native';
 
@@ -72,25 +72,26 @@ const ListLink: React.FC<ListLinkProps> = ({
     </View>
   );
 
-  // If we have an href, make it a Link, otherwise a Pressable
-  if (href && !disabled) {
-    return (
-      <Link
-        href={href}
-        asChild
-        className={` ${hasBorder ? 'border-b border-light-secondary dark:border-dark-secondary' : ''}`}>
-        <Pressable accessibilityLabel={accessibilityLabel}>
-          <Content />
-        </Pressable>
-      </Link>
-    );
-  }
+  const pressableBorderClass = hasBorder
+    ? 'border-b border-light-secondary dark:border-dark-secondary'
+    : '';
+
+  const handlePress = () => {
+    if (disabled) return;
+    if (href) {
+      router.push(href as never);
+      return;
+    }
+    onPress?.();
+  };
 
   return (
     <Pressable
-      onPress={disabled ? undefined : onPress}
+      onPress={href || onPress ? handlePress : undefined}
+      accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      className={` ${hasBorder ? 'border-b border-light-secondary dark:border-dark-secondary' : ''}`}>
+      disabled={disabled}
+      className={pressableBorderClass || undefined}>
       <Content />
     </Pressable>
   );

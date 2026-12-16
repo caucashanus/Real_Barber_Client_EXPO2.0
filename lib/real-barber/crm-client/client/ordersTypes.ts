@@ -55,6 +55,7 @@ export type ClientOrderDetailLine = {
   lineType: string;
   fulfillmentStatus: string;
   voucherCode?: string | null;
+  voucherPdfUrl?: string | null;
   saleLogId?: string | null;
   canReview?: boolean;
   reviewId?: string | null;
@@ -96,6 +97,7 @@ export type ClientOrderDetail = {
   paymentDueMinor?: number | null;
   paymentDeadlineAt?: string | null;
   bankTransfer?: ClientOrderBankTransfer | null;
+  paymentInstructions?: unknown;
   orderKind: string;
   createdAt: string;
   updatedAt?: string;

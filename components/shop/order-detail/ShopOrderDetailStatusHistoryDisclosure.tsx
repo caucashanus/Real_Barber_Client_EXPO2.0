@@ -22,6 +22,8 @@ type Props = {
   t: (key: TranslationKey) => string;
   /** Menší mezery — zrušená / expirovaná / hotová objednávka bez platebního bloku */
   dense?: boolean;
+  /** Centrovaný trigger (panel „Připravujeme objednávku“). */
+  centered?: boolean;
 };
 
 export default function ShopOrderDetailStatusHistoryDisclosure({
@@ -29,18 +31,20 @@ export default function ShopOrderDetailStatusHistoryDisclosure({
   locale,
   t,
   dense = false,
+  centered = false,
 }: Props) {
   const [expanded, setExpanded] = useState(false);
   const steps = useMemo(() => buildOrderStatusTimeline(order), [order]);
 
   return (
-    <View className={`${dense ? 'mt-1.5' : 'mt-3'} ${HISTORY_BLOCK_INSET}`}>
+    <View
+      className={`${dense ? 'mt-1.5' : 'mt-3'} ${centered ? 'w-full items-center' : HISTORY_BLOCK_INSET}`}>
       <Pressable
         onPress={() => setExpanded((v) => !v)}
         accessibilityRole="button"
         accessibilityState={{ expanded }}
-        className="active:opacity-80">
-        <View className={HISTORY_ROW}>
+        className={`active:opacity-80 ${centered ? 'w-full' : ''}`}>
+        <View className={`${HISTORY_ROW} ${centered ? 'justify-center' : ''}`}>
           <View
             className={HISTORY_ICON_SLOT}
             style={{ transform: [{ rotate: expanded ? '180deg' : '0deg' }] }}>
@@ -50,14 +54,18 @@ export default function ShopOrderDetailStatusHistoryDisclosure({
               className="text-light-subtext dark:text-dark-subtext"
             />
           </View>
-          <ThemedText className="min-w-0 flex-1 text-sm font-medium leading-5 text-light-subtext dark:text-dark-subtext">
+          <ThemedText
+            className={`text-sm font-medium leading-5 text-light-subtext dark:text-dark-subtext ${
+              centered ? 'shrink text-center' : 'min-w-0 flex-1'
+            }`}>
             {t('shopOrderDetailStatusHistory')}
           </ThemedText>
         </View>
       </Pressable>
 
       {expanded ? (
-        <View className={dense ? 'mt-2 gap-3' : 'mt-3 gap-4'}>
+        <View
+          className={`self-stretch ${dense ? 'mt-2 gap-3' : 'mt-3 gap-4'} ${centered ? 'px-1' : ''}`}>
           {steps.map((step) => {
             const label = orderFlowStepLabel(step.id, step.state, t);
             const whenLine = step.at

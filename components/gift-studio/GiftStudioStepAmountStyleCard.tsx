@@ -8,7 +8,7 @@ import type { DesignId } from '@/utils/shop/giftStudioOptions';
 export default function GiftStudioStepAmountStyleCard({ design }: { design?: DesignId }) {
   return (
     <View style={{ width: '100%', paddingHorizontal: 4 }}>
-      <GiftStudioStepCardPreview design={design} prominentGiftCardTitle />
+      <GiftStudioStepCardPreview design={design} prominentGiftCardTitle frameless />
     </View>
   );
 }

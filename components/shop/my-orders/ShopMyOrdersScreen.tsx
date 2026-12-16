@@ -4,8 +4,9 @@ import React, { useCallback, useState } from 'react';
 import { RefreshControl, View } from 'react-native';
 
 import AnimatedView from '@/components/AnimatedView';
+import AppButton from '@/components/AppButton';
 import { CardScroller } from '@/components/CardScroller';
-import Header, { HeaderOutlineIconButton } from '@/components/Header';
+import Header from '@/components/Header';
 import ShopMyOrderCard from '@/components/shop/my-orders/ShopMyOrderCard';
 import SiteLoadingSpinner from '@/components/SiteLoadingSpinner';
 import SlotTimePill from '@/components/SlotTimePill';
@@ -82,10 +83,13 @@ export default function ShopMyOrdersScreen() {
         collapsibleTitleExpandedFontSize={36}
         collapsibleTitleCollapsedFontSize={20}
         rightComponents={[
-          <HeaderOutlineIconButton
+          <AppButton
             key="shop-catalog"
-            icon="Store"
-            accessibilityLabel={t('shopNavAll')}
+            variant="outline"
+            size="sm"
+            rounded="lg"
+            title={t('shopTitle')}
+            accessibilityLabel={t('shopTitle')}
             onPress={() => router.push(SHOP_ESHOP_HOME_HREF as never)}
           />,
         ]}

@@ -33,6 +33,7 @@ interface AppButtonProps {
   surface?: AppButtonSurface;
   rounded?: AppButtonRounded;
   fullWidth?: boolean;
+  contentAlign?: 'start' | 'center';
   loading?: boolean;
   disabled?: boolean;
   className?: string;
@@ -58,6 +59,7 @@ export default function AppButton({
   surface = 'default',
   rounded,
   fullWidth = false,
+  contentAlign = 'center',
   loading = false,
   disabled = false,
   className,
@@ -82,6 +84,7 @@ export default function AppButton({
     surface,
     rounded,
     fullWidth,
+    contentAlign,
     isDark,
     accentColor,
     className,

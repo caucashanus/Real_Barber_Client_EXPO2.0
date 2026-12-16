@@ -158,10 +158,9 @@ export default function ShopOrder3Screen() {
       <ShopCheckoutStickyBar
         backLabel={`← ${t('shopOrder3Back')}`}
         onBack={() => navigateShopCheckoutBack(3, cart)}
-        primaryTitle={submitting ? t('shopOrder3Submitting') : t('shopOrder3Submit')}
+        primaryTitle={t('shopOrder3Submit')}
         onPrimary={() => void onSubmit()}
         primaryDisabled={!canSubmit}
-        primaryLoading={submitting || previewLoading || !authReady}
       />
     </View>
   );

@@ -56,7 +56,7 @@ export function useShopCatalogAddToCart() {
       }
 
       if (outcome.type === 'open_gift_studio') {
-        openGiftStudioWebView();
+        openGiftStudioWebView({ productId });
         return;
       }
 

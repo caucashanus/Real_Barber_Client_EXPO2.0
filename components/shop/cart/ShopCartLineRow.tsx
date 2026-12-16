@@ -20,8 +20,9 @@ type Props = {
   busy: boolean;
   showDivider?: boolean;
   onPatchQty: (qty: number) => void;
-  onMinusAtOne: () => void;
   onRemoveLine: () => void;
+  minusAtOneUi?: 'sheet' | 'popover';
+  onMinusAtOne?: () => void;
 };
 
 export default function ShopCartLineRow({
@@ -31,8 +32,9 @@ export default function ShopCartLineRow({
   busy,
   showDivider = false,
   onPatchQty,
-  onMinusAtOne,
   onRemoveLine,
+  minusAtOneUi = 'sheet',
+  onMinusAtOne,
 }: Props) {
   const { t } = useTranslation();
   const amountMinor = line.lineAmountMinor ?? (line.unitPriceMinor ?? 0) * line.quantity;
@@ -103,9 +105,11 @@ export default function ShopCartLineRow({
                   quantity={line.quantity}
                   busy={busy}
                   isVoucher={false}
+                  minusAtOneUi={minusAtOneUi}
                   onIncrement={() => onPatchQty(line.quantity + 1)}
                   onDecrement={() => onPatchQty(line.quantity - 1)}
                   onMinusAtOne={onMinusAtOne}
+                  onRemove={onRemoveLine}
                 />
               )}
             </View>

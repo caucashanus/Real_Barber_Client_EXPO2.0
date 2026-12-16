@@ -1,5 +1,6 @@
 import type { Href } from 'expo-router';
 
+import { shopCategoryHref } from '@/constants/shopCategory';
 import type { TranslationKey } from '@/locales';
 
 export type BreadcrumbItem = {
@@ -75,4 +76,36 @@ export function promoBreadcrumbItems(itemTitle: string, t: Translate): Breadcrum
     { name: t('homePromoSectionTitle') },
     { name: itemTitle },
   ];
+}
+
+export function shopCategoryBreadcrumbItems(categoryName: string, t: Translate): BreadcrumbItem[] {
+  return [
+    { name: BREADCRUMB_BRAND, href: BREADCRUMB_APP_ROUTES.home },
+    { name: t('tabProducts'), href: BREADCRUMB_APP_ROUTES.eshop },
+    { name: categoryName },
+  ];
+}
+
+export function shopProductBreadcrumbItems(
+  productName: string,
+  categoryName: string | null,
+  categorySlug: string | null,
+  t: Translate
+): BreadcrumbItem[] {
+  const items: BreadcrumbItem[] = [
+    { name: BREADCRUMB_BRAND, href: BREADCRUMB_APP_ROUTES.home },
+    { name: t('tabProducts'), href: BREADCRUMB_APP_ROUTES.eshop },
+  ];
+
+  const categoryLabel = categoryName?.trim();
+  const slug = categorySlug?.trim();
+  if (categoryLabel) {
+    items.push({
+      name: categoryLabel,
+      ...(slug ? { href: shopCategoryHref(slug) as Href } : {}),
+    });
+  }
+
+  items.push({ name: truncateBreadcrumbLabel(productName) });
+  return items;
 }

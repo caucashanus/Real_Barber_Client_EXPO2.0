@@ -7,6 +7,7 @@ import {
   NEXT_SLOT_BUTTON_COMPACT_TEXT_CLASS,
   NEXT_SLOT_BUTTON_TEXT_CLASS,
 } from '@/components/SlotTimePill';
+import { formatRatingValue } from '@/utils/formatRatingValue';
 
 interface RatingBadgeProps {
   rating: number;
@@ -17,11 +18,6 @@ interface RatingBadgeProps {
   textClassName?: string;
   /** Stejná kompaktní varianta jako next-slot pills na kartách týmu. */
   compact?: boolean;
-}
-
-function formatRatingValue(rating: number, locale: 'cs' | 'en' | 'uk'): string {
-  const value = rating.toFixed(1);
-  return locale === 'en' ? value : value.replace('.', ',');
 }
 
 /** Choice chip pro rating — stejný globální `AppButton choice` jako `SlotTimePill`. */

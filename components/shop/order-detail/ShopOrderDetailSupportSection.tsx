@@ -1,6 +1,8 @@
 import React from 'react';
+import { View } from 'react-native';
 
 import ListLink from '@/components/ListLink';
+import ThemedText from '@/components/ThemedText';
 import type { TranslationKey } from '@/locales';
 
 type Props = {
@@ -13,13 +15,18 @@ export default function ShopOrderDetailSupportSection({ onAskQuestion, t }: Prop
   const label = t('shopOrderDetailNeedAdvice');
 
   return (
-    <ListLink
-      icon="MessageCircle"
-      title={label}
-      showChevron
-      className="rounded-xl bg-light-surface px-4 py-3 dark:bg-dark-secondary"
-      onPress={onAskQuestion}
-      accessibilityLabel={label}
-    />
+    <View className="gap-2 self-stretch">
+      <ThemedText className="text-lg font-bold text-light-text dark:text-dark-text">
+        {t('shopOrderDetailSupportTitle')}
+      </ThemedText>
+      <ListLink
+        icon="MessageCircle"
+        title={label}
+        showChevron
+        className="px-0 py-1"
+        onPress={onAskQuestion}
+        accessibilityLabel={label}
+      />
+    </View>
   );
 }

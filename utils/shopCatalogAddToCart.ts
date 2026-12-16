@@ -9,6 +9,10 @@ import {
   readShopProductPriceMinor,
   readShopProductVariants,
 } from '@/utils/shopProductDetail';
+import {
+  hasShopVoucherPresentation,
+  isDigitalVoucherProduct,
+} from '@/utils/shopProductUi';
 
 function asRecord(value: unknown): Record<string, unknown> | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
@@ -96,6 +100,11 @@ export function decideShopCatalogAdd(productId: string, detail: ShopProductDetai
   const variantStrategy = readString(ui.variantStrategy) ?? readString(row.variantStrategy);
   if (variantStrategy === 'navigate') {
     return { type: 'navigate_pdp', productId };
+  }
+
+  // Stejně jako tap na PDP (`hasShopVoucherPresentation` → Gift Studio), ne přímý řádek do košíku.
+  if (hasShopVoucherPresentation(detail) || isDigitalVoucherProduct(detail)) {
+    return { type: 'open_gift_studio' };
   }
 
   const catalogAction = readString(ui.catalogAction) ?? readString(row.catalogAction);

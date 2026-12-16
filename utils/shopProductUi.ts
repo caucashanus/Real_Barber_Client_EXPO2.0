@@ -5,10 +5,20 @@ function asRecord(value: unknown): Record<string, unknown> | null {
   return value as Record<string, unknown>;
 }
 
-export function readShopFulfillmentOptions(product: ShopProductDetail): unknown[] {
+export function readShopFulfillmentOptions(product: ShopProductDetail): string[] {
   const row = asRecord(product);
   const raw = row?.fulfillmentOptions;
-  return Array.isArray(raw) ? raw : [];
+  if (!Array.isArray(raw)) return [];
+  return raw.map((v) => (typeof v === 'string' ? v.trim().toLowerCase() : '')).filter(Boolean);
+}
+
+export function supportsDigitalFulfillment(product: ShopProductDetail): boolean {
+  return readShopFulfillmentOptions(product).includes('digital');
+}
+
+/** Parita web `isDigitalVoucherProduct` — digitální poukaz → Gift Studio. */
+export function isDigitalVoucherProduct(product: ShopProductDetail): boolean {
+  return !isShopMerchProduct(product) && supportsDigitalFulfillment(product);
 }
 
 export function readShopVoucherExtras(product: ShopProductDetail): Record<string, unknown> | null {

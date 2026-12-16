@@ -45,6 +45,8 @@ export interface AppButtonVariantOptions {
   surface?: AppButtonSurface;
   rounded?: AppButtonRounded;
   fullWidth?: boolean;
+  /** Label row inside the button (full-width outline actions). */
+  contentAlign?: 'start' | 'center';
   isDark?: boolean;
   /** User accent from AsyncStorage — default CTA bg; choice selected border/bg (~70 % / ~15 %). */
   accentColor?: string;
@@ -280,13 +282,19 @@ function getVariantTextClasses(
   }
 }
 
-function getLayoutClasses(variant: AppButtonVariant, fullWidth?: boolean): string {
+function getLayoutClasses(
+  variant: AppButtonVariant,
+  fullWidth?: boolean,
+  contentAlign?: 'start' | 'center'
+): string {
+  const justifyMain =
+    variant === 'choice' || contentAlign === 'start' ? 'justify-start' : 'justify-center';
   const base =
     variant === 'choice'
-      ? 'flex-row items-center justify-start'
+      ? `flex-row items-center ${justifyMain}`
       : variant === 'soft'
         ? 'flex-row items-center justify-center gap-1.5'
-        : 'flex-row items-center justify-center';
+        : `flex-row items-center ${justifyMain}`;
   if (variant === 'panel') {
     return joinClasses(base.replace('justify-center', 'justify-start'), fullWidth && 'w-full');
   }
@@ -308,6 +316,7 @@ export function getAppButtonClasses(options: AppButtonVariantOptions): {
     surface,
     rounded,
     fullWidth,
+    contentAlign,
     isDark,
     accentColor,
     className,
@@ -318,7 +327,7 @@ export function getAppButtonClasses(options: AppButtonVariantOptions): {
     variant === 'soft'
       ? SOFT_CHIP_LAYOUT.container
       : joinClasses(
-          getLayoutClasses(variant, fullWidth),
+          getLayoutClasses(variant, fullWidth, contentAlign),
           getDefaultRounded(variant, rounded),
           sizeContainerClasses(variant, size)
         ),

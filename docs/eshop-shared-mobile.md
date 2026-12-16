@@ -28,6 +28,8 @@
 
 **Moje nákupy:** `(tabs)/profile/my-orders` (`SHOP_MY_ORDERS_HREF`) — stack pod záložkou Profil, spodní tab bar jako u rezervací; legacy `screens/shop/my-orders` → redirect. `GET client/orders`, filtry Vše / Čeká na platbu, karta → `order-detail`.
 
+**Detail objednávky (CRM rozšíření):** `paymentInstructions`, `fulfillment`, `lines[].voucherPdfUrl` — viz `docs/app-shop-order-detail-crm-extensions-native-spec.md` (QR/účet z API, ne `EXPO_PUBLIC_SHOP_QR_*`).
+
 **Pro tebe (home):** kolečko `myPurchases` → `SHOP_MY_ORDERS_HREF` (`homeMoreMyPurchases`).
 
 Aktualizace CRM/domain: uprav soubory v `lib/real-barber/`; žádný `npm` balíček ani `vendor/real-barber-shared` pro runtime.

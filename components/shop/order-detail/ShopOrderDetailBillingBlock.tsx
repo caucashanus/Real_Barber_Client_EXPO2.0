@@ -1,7 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
 
-import SurfaceCard from '@/components/layout/SurfaceCard';
 import ThemedText from '@/components/ThemedText';
 import type { TranslationKey } from '@/locales';
 import type { ShopOrderDetailBillingUi } from '@/utils/shop/shopOrderDetailUi';
@@ -14,8 +13,10 @@ type Props = {
 export default function ShopOrderDetailBillingBlock({ billing, t }: Props) {
   return (
     <View className="gap-3 self-stretch">
-      <ThemedText className="text-base font-bold">{t('shopOrderDetailBillingTitle')}</ThemedText>
-      <SurfaceCard rounded="2xl" className="gap-1 p-4">
+      <ThemedText className="text-lg font-bold text-light-text dark:text-dark-text">
+        {t('shopOrderDetailBillingTitle')}
+      </ThemedText>
+      <View className="gap-0.5">
         {billing.fullName ? (
           <ThemedText className="text-base font-semibold">{billing.fullName}</ThemedText>
         ) : null}
@@ -39,7 +40,7 @@ export default function ShopOrderDetailBillingBlock({ billing, t }: Props) {
             {billing.email}
           </ThemedText>
         ) : null}
-      </SurfaceCard>
+      </View>
     </View>
   );
 }

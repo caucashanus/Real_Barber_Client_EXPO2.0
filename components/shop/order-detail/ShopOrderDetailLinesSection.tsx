@@ -12,6 +12,7 @@ type Props = {
   situationId: ShopOrderSituationId;
   currency: string;
   locale: string;
+  apiToken: string | null;
   t: (key: TranslationKey) => string;
 };
 
@@ -20,6 +21,7 @@ export default function ShopOrderDetailLinesSection({
   situationId,
   currency,
   locale,
+  apiToken,
   t,
 }: Props) {
   return (
@@ -36,6 +38,7 @@ export default function ShopOrderDetailLinesSection({
             currency={currency}
             locale={locale}
             showDivider={index < lines.length - 1}
+            apiToken={apiToken}
             t={t}
           />
         ))}

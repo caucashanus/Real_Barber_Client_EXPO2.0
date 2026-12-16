@@ -8,39 +8,38 @@
 
 /* Begin PBXBuildFile section */
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
-		2F1137AE21C96E832CDB976B /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD413238599D52C5EBEA07EB /* ExpoModulesProvider.swift */; };
+		1B8FE9ECCDC64A0780D43E2F /* RealBarberBookingWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C0A21787AA4EEAA3D4A622 /* RealBarberBookingWidget.swift */; };
 		3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */; };
-		514171A4329A4074A2496AA6 /* RealBarberBookingWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12AECE77580B4CC084642116 /* RealBarberBookingWidget.swift */; };
-		5906FA643C584CCABA42CCBD /* index.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2568B053B5F14138AAE1965C /* index.swift */; };
-		659AF40C1E66C48A80A59EFA /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68617B936D1E8B1B588176A0 /* ExpoModulesProvider.swift */; };
-		949709A7593E46428281AD54 /* ExpoWidgetsTarget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 322C804C13D64AAD9FFFC750 /* ExpoWidgetsTarget.appex */; };
-		A1B2C3D4E5F6478990ABCDEF /* CounterWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEDCBA0987654321ABCDEF01 /* CounterWidget.swift */; };
+		41CF4B5B6C9949C8AC40D752 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 73DCE7DE937CA305CB0420B5 /* PrivacyInfo.xcprivacy */; };
+		8EF52E23255645E24BB53D21 /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0652B18F5E154657ACE0A889 /* ExpoModulesProvider.swift */; };
+		94C9B0EFC43C424F9B480A70 /* CounterWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD10D05688454DFFB690233C /* CounterWidget.swift */; };
+		9AA894E3C4F447128175C620 /* ExpoWidgetsTarget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C3A0762853E1494584856CA2 /* ExpoWidgetsTarget.appex */; };
+		AB4F93987F5A4427884368B7 /* index.swift in Sources */ = {isa = PBXBuildFile; fileRef = 772B02D7D05B4EB79FC34F89 /* index.swift */; };
+		B0FD02023D030F0A90709F1E /* libPods-RealBarber.a in Frameworks */ = {isa = PBXBuildFile; fileRef = FDDF55396E666BDADFF6814A /* libPods-RealBarber.a */; };
 		BB2F792D24A3F905000567C9 /* Expo.plist in Resources */ = {isa = PBXBuildFile; fileRef = BB2F792C24A3F905000567C9 /* Expo.plist */; };
-		C858E207F164E6FDD689C8BA /* libPods-ExpoWidgetsTarget.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 30100928674FE4EC51D714CA /* libPods-ExpoWidgetsTarget.a */; };
-		CA750CAA810F39FA330C6C72 /* libPods-RealBarber.a in Frameworks */ = {isa = PBXBuildFile; fileRef = A73A93B6C9B2765E7FE5FDB2 /* libPods-RealBarber.a */; };
-		E4W1A2S3E4T5F6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E4W1A2S3E4T5F7 /* Assets.xcassets */; };
+		EFAA34739C51E0757AC632AE /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 802F8399D178E2415CB8D68F /* ExpoModulesProvider.swift */; };
 		F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F11748412D0307B40044C1D9 /* AppDelegate.swift */; };
-		FCF3B7407AFEF90F5D54F108 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = E11CEE34EF9B4E72A66BA7CB /* PrivacyInfo.xcprivacy */; };
+		FAB04F705E19A3C62197025B /* libPods-ExpoWidgetsTarget.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 394B01D69E9757C658008A04 /* libPods-ExpoWidgetsTarget.a */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		BB6885C1E9644C0E904153AE /* PBXContainerItemProxy */ = {
+		B6F828BBC99D424EBC9CFE63 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 83CBB9F71A601CBA00E9B192 /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = ABA4B4C59DDC4C2689E33784;
+			remoteGlobalIDString = 6F864A6851034496B24FF093;
 			remoteInfo = ExpoWidgetsTarget;
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
-		C64B530E35BE40F4B08AE7B5 /* Embed Foundation Extensions */ = {
+		BA812BE52EAD4D1090D6266E /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
-				949709A7593E46428281AD54 /* ExpoWidgetsTarget.appex in Embed Foundation Extensions */,
+				9AA894E3C4F447128175C620 /* ExpoWidgetsTarget.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -48,30 +47,29 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		12AECE77580B4CC084642116 /* RealBarberBookingWidget.swift */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = sourcecode.swift; name = RealBarberBookingWidget.swift; path = RealBarberBookingWidget.swift; sourceTree = "<group>"; };
+		0652B18F5E154657ACE0A889 /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-RealBarber/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
+		0B9BEC63E94FED63B5E6835F /* Pods-ExpoWidgetsTarget.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ExpoWidgetsTarget.debug.xcconfig"; path = "Target Support Files/Pods-ExpoWidgetsTarget/Pods-ExpoWidgetsTarget.debug.xcconfig"; sourceTree = "<group>"; };
 		13B07F961A680F5B00A75B9A /* RealBarber.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RealBarber.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = RealBarber/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = RealBarber/Info.plist; sourceTree = "<group>"; };
-		13D99330FA4C4097ADD406E8 /* Info.plist */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = text.plist.xml; name = Info.plist; path = Info.plist; sourceTree = "<group>"; };
-		159F28C93689F4FD68EDFFC3 /* Pods-RealBarber.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RealBarber.release.xcconfig"; path = "Target Support Files/Pods-RealBarber/Pods-RealBarber.release.xcconfig"; sourceTree = "<group>"; };
-		2568B053B5F14138AAE1965C /* index.swift */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = sourcecode.swift; name = index.swift; path = index.swift; sourceTree = "<group>"; };
-		30100928674FE4EC51D714CA /* libPods-ExpoWidgetsTarget.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-ExpoWidgetsTarget.a"; sourceTree = BUILT_PRODUCTS_DIR; };
-		322C804C13D64AAD9FFFC750 /* ExpoWidgetsTarget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = undefined; name = ExpoWidgetsTarget.appex; path = ExpoWidgetsTarget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-		5DC692243EDA3E0A09DF4427 /* Pods-RealBarber.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RealBarber.debug.xcconfig"; path = "Target Support Files/Pods-RealBarber/Pods-RealBarber.debug.xcconfig"; sourceTree = "<group>"; };
-		68617B936D1E8B1B588176A0 /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-ExpoWidgetsTarget/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
-		A73A93B6C9B2765E7FE5FDB2 /* libPods-RealBarber.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-RealBarber.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		394B01D69E9757C658008A04 /* libPods-ExpoWidgetsTarget.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-ExpoWidgetsTarget.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		3D4FB099EBD89DECCA15750D /* Pods-ExpoWidgetsTarget.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ExpoWidgetsTarget.release.xcconfig"; path = "Target Support Files/Pods-ExpoWidgetsTarget/Pods-ExpoWidgetsTarget.release.xcconfig"; sourceTree = "<group>"; };
+		51CD9994D58A0DB585922252 /* Pods-RealBarber.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RealBarber.release.xcconfig"; path = "Target Support Files/Pods-RealBarber/Pods-RealBarber.release.xcconfig"; sourceTree = "<group>"; };
+		6233F791C6B83E7DC45B6109 /* Pods-RealBarber.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RealBarber.debug.xcconfig"; path = "Target Support Files/Pods-RealBarber/Pods-RealBarber.debug.xcconfig"; sourceTree = "<group>"; };
+		73DCE7DE937CA305CB0420B5 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; name = PrivacyInfo.xcprivacy; path = RealBarber/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		772B02D7D05B4EB79FC34F89 /* index.swift */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = sourcecode.swift; name = index.swift; path = index.swift; sourceTree = "<group>"; };
+		7AACA9B71C6E43AB9AB071A8 /* ExpoWidgetsTarget.entitlements */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = ExpoWidgetsTarget.entitlements; path = ExpoWidgetsTarget.entitlements; sourceTree = "<group>"; };
+		802F8399D178E2415CB8D68F /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-ExpoWidgetsTarget/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
+		99994B20AFD54B41975E99CD /* Info.plist */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = text.plist.xml; name = Info.plist; path = Info.plist; sourceTree = "<group>"; };
+		A3C0A21787AA4EEAA3D4A622 /* RealBarberBookingWidget.swift */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = sourcecode.swift; name = RealBarberBookingWidget.swift; path = RealBarberBookingWidget.swift; sourceTree = "<group>"; };
 		AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = SplashScreen.storyboard; path = RealBarber/SplashScreen.storyboard; sourceTree = "<group>"; };
-		AD413238599D52C5EBEA07EB /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-RealBarber/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
 		BB2F792C24A3F905000567C9 /* Expo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Expo.plist; sourceTree = "<group>"; };
-		C156443E493E48D08B9108ED /* ExpoWidgetsTarget.entitlements */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = ExpoWidgetsTarget.entitlements; path = ExpoWidgetsTarget.entitlements; sourceTree = "<group>"; };
-		D3559E7D24424C835CD87CD0 /* Pods-ExpoWidgetsTarget.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ExpoWidgetsTarget.release.xcconfig"; path = "Target Support Files/Pods-ExpoWidgetsTarget/Pods-ExpoWidgetsTarget.release.xcconfig"; sourceTree = "<group>"; };
-		DC6A0B8CB77D41B78EEC6AB2 /* Pods-ExpoWidgetsTarget.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ExpoWidgetsTarget.debug.xcconfig"; path = "Target Support Files/Pods-ExpoWidgetsTarget/Pods-ExpoWidgetsTarget.debug.xcconfig"; sourceTree = "<group>"; };
-		E11CEE34EF9B4E72A66BA7CB /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; name = PrivacyInfo.xcprivacy; path = RealBarber/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-		E4W1A2S3E4T5F7 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Assets.xcassets; path = ExpoWidgetsTarget/Assets.xcassets; sourceTree = "<group>"; };
+		BD10D05688454DFFB690233C /* CounterWidget.swift */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = sourcecode.swift; name = CounterWidget.swift; path = CounterWidget.swift; sourceTree = "<group>"; };
+		C3A0762853E1494584856CA2 /* ExpoWidgetsTarget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = undefined; name = ExpoWidgetsTarget.appex; path = ExpoWidgetsTarget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 		F11748412D0307B40044C1D9 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = RealBarber/AppDelegate.swift; sourceTree = "<group>"; };
 		F11748442D0722820044C1D9 /* RealBarber-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "RealBarber-Bridging-Header.h"; path = "RealBarber/RealBarber-Bridging-Header.h"; sourceTree = "<group>"; };
-		FEDCBA0987654321ABCDEF01 /* CounterWidget.swift */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = sourcecode.swift; name = CounterWidget.swift; path = CounterWidget.swift; sourceTree = "<group>"; };
+		FDDF55396E666BDADFF6814A /* libPods-RealBarber.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-RealBarber.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -79,21 +77,34 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				CA750CAA810F39FA330C6C72 /* libPods-RealBarber.a in Frameworks */,
+				B0FD02023D030F0A90709F1E /* libPods-RealBarber.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		27FA32FFE3244ED3B4F25A96 /* Frameworks */ = {
+		6C9509DE01934267983EC4C8 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				C858E207F164E6FDD689C8BA /* libPods-ExpoWidgetsTarget.a in Frameworks */,
+				FAB04F705E19A3C62197025B /* libPods-ExpoWidgetsTarget.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		062854B717A4453B8D09E383 /* ExpoWidgetsTarget */ = {
+			isa = PBXGroup;
+			children = (
+				7AACA9B71C6E43AB9AB071A8 /* ExpoWidgetsTarget.entitlements */,
+				99994B20AFD54B41975E99CD /* Info.plist */,
+				772B02D7D05B4EB79FC34F89 /* index.swift */,
+				BD10D05688454DFFB690233C /* CounterWidget.swift */,
+				A3C0A21787AA4EEAA3D4A622 /* RealBarberBookingWidget.swift */,
+			);
+			name = ExpoWidgetsTarget;
+			path = ExpoWidgetsTarget;
+			sourceTree = "<group>";
+		};
 		13B07FAE1A68108700A75B9A /* RealBarber */ = {
 			isa = PBXGroup;
 			children = (
@@ -103,7 +114,7 @@
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */,
-				E11CEE34EF9B4E72A66BA7CB /* PrivacyInfo.xcprivacy */,
+				73DCE7DE937CA305CB0420B5 /* PrivacyInfo.xcprivacy */,
 			);
 			name = RealBarber;
 			sourceTree = "<group>";
@@ -112,29 +123,17 @@
 			isa = PBXGroup;
 			children = (
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
-				30100928674FE4EC51D714CA /* libPods-ExpoWidgetsTarget.a */,
-				A73A93B6C9B2765E7FE5FDB2 /* libPods-RealBarber.a */,
+				394B01D69E9757C658008A04 /* libPods-ExpoWidgetsTarget.a */,
+				FDDF55396E666BDADFF6814A /* libPods-RealBarber.a */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
-		3A5E123E66E66D4A7B335C1E /* Pods */ = {
+		2FF1F4C322BB29BFDAE68E17 /* ExpoModulesProviders */ = {
 			isa = PBXGroup;
 			children = (
-				DC6A0B8CB77D41B78EEC6AB2 /* Pods-ExpoWidgetsTarget.debug.xcconfig */,
-				D3559E7D24424C835CD87CD0 /* Pods-ExpoWidgetsTarget.release.xcconfig */,
-				5DC692243EDA3E0A09DF4427 /* Pods-RealBarber.debug.xcconfig */,
-				159F28C93689F4FD68EDFFC3 /* Pods-RealBarber.release.xcconfig */,
-			);
-			name = Pods;
-			path = Pods;
-			sourceTree = "<group>";
-		};
-		78F781B5BC2E2FC95E855A36 /* ExpoModulesProviders */ = {
-			isa = PBXGroup;
-			children = (
-				DB2E93F388B1D0FF2E0DE093 /* ExpoWidgetsTarget */,
-				D506D8037494DF6CAE808055 /* RealBarber */,
+				FDCA59D30D77120001CB1720 /* ExpoWidgetsTarget */,
+				8CCBDA21DD490E1BB6B435FA /* RealBarber */,
 			);
 			name = ExpoModulesProviders;
 			sourceTree = "<group>";
@@ -153,9 +152,9 @@
 				832341AE1AAA6A7D00B99B32 /* Libraries */,
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
-				F50C1ADA68084501B164595E /* ExpoWidgetsTarget */,
-				3A5E123E66E66D4A7B335C1E /* Pods */,
-				78F781B5BC2E2FC95E855A36 /* ExpoModulesProviders */,
+				062854B717A4453B8D09E383 /* ExpoWidgetsTarget */,
+				C4A94DE9011A010A43BC1984 /* Pods */,
+				2FF1F4C322BB29BFDAE68E17 /* ExpoModulesProviders */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -166,9 +165,17 @@
 			isa = PBXGroup;
 			children = (
 				13B07F961A680F5B00A75B9A /* RealBarber.app */,
-				322C804C13D64AAD9FFFC750 /* ExpoWidgetsTarget.appex */,
+				C3A0762853E1494584856CA2 /* ExpoWidgetsTarget.appex */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		8CCBDA21DD490E1BB6B435FA /* RealBarber */ = {
+			isa = PBXGroup;
+			children = (
+				0652B18F5E154657ACE0A889 /* ExpoModulesProvider.swift */,
+			);
+			name = RealBarber;
 			sourceTree = "<group>";
 		};
 		BB2F792B24A3F905000567C9 /* Supporting */ = {
@@ -180,34 +187,24 @@
 			path = RealBarber/Supporting;
 			sourceTree = "<group>";
 		};
-		D506D8037494DF6CAE808055 /* RealBarber */ = {
+		C4A94DE9011A010A43BC1984 /* Pods */ = {
 			isa = PBXGroup;
 			children = (
-				AD413238599D52C5EBEA07EB /* ExpoModulesProvider.swift */,
+				0B9BEC63E94FED63B5E6835F /* Pods-ExpoWidgetsTarget.debug.xcconfig */,
+				3D4FB099EBD89DECCA15750D /* Pods-ExpoWidgetsTarget.release.xcconfig */,
+				6233F791C6B83E7DC45B6109 /* Pods-RealBarber.debug.xcconfig */,
+				51CD9994D58A0DB585922252 /* Pods-RealBarber.release.xcconfig */,
 			);
-			name = RealBarber;
+			name = Pods;
+			path = Pods;
 			sourceTree = "<group>";
 		};
-		DB2E93F388B1D0FF2E0DE093 /* ExpoWidgetsTarget */ = {
+		FDCA59D30D77120001CB1720 /* ExpoWidgetsTarget */ = {
 			isa = PBXGroup;
 			children = (
-				68617B936D1E8B1B588176A0 /* ExpoModulesProvider.swift */,
+				802F8399D178E2415CB8D68F /* ExpoModulesProvider.swift */,
 			);
 			name = ExpoWidgetsTarget;
-			sourceTree = "<group>";
-		};
-		F50C1ADA68084501B164595E /* ExpoWidgetsTarget */ = {
-			isa = PBXGroup;
-			children = (
-				E4W1A2S3E4T5F7 /* Assets.xcassets */,
-				C156443E493E48D08B9108ED /* ExpoWidgetsTarget.entitlements */,
-				13D99330FA4C4097ADD406E8 /* Info.plist */,
-				FEDCBA0987654321ABCDEF01 /* CounterWidget.swift */,
-				2568B053B5F14138AAE1965C /* index.swift */,
-				12AECE77580B4CC084642116 /* RealBarberBookingWidget.swift */,
-			);
-			name = ExpoWidgetsTarget;
-			path = ExpoWidgetsTarget;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -218,36 +215,35 @@
 			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "RealBarber" */;
 			buildPhases = (
 				08A4A3CD28434E44B6B9DE2E /* [CP] Check Pods Manifest.lock */,
-				44634FF62E6B32BCFED6E1B5 /* [Expo] Configure project */,
+				72461E7EDCE6930FE709D073 /* [Expo] Configure project */,
 				13B07F871A680F5B00A75B9A /* Sources */,
 				13B07F8C1A680F5B00A75B9A /* Frameworks */,
 				13B07F8E1A680F5B00A75B9A /* Resources */,
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
 				800E24972A6A228C8D4807E9 /* [CP] Copy Pods Resources */,
-				8543CBB091D545D3BCBCFB0E /* [Expo Dev Launcher] Strip Local Network Keys for Release */,
-				C64B530E35BE40F4B08AE7B5 /* Embed Foundation Extensions */,
-				B106B372281167CAD05F4360 /* [CP] Embed Pods Frameworks */,
+				CF741AA8B5EA4345B80FF051 /* [Expo Dev Launcher] Strip Local Network Keys for Release */,
+				BA812BE52EAD4D1090D6266E /* Embed Foundation Extensions */,
+				335E1F2BE643DC61E388FC36 /* [CP] Embed Pods Frameworks */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				3C5732EF8E924784B49789F1 /* PBXTargetDependency */,
+				6E5EF9C94A4D46C5AB95A66C /* PBXTargetDependency */,
 			);
 			name = RealBarber;
 			productName = RealBarber;
 			productReference = 13B07F961A680F5B00A75B9A /* RealBarber.app */;
 			productType = "com.apple.product-type.application";
 		};
-		ABA4B4C59DDC4C2689E33784 /* ExpoWidgetsTarget */ = {
+		6F864A6851034496B24FF093 /* ExpoWidgetsTarget */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = AB1005C38015486DA09D8431 /* Build configuration list for PBXNativeTarget "ExpoWidgetsTarget" */;
+			buildConfigurationList = DFEF81DED72C49D2A14A0C2E /* Build configuration list for PBXNativeTarget "ExpoWidgetsTarget" */;
 			buildPhases = (
-				BE190780180EB9FCE28726B9 /* [CP] Check Pods Manifest.lock */,
-				2375D9379258A70225D93B68 /* [Expo] Configure project */,
-				2A52CDC6A8584A50B3ED1A2F /* Sources */,
-				E4W1A2S3E4T5F8 /* Resources */,
-				27FA32FFE3244ED3B4F25A96 /* Frameworks */,
-				0D9B5A12FAC035C2A6E4188D /* [CP] Copy Pods Resources */,
+				B0C6DB414B895E98C966A29A /* [CP] Check Pods Manifest.lock */,
+				FD08CD2DFF9FEFF9AE56E4C1 /* [Expo] Configure project */,
+				7A8F92A8854C4399B5BA11AF /* Sources */,
+				6C9509DE01934267983EC4C8 /* Frameworks */,
+				9EC2CA40E994A87335949433 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -255,7 +251,7 @@
 			);
 			name = ExpoWidgetsTarget;
 			productName = ExpoWidgetsTarget;
-			productReference = 322C804C13D64AAD9FFFC750 /* ExpoWidgetsTarget.appex */;
+			productReference = C3A0762853E1494584856CA2 /* ExpoWidgetsTarget.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
@@ -269,7 +265,7 @@
 					13B07F861A680F5B00A75B9A = {
 						LastSwiftMigration = 1250;
 					};
-					ABA4B4C59DDC4C2689E33784 = {
+					6F864A6851034496B24FF093 = {
 						LastSwiftMigration = 1250;
 					};
 				};
@@ -288,7 +284,7 @@
 			projectRoot = "";
 			targets = (
 				13B07F861A680F5B00A75B9A /* RealBarber */,
-				ABA4B4C59DDC4C2689E33784 /* ExpoWidgetsTarget */,
+				6F864A6851034496B24FF093 /* ExpoWidgetsTarget */,
 			);
 		};
 /* End PBXProject section */
@@ -301,15 +297,7 @@
 				BB2F792D24A3F905000567C9 /* Expo.plist in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */,
-				FCF3B7407AFEF90F5D54F108 /* PrivacyInfo.xcprivacy in Resources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		E4W1A2S3E4T5F8 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				E4W1A2S3E4T5F6 /* Assets.xcassets in Resources */,
+				41CF4B5B6C9949C8AC40D752 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -355,55 +343,57 @@
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
-		0D9B5A12FAC035C2A6E4188D /* [CP] Copy Pods Resources */ = {
+		335E1F2BE643DC61E388FC36 /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			inputPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-ExpoWidgetsTarget/Pods-ExpoWidgetsTarget-resources.sh",
-				"${PODS_CONFIGURATION_BUILD_DIR}/ExpoWidgets/ExpoWidgets.bundle",
-				"${PODS_CONFIGURATION_BUILD_DIR}/React-Core/React-Core_privacy.bundle",
-				"${PODS_CONFIGURATION_BUILD_DIR}/React-cxxreact/React-cxxreact_privacy.bundle",
-				"${PODS_CONFIGURATION_BUILD_DIR}/React-timing/React-timing_privacy.bundle",
+				"${PODS_ROOT}/Target Support Files/Pods-RealBarber/Pods-RealBarber-frameworks.sh",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoFileSystem/ExpoFileSystem.framework/ExpoFileSystem",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoFont/ExpoFont.framework/ExpoFont",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoImage/ExpoImage.framework/ExpoImage",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoImage/SDWebImage.framework/SDWebImage",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoImage/SDWebImageAVIFCoder.framework/SDWebImageAVIFCoder",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoImage/SDWebImageSVGCoder.framework/SDWebImageSVGCoder",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoImage/SDWebImageWebPCoder.framework/SDWebImageWebPCoder",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoImage/libavif.framework/libavif",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoImageManipulator/ExpoImageManipulator.framework/ExpoImageManipulator",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoLocation/ExpoLocation.framework/ExpoLocation",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoModulesCore/ExpoModulesCore.framework/ExpoModulesCore",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoModulesJSI/ExpoModulesJSI.framework/ExpoModulesJSI",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoModulesWorklets/ExpoModulesWorklets.framework/ExpoModulesWorklets",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoVideo/ExpoVideo.framework/ExpoVideo",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/React-Core-prebuilt/React.framework/React",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ReactNativeDependencies/ReactNativeDependencies.framework/ReactNativeDependencies",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/hermes-engine/Pre-built/hermesvm.framework/hermesvm",
 			);
-			name = "[CP] Copy Pods Resources";
+			name = "[CP] Embed Pods Frameworks";
 			outputPaths = (
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/ExpoWidgets.bundle",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/React-Core_privacy.bundle",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/React-cxxreact_privacy.bundle",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/React-timing_privacy.bundle",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ExpoFileSystem.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ExpoFont.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ExpoImage.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/SDWebImage.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/SDWebImageAVIFCoder.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/SDWebImageSVGCoder.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/SDWebImageWebPCoder.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/libavif.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ExpoImageManipulator.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ExpoLocation.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ExpoModulesCore.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ExpoModulesJSI.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ExpoModulesWorklets.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ExpoVideo.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/React.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ReactNativeDependencies.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/hermesvm.framework",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-ExpoWidgetsTarget/Pods-ExpoWidgetsTarget-resources.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-RealBarber/Pods-RealBarber-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
-		2375D9379258A70225D93B68 /* [Expo] Configure project */ = {
-			isa = PBXShellScriptBuildPhase;
-			alwaysOutOfDate = 1;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"$(SRCROOT)/.xcode.env",
-				"$(SRCROOT)/.xcode.env.local",
-				"$(SRCROOT)/ExpoWidgetsTarget/ExpoWidgetsTarget.entitlements",
-				"$(SRCROOT)/Pods/Target Support Files/Pods-ExpoWidgetsTarget/expo-configure-project.sh",
-			);
-			name = "[Expo] Configure project";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(SRCROOT)/Pods/Target Support Files/Pods-ExpoWidgetsTarget/ExpoModulesProvider.swift",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "# This script configures Expo modules and generates the modules provider file.\nbash -l -c \"./Pods/Target\\ Support\\ Files/Pods-ExpoWidgetsTarget/expo-configure-project.sh\"\n";
-		};
-		44634FF62E6B32BCFED6E1B5 /* [Expo] Configure project */ = {
+		72461E7EDCE6930FE709D073 /* [Expo] Configure project */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
@@ -483,71 +473,31 @@
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-RealBarber/Pods-RealBarber-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
-		8543CBB091D545D3BCBCFB0E /* [Expo Dev Launcher] Strip Local Network Keys for Release */ = {
+		9EC2CA40E994A87335949433 /* [CP] Copy Pods Resources */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			inputPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-ExpoWidgetsTarget/Pods-ExpoWidgetsTarget-resources.sh",
+				"${PODS_CONFIGURATION_BUILD_DIR}/ExpoWidgets/ExpoWidgets.bundle",
+				"${PODS_CONFIGURATION_BUILD_DIR}/React-Core/React-Core_privacy.bundle",
+				"${PODS_CONFIGURATION_BUILD_DIR}/React-cxxreact/React-cxxreact_privacy.bundle",
+				"${PODS_CONFIGURATION_BUILD_DIR}/React-timing/React-timing_privacy.bundle",
 			);
-			name = "[Expo Dev Launcher] Strip Local Network Keys for Release";
+			name = "[CP] Copy Pods Resources";
 			outputPaths = (
+				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/ExpoWidgets.bundle",
+				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/React-Core_privacy.bundle",
+				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/React-cxxreact_privacy.bundle",
+				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/React-timing_privacy.bundle",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "# Strip dev-launcher-specific local network permission keys from non-Debug builds\n# This only removes _expo._tcp Bonjour services and the dev-launcher usage description.\n# Other Bonjour services and custom descriptions are preserved for production use.\n\nif [ \"$CONFIGURATION\" != \"Debug\" ]; then\n  PLIST_PATH=\"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}\"\n  if [ -f \"$PLIST_PATH\" ]; then\n    # Check if NSBonjourServices exists\n    if /usr/libexec/PlistBuddy -c \"Print :NSBonjourServices\" \"$PLIST_PATH\" >/dev/null 2>&1; then\n      # Get the count of services\n      COUNT=$(/usr/libexec/PlistBuddy -c \"Print :NSBonjourServices\" \"$PLIST_PATH\" 2>/dev/null | grep \"^    \" | wc -l | tr -d ' ')\n\n      # Remove _expo._tcp\n      for ((i=COUNT-1; i>=0; i--)); do\n        SERVICE=$(/usr/libexec/PlistBuddy -c \"Print :NSBonjourServices:$i\" \"$PLIST_PATH\" 2>/dev/null || echo \"\")\n        if echo \"$SERVICE\" | grep -q \"_expo._tcp\"; then\n          /usr/libexec/PlistBuddy -c \"Delete :NSBonjourServices:$i\" \"$PLIST_PATH\" 2>/dev/null || true\n        fi\n      done\n\n      # If the array is now empty, remove it entirely\n      REMAINING=$(/usr/libexec/PlistBuddy -c \"Print :NSBonjourServices\" \"$PLIST_PATH\" 2>/dev/null | grep \"^    \" | wc -l | tr -d ' ')\n      if [ \"$REMAINING\" -eq \"0\" ]; then\n        /usr/libexec/PlistBuddy -c \"Delete :NSBonjourServices\" \"$PLIST_PATH\" 2>/dev/null || true\n      fi\n    fi\n\n    # Only delete the description if it matches the dev-launcher default text\n    DESC=$(/usr/libexec/PlistBuddy -c \"Print :NSLocalNetworkUsageDescription\" \"$PLIST_PATH\" 2>/dev/null || echo \"\")\n    if echo \"$DESC\" | grep -q \"Expo Dev Launcher\"; then\n      /usr/libexec/PlistBuddy -c \"Delete :NSLocalNetworkUsageDescription\" \"$PLIST_PATH\" 2>/dev/null || true\n    fi\n  fi\nfi\n";
-		};
-		B106B372281167CAD05F4360 /* [CP] Embed Pods Frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-RealBarber/Pods-RealBarber-frameworks.sh",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoFileSystem/ExpoFileSystem.framework/ExpoFileSystem",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoFont/ExpoFont.framework/ExpoFont",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoImage/ExpoImage.framework/ExpoImage",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoImage/SDWebImage.framework/SDWebImage",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoImage/SDWebImageAVIFCoder.framework/SDWebImageAVIFCoder",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoImage/SDWebImageSVGCoder.framework/SDWebImageSVGCoder",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoImage/SDWebImageWebPCoder.framework/SDWebImageWebPCoder",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoImage/libavif.framework/libavif",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoImageManipulator/ExpoImageManipulator.framework/ExpoImageManipulator",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoLocation/ExpoLocation.framework/ExpoLocation",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoModulesCore/ExpoModulesCore.framework/ExpoModulesCore",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoModulesJSI/ExpoModulesJSI.framework/ExpoModulesJSI",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoModulesWorklets/ExpoModulesWorklets.framework/ExpoModulesWorklets",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ExpoVideo/ExpoVideo.framework/ExpoVideo",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/React-Core-prebuilt/React.framework/React",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ReactNativeDependencies/ReactNativeDependencies.framework/ReactNativeDependencies",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/hermes-engine/Pre-built/hermesvm.framework/hermesvm",
-			);
-			name = "[CP] Embed Pods Frameworks";
-			outputPaths = (
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ExpoFileSystem.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ExpoFont.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ExpoImage.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/SDWebImage.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/SDWebImageAVIFCoder.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/SDWebImageSVGCoder.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/SDWebImageWebPCoder.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/libavif.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ExpoImageManipulator.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ExpoLocation.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ExpoModulesCore.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ExpoModulesJSI.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ExpoModulesWorklets.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ExpoVideo.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/React.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/ReactNativeDependencies.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/hermesvm.framework",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-RealBarber/Pods-RealBarber-frameworks.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-ExpoWidgetsTarget/Pods-ExpoWidgetsTarget-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
-		BE190780180EB9FCE28726B9 /* [CP] Check Pods Manifest.lock */ = {
+		B0C6DB414B895E98C966A29A /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -569,6 +519,44 @@
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
+		CF741AA8B5EA4345B80FF051 /* [Expo Dev Launcher] Strip Local Network Keys for Release */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "[Expo Dev Launcher] Strip Local Network Keys for Release";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Strip dev-launcher-specific local network permission keys from non-Debug builds\n# This only removes _expo._tcp Bonjour services and the dev-launcher usage description.\n# Other Bonjour services and custom descriptions are preserved for production use.\n\nif [ \"$CONFIGURATION\" != \"Debug\" ]; then\n  PLIST_PATH=\"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}\"\n  if [ -f \"$PLIST_PATH\" ]; then\n    # Check if NSBonjourServices exists\n    if /usr/libexec/PlistBuddy -c \"Print :NSBonjourServices\" \"$PLIST_PATH\" >/dev/null 2>&1; then\n      # Get the count of services\n      COUNT=$(/usr/libexec/PlistBuddy -c \"Print :NSBonjourServices\" \"$PLIST_PATH\" 2>/dev/null | grep \"^    \" | wc -l | tr -d ' ')\n\n      # Remove _expo._tcp\n      for ((i=COUNT-1; i>=0; i--)); do\n        SERVICE=$(/usr/libexec/PlistBuddy -c \"Print :NSBonjourServices:$i\" \"$PLIST_PATH\" 2>/dev/null || echo \"\")\n        if echo \"$SERVICE\" | grep -q \"_expo._tcp\"; then\n          /usr/libexec/PlistBuddy -c \"Delete :NSBonjourServices:$i\" \"$PLIST_PATH\" 2>/dev/null || true\n        fi\n      done\n\n      # If the array is now empty, remove it entirely\n      REMAINING=$(/usr/libexec/PlistBuddy -c \"Print :NSBonjourServices\" \"$PLIST_PATH\" 2>/dev/null | grep \"^    \" | wc -l | tr -d ' ')\n      if [ \"$REMAINING\" -eq \"0\" ]; then\n        /usr/libexec/PlistBuddy -c \"Delete :NSBonjourServices\" \"$PLIST_PATH\" 2>/dev/null || true\n      fi\n    fi\n\n    # Only delete the description if it matches the dev-launcher default text\n    DESC=$(/usr/libexec/PlistBuddy -c \"Print :NSLocalNetworkUsageDescription\" \"$PLIST_PATH\" 2>/dev/null || echo \"\")\n    if echo \"$DESC\" | grep -q \"Expo Dev Launcher\"; then\n      /usr/libexec/PlistBuddy -c \"Delete :NSLocalNetworkUsageDescription\" \"$PLIST_PATH\" 2>/dev/null || true\n    fi\n  fi\nfi\n";
+		};
+		FD08CD2DFF9FEFF9AE56E4C1 /* [Expo] Configure project */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/.xcode.env",
+				"$(SRCROOT)/.xcode.env.local",
+				"$(SRCROOT)/ExpoWidgetsTarget/ExpoWidgetsTarget.entitlements",
+				"$(SRCROOT)/Pods/Target Support Files/Pods-ExpoWidgetsTarget/expo-configure-project.sh",
+			);
+			name = "[Expo] Configure project";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(SRCROOT)/Pods/Target Support Files/Pods-ExpoWidgetsTarget/ExpoModulesProvider.swift",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# This script configures Expo modules and generates the modules provider file.\nbash -l -c \"./Pods/Target\\ Support\\ Files/Pods-ExpoWidgetsTarget/expo-configure-project.sh\"\n";
+		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -577,63 +565,40 @@
 			buildActionMask = 2147483647;
 			files = (
 				F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */,
-				2F1137AE21C96E832CDB976B /* ExpoModulesProvider.swift in Sources */,
+				8EF52E23255645E24BB53D21 /* ExpoModulesProvider.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		2A52CDC6A8584A50B3ED1A2F /* Sources */ = {
+		7A8F92A8854C4399B5BA11AF /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A1B2C3D4E5F6478990ABCDEF /* CounterWidget.swift in Sources */,
-				5906FA643C584CCABA42CCBD /* index.swift in Sources */,
-				514171A4329A4074A2496AA6 /* RealBarberBookingWidget.swift in Sources */,
-				659AF40C1E66C48A80A59EFA /* ExpoModulesProvider.swift in Sources */,
+				AB4F93987F5A4427884368B7 /* index.swift in Sources */,
+				94C9B0EFC43C424F9B480A70 /* CounterWidget.swift in Sources */,
+				1B8FE9ECCDC64A0780D43E2F /* RealBarberBookingWidget.swift in Sources */,
+				EFAA34739C51E0757AC632AE /* ExpoModulesProvider.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		3C5732EF8E924784B49789F1 /* PBXTargetDependency */ = {
+		6E5EF9C94A4D46C5AB95A66C /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = ABA4B4C59DDC4C2689E33784 /* ExpoWidgetsTarget */;
-			targetProxy = BB6885C1E9644C0E904153AE /* PBXContainerItemProxy */;
+			target = 6F864A6851034496B24FF093 /* ExpoWidgetsTarget */;
+			targetProxy = B6F828BBC99D424EBC9CFE63 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		065385060E0F473F8E681E96 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			baseConfigurationReference = DC6A0B8CB77D41B78EEC6AB2 /* Pods-ExpoWidgetsTarget.debug.xcconfig */;
-			buildSettings = {
-				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_ENTITLEMENTS = ExpoWidgetsTarget/ExpoWidgetsTarget.entitlements;
-				CURRENT_PROJECT_VERSION = 125;
-				DEVELOPMENT_TEAM = VK8YT9654D;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = ExpoWidgetsTarget/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = ExpoWidgetsTarget;
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
-				MARKETING_VERSION = 2.3.9;
-				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_DEBUG";
-				PRODUCT_BUNDLE_IDENTIFIER = com.realbarber.client.ExpoWidgetsTarget;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
-			};
-			name = Debug;
-		};
 		13B07F941A680F5B00A75B9A /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 5DC692243EDA3E0A09DF4427 /* Pods-RealBarber.debug.xcconfig */;
+			baseConfigurationReference = 6233F791C6B83E7DC45B6109 /* Pods-RealBarber.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = RealBarber/RealBarber.entitlements;
-				CURRENT_PROJECT_VERSION = 125;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = VK8YT9654D;
 				ENABLE_BITCODE = NO;
 				GCC_PREPROCESSOR_DEFINITIONS = (
@@ -647,7 +612,7 @@
 					"@executable_path/Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.4;
-				MARKETING_VERSION = 2.3.9;
+				MARKETING_VERSION = 1.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -666,12 +631,12 @@
 		};
 		13B07F951A680F5B00A75B9A /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 159F28C93689F4FD68EDFFC3 /* Pods-RealBarber.release.xcconfig */;
+			baseConfigurationReference = 51CD9994D58A0DB585922252 /* Pods-RealBarber.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = RealBarber/RealBarber.entitlements;
-				CURRENT_PROJECT_VERSION = 125;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = VK8YT9654D;
 				INFOPLIST_FILE = RealBarber/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
@@ -680,7 +645,7 @@
 					"@executable_path/Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.4;
-				MARKETING_VERSION = 2.3.9;
+				MARKETING_VERSION = 1.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -696,9 +661,9 @@
 			};
 			name = Release;
 		};
-		3F1D2F52C20C44A9B658BA8E /* Release */ = {
+		21E9591D67434422AEA30AFB /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = D3559E7D24424C835CD87CD0 /* Pods-ExpoWidgetsTarget.release.xcconfig */;
+			baseConfigurationReference = 0B9BEC63E94FED63B5E6835F /* Pods-ExpoWidgetsTarget.debug.xcconfig */;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = ExpoWidgetsTarget/ExpoWidgetsTarget.entitlements;
@@ -710,14 +675,14 @@
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
 				MARKETING_VERSION = 2.3.9;
-				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_RELEASE";
-				PRODUCT_BUNDLE_IDENTIFIER = com.realbarber.client.ExpoWidgetsTarget;
+				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_DEBUG";
+				PRODUCT_BUNDLE_IDENTIFIER = com.realbarber.client.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
-			name = Release;
+			name = Debug;
 		};
 		83CBBA201A601CBA00E9B192 /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -855,6 +820,29 @@
 			};
 			name = Release;
 		};
+		EE768D5A9FDD4BC387F7D31D /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 3D4FB099EBD89DECCA15750D /* Pods-ExpoWidgetsTarget.release.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = ExpoWidgetsTarget/ExpoWidgetsTarget.entitlements;
+				CURRENT_PROJECT_VERSION = 125;
+				DEVELOPMENT_TEAM = VK8YT9654D;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ExpoWidgetsTarget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ExpoWidgetsTarget;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
+				MARKETING_VERSION = 2.3.9;
+				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_RELEASE";
+				PRODUCT_BUNDLE_IDENTIFIER = com.realbarber.client.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -876,11 +864,11 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		AB1005C38015486DA09D8431 /* Build configuration list for PBXNativeTarget "ExpoWidgetsTarget" */ = {
+		DFEF81DED72C49D2A14A0C2E /* Build configuration list for PBXNativeTarget "ExpoWidgetsTarget" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				065385060E0F473F8E681E96 /* Debug */,
-				3F1D2F52C20C44A9B658BA8E /* Release */,
+				21E9591D67434422AEA30AFB /* Debug */,
+				EE768D5A9FDD4BC387F7D31D /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

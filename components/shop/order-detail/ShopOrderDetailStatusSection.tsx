@@ -1,15 +1,13 @@
-import { formatPriceMinor } from '@real-barber/domain';
 import type { ShopOrderSituationId } from '@real-barber/domain';
 import React from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
-import AppButton from '@/components/AppButton';
+import Icon from '@/components/Icon';
+import ShopOrderDetailPaymentHero from '@/components/shop/order-detail/ShopOrderDetailPaymentHero';
 import ShopOrderDetailStatusHistoryDisclosure from '@/components/shop/order-detail/ShopOrderDetailStatusHistoryDisclosure';
-import SurfaceCard from '@/components/layout/SurfaceCard';
 import ThemedText from '@/components/ThemedText';
-import { useAccentColor } from '@/contexts/AccentColorContext';
 import type { TranslationKey } from '@/locales';
-import { fillTranslationParams } from '@/utils/fillTranslationParams';
+import type { ShopOrderCancelProfile } from '@/utils/shop/shopOrderCancelRequest';
 import { shopOrderDetailSituationCopy } from '@/utils/shop/shopOrderDetailSituationCopy';
 import type { ShopOrderDetailUi } from '@/utils/shop/shopOrderDetailUi';
 
@@ -18,10 +16,17 @@ type Props = {
   situationId: ShopOrderSituationId;
   locale: string;
   deadlineLabel: string | null;
-  canPay: boolean;
+  showPaymentHero: boolean;
+  showQrCorner: boolean;
+  showQrInHero: boolean;
+  showPayOnline: boolean;
+  payOnlineOpensTransferSheet?: boolean;
   paying: boolean;
   payError: boolean;
-  onPay: () => void;
+  cancelProfile: ShopOrderCancelProfile;
+  onOpenQr: () => void;
+  onPayOnline: () => void;
+  onAskQuestion: () => void;
   t: (key: TranslationKey) => string;
 };
 
@@ -30,75 +35,73 @@ export default function ShopOrderDetailStatusSection({
   situationId,
   locale,
   deadlineLabel,
-  canPay,
+  showPaymentHero,
+  showQrCorner,
+  showQrInHero,
+  showPayOnline,
+  payOnlineOpensTransferSheet = false,
   paying,
   payError,
-  onPay,
+  cancelProfile,
+  onOpenQr,
+  onPayOnline,
+  onAskQuestion,
   t,
 }: Props) {
-  const { accentColor } = useAccentColor();
   const copy = shopOrderDetailSituationCopy(situationId, t);
-  const showPayAccent = situationId === 'pay' && order.remainderDueMinor > 0;
-  const showPaymentActions = showPayAccent && canPay;
   const compactPanel =
     situationId === 'cancelled' || situationId === 'expired' || situationId === 'done';
-  const dueMinor =
-    order.remainderDueMinor > 0 ? order.remainderDueMinor : order.totalAmountMinor;
-  const payAmountLabel = formatPriceMinor(dueMinor, order.currency, locale);
+
+  const history = (
+    <ShopOrderDetailStatusHistoryDisclosure
+      order={order}
+      locale={locale}
+      t={t}
+      dense={compactPanel || showPaymentHero}
+      centered={false}
+    />
+  );
 
   return (
-    <SurfaceCard
-      rounded="2xl"
-      className={compactPanel ? 'gap-2 p-3' : 'gap-4 p-4'}
-      style={
-        showPayAccent
-          ? { borderLeftWidth: 4, borderLeftColor: accentColor }
-          : undefined
-      }>
-      <View className="gap-1">
-        <ThemedText className="text-xl font-bold text-light-text dark:text-dark-text">
+    <View className="relative w-full gap-2 self-stretch">
+      {showQrCorner ? (
+        <Pressable
+          onPress={onOpenQr}
+          accessibilityRole="button"
+          accessibilityLabel={t('shopOrderDetailShowQr')}
+          className="absolute right-0 top-0 z-10 h-9 w-9 items-center justify-center rounded-full active:bg-light-secondary/80 dark:active:bg-dark-secondary/80">
+          <Icon name="QrCode" size={22} className="opacity-80" />
+        </Pressable>
+      ) : null}
+
+      <View className={`w-full gap-1 ${showQrCorner ? 'pr-11' : ''}`}>
+        <ThemedText className="text-lg font-bold text-light-text dark:text-dark-text">
           {copy.title}
         </ThemedText>
-        <ThemedText className="text-base leading-6 text-light-subtext dark:text-dark-subtext">
+        <ThemedText className="text-sm leading-5 text-light-subtext dark:text-dark-subtext">
           {copy.lead}
         </ThemedText>
       </View>
 
-      {showPayAccent ? (
-        <View className="gap-4">
-          <View className="gap-1">
-            <ThemedText className="text-lg font-semibold text-light-text dark:text-dark-text">
-              {fillTranslationParams(t('shopOrderDetailPayPrompt'), { amount: payAmountLabel })}
-            </ThemedText>
-            {deadlineLabel ? (
-              <ThemedText className="text-sm text-light-subtext dark:text-dark-subtext">
-                {deadlineLabel}
-              </ThemedText>
-            ) : null}
-          </View>
-          {showPaymentActions ? (
-            <View className="gap-2">
-              <AppButton
-                title={t('shopOrderDetailPayOnline')}
-                loading={paying}
-                onPress={onPay}
-              />
-              {payError ? (
-                <ThemedText className="text-sm text-amber-700 dark:text-amber-200">
-                  {t('shopOrderDetailPayError')}
-                </ThemedText>
-              ) : null}
-            </View>
-          ) : null}
-        </View>
+      {showPaymentHero ? (
+        <ShopOrderDetailPaymentHero
+          order={order}
+          locale={locale}
+          deadlineLabel={deadlineLabel}
+          showQr={showQrInHero}
+          showPayOnline={showPayOnline}
+          payOnlineOpensTransferSheet={payOnlineOpensTransferSheet}
+          paying={paying}
+          payError={payError}
+          cancelProfile={cancelProfile}
+          onOpenQr={onOpenQr}
+          onPayOnline={onPayOnline}
+          onAskQuestion={onAskQuestion}
+          t={t}
+        />
       ) : null}
 
-      <ShopOrderDetailStatusHistoryDisclosure
-        order={order}
-        locale={locale}
-        t={t}
-        dense={compactPanel}
-      />
-    </SurfaceCard>
+      {history}
+    </View>
   );
 }

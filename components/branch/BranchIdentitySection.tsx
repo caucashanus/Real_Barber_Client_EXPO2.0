@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { View } from 'react-native';
 
 import LiveIndicator from '@/components/LiveIndicator';
-import RatingBadge from '@/components/RatingBadge';
+import DetailProfileRating from '@/components/DetailProfileRating';
 import IsNewBadge from '@/components/shared/IsNewBadge';
 import Avatar from '@/components/Avatar';
 import Favorite from '@/components/Favorite';
@@ -19,6 +19,7 @@ interface BranchIdentitySectionProps {
   branchName: string;
   internalBranchId?: BranchInternalId;
   average: number;
+  reviewCount?: number;
   locale: 'cs' | 'en' | 'uk';
   shareUrl: string;
   shareTitle: string;
@@ -36,6 +37,7 @@ export default function BranchIdentitySection({
   branchName,
   internalBranchId,
   average,
+  reviewCount,
   locale,
   shareUrl,
   shareTitle,
@@ -77,24 +79,22 @@ export default function BranchIdentitySection({
                 <View className="mt-2">
                   {isNew ? (
                     <View className="flex-row flex-wrap items-center">
-                      <RatingBadge
+                      <DetailProfileRating
                         rating={average}
+                        reviewCount={reviewCount}
                         locale={locale}
-                        compact={false}
                         onPress={onScrollToReviews}
-                        className="!pl-0"
                       />
                       <View className="ml-2">
                         <IsNewBadge />
                       </View>
                     </View>
                   ) : (
-                    <RatingBadge
+                    <DetailProfileRating
                       rating={average}
+                      reviewCount={reviewCount}
                       locale={locale}
-                      compact={false}
                       onPress={onScrollToReviews}
-                      className="!pl-0"
                     />
                   )}
                 </View>

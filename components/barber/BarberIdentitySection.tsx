@@ -2,7 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 
 import LiveIndicator from '@/components/LiveIndicator';
-import RatingBadge from '@/components/RatingBadge';
+import DetailProfileRating from '@/components/DetailProfileRating';
 import IsNewBadge from '@/components/shared/IsNewBadge';
 import Avatar from '@/components/Avatar';
 import BarberProfileHeaderActions from '@/components/barber/BarberProfileHeaderActions';
@@ -14,10 +14,13 @@ import { getLanguageFlagEmoji } from '@/utils/phone';
 import type { TranslationKey } from '@/locales';
 
 interface BarberIdentitySectionProps {
+  /** `heroCard` — jméno a meta v zaoblené kartě pod hero fotkou (bez bočního avatara). */
+  presentation?: 'inline' | 'heroCard';
   employeeId: string;
   displayName: string;
   avatarUrl?: string | null;
   average: number;
+  reviewCount?: number;
   locale?: 'cs' | 'en' | 'uk';
   languages?: string[];
   shiftStatus: TodayShiftStatus;
@@ -28,14 +31,18 @@ interface BarberIdentitySectionProps {
   onScrollToReviews: () => void;
   isNew?: boolean;
   birthdayBadge?: EmployeeBirthdayBadgeModel | null;
+  /** Krátký popis pod jménem (hero karta, Propia-style). */
+  bioPreview?: string | null;
   t: (key: TranslationKey) => string;
 }
 
 export default function BarberIdentitySection({
+  presentation = 'inline',
   employeeId,
   displayName,
   avatarUrl,
   average,
+  reviewCount,
   locale = 'cs',
   languages,
   shiftStatus,
@@ -46,22 +53,21 @@ export default function BarberIdentitySection({
   onScrollToReviews,
   isNew = false,
   birthdayBadge,
+  bioPreview,
   t,
 }: BarberIdentitySectionProps) {
   const languageList = (languages ?? []).filter(Boolean);
   const liveVariant = getShiftLiveIndicatorVariant(shiftStatus);
+  const isHeroCard = presentation === 'heroCard';
 
-  return (
-    <View>
-      <View className="flex-row items-start gap-3">
-        <Avatar size="lg" src={avatarUrl ?? undefined} name={displayName} />
-        <View className="min-w-0 flex-1">
-          <View className="flex-row items-start justify-between gap-2">
-            <View className="min-w-0 flex-1 items-start">
-              <View className="max-w-full flex-row items-center">
-                <ThemedText className="shrink text-2xl font-semibold" numberOfLines={1}>
-                  {displayName}
-                </ThemedText>
+  const titleBlock = (
+    <View className="min-w-0 flex-1 items-start">
+      <View className="max-w-full flex-row items-center">
+        <ThemedText
+          className={`shrink font-semibold ${isHeroCard ? 'text-3xl' : 'text-2xl'}`}
+          numberOfLines={2}>
+          {displayName}
+        </ThemedText>
                 {liveVariant ? (
                   <View className="ml-3 justify-center">
                     <LiveIndicator variant={liveVariant} size="default" />
@@ -78,24 +84,22 @@ export default function BarberIdentitySection({
                 <View className="mt-2">
                   {isNew ? (
                     <View className="flex-row flex-wrap items-center">
-                      <RatingBadge
+                      <DetailProfileRating
                         rating={average}
+                        reviewCount={reviewCount}
                         locale={locale}
-                        compact={false}
                         onPress={onScrollToReviews}
-                        className="!pl-0"
                       />
                       <View className="ml-2">
                         <IsNewBadge />
                       </View>
                     </View>
                   ) : (
-                    <RatingBadge
+                    <DetailProfileRating
                       rating={average}
+                      reviewCount={reviewCount}
                       locale={locale}
-                      compact={false}
                       onPress={onScrollToReviews}
-                      className="!pl-0"
                     />
                   )}
                 </View>
@@ -123,18 +127,54 @@ export default function BarberIdentitySection({
                   </View>
                 </View>
               ) : null}
-            </View>
+    </View>
+  );
 
-            <BarberProfileHeaderActions
-              employeeId={employeeId}
-              displayName={displayName}
-              shareUrl={shareUrl}
-              shareTitle={shareTitle}
-              shareEmailSubject={shareEmailSubject}
-              shareEmailBody={shareEmailBody}
-              onScrollToReviews={onScrollToReviews}
-              t={t}
-            />
+  const actions = (
+    <BarberProfileHeaderActions
+      employeeId={employeeId}
+      displayName={displayName}
+      shareUrl={shareUrl}
+      shareTitle={shareTitle}
+      shareEmailSubject={shareEmailSubject}
+      shareEmailBody={shareEmailBody}
+      onScrollToReviews={onScrollToReviews}
+      showFavorite={!isHeroCard}
+      t={t}
+    />
+  );
+
+  if (isHeroCard) {
+    return (
+      <View>
+        <View className="flex-row items-start gap-3">
+          <Avatar size="lg" src={avatarUrl ?? undefined} name={displayName} />
+          <View className="min-w-0 flex-1">
+            <View className="flex-row items-start justify-between gap-2">
+              {titleBlock}
+              {actions}
+            </View>
+          </View>
+        </View>
+        {bioPreview?.trim() ? (
+          <ThemedText
+            className="mt-4 text-sm leading-6 text-light-subtext dark:text-dark-subtext"
+            numberOfLines={4}>
+            {bioPreview.trim()}
+          </ThemedText>
+        ) : null}
+      </View>
+    );
+  }
+
+  return (
+    <View>
+      <View className="flex-row items-start gap-3">
+        <Avatar size="lg" src={avatarUrl ?? undefined} name={displayName} />
+        <View className="min-w-0 flex-1">
+          <View className="flex-row items-start justify-between gap-2">
+            {titleBlock}
+            {actions}
           </View>
         </View>
       </View>

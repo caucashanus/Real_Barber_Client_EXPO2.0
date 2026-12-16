@@ -6,6 +6,15 @@ import {
   type ShopOrderPaymentState,
 } from '@real-barber/domain';
 
+import {
+  parseShopOrderFulfillmentDetail,
+  type ShopOrderFulfillmentDetailUi,
+} from '@/utils/shop/shopOrderFulfillmentDetail';
+import {
+  parseShopOrderPaymentInstructions,
+  type ShopOrderPaymentInstructionsUi,
+} from '@/utils/shop/shopOrderPaymentInstructions';
+
 export type ShopOrderDetailBillingUi = {
   fullName: string;
   streetLine: string;
@@ -23,6 +32,7 @@ export type ShopOrderDetailLineUi = {
   quantity: number;
   lineAmountMinor: number;
   voucherCode?: string | null;
+  voucherPdfUrl?: string | null;
   productId: string | null;
   fulfillmentStatus: string;
   saleLogId?: string | null;
@@ -34,6 +44,14 @@ export type ShopOrderStatusHistoryEntryUi = {
   status: string;
   at: string;
   label?: string | null;
+};
+
+export type ShopOrderDetailBankTransfer = {
+  variableSymbol: string;
+  amountMinor: number;
+  currency: string;
+  iban?: string | null;
+  message?: string | null;
 };
 
 export type ShopOrderDetailUi = {
@@ -58,9 +76,22 @@ export type ShopOrderDetailUi = {
     deadlineAt: string | null;
   };
   billing: ShopOrderDetailBillingUi | null;
+  bankTransfer: ShopOrderDetailBankTransfer | null;
+  paymentInstructions: ShopOrderPaymentInstructionsUi | null;
+  fulfillmentDetail: ShopOrderFulfillmentDetailUi | null;
   statusHistory: ShopOrderStatusHistoryEntryUi[];
   allowedActions: string[];
 };
+
+function inferAllowedActions(
+  allowed: string[] | undefined,
+  paymentState: ShopOrderPaymentState,
+  remainderDueMinor: number
+): string[] {
+  if (allowed && allowed.length > 0) return allowed;
+  if (paymentState === 'unpaid' && remainderDueMinor > 0) return ['pay', 'cancel'];
+  return [];
+}
 
 function billingFromClient(
   billing: ClientOrderDetail['billing']
@@ -114,6 +145,21 @@ export function mapClientOrderToShopOrderDetail(order: ClientOrderDetail): ShopO
     totalAmountMinor: order.totalAmountMinor,
   });
 
+  const paymentInstructions = parseShopOrderPaymentInstructions(order.paymentInstructions);
+  const fulfillmentDetail = parseShopOrderFulfillmentDetail(
+    order.fulfillment,
+    order.fulfillmentMode
+  );
+  const allowedActions = inferAllowedActions(
+    order.allowedActions,
+    paymentState,
+    remainderDueMinor
+  );
+  const paymentDeadlineAt =
+    paymentInstructions?.paymentDeadlineAt ??
+    order.paymentDeadlineAt ??
+    null;
+
   return {
     id: order.id,
     source: order.source,
@@ -138,6 +184,7 @@ export function mapClientOrderToShopOrderDetail(order: ClientOrderDetail): ShopO
       quantity: line.quantity,
       lineAmountMinor: line.lineAmountMinor,
       voucherCode: line.voucherCode,
+      voucherPdfUrl: line.voucherPdfUrl ?? null,
       productId: line.productId,
       fulfillmentStatus: line.fulfillmentStatus ?? '',
       saleLogId: line.saleLogId,
@@ -145,12 +192,28 @@ export function mapClientOrderToShopOrderDetail(order: ClientOrderDetail): ShopO
       reviewId: line.reviewId,
     })),
     payment: {
-      method: order.remainderPaymentMethod ?? order.payment.method,
+      method: (() => {
+        const remainder = order.remainderPaymentMethod?.trim();
+        const method = order.payment.method?.trim();
+        return remainder || method || null;
+      })(),
       paidAt: order.payment.paidAt,
-      deadlineAt: order.paymentDeadlineAt ?? null,
+      deadlineAt: paymentDeadlineAt,
     },
     billing: billingFromClient(order.billing),
+    paymentInstructions,
+    fulfillmentDetail:
+      fulfillmentDetail?.pickup || fulfillmentDetail?.shipping ? fulfillmentDetail : null,
+    bankTransfer: order.bankTransfer
+      ? {
+          variableSymbol: order.bankTransfer.variableSymbol,
+          amountMinor: order.bankTransfer.amountMinor,
+          currency: order.bankTransfer.currency,
+          iban: order.bankTransfer.iban ?? null,
+          message: order.bankTransfer.message ?? null,
+        }
+      : null,
     statusHistory: order.statusHistory ?? [],
-    allowedActions: order.allowedActions ?? [],
+    allowedActions,
   };
 }

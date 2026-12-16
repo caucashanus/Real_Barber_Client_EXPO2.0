@@ -314,7 +314,7 @@ export default function ShopCartLineActionsPopover(props: Props) {
   );
 
   return (
-    <>
+    <View collapsable={false} pointerEvents="box-none" className="shrink-0">
       <View ref={anchorRef} collapsable={false} className="-mr-1 h-8 w-8 shrink-0">
         {(isOrder || hasMenuActions) ? (
           <Pressable
@@ -352,7 +352,7 @@ export default function ShopCartLineActionsPopover(props: Props) {
                 }}>
                 <SurfaceCard rounded="2xl" className="py-1">
                   {isOrder ? (
-                    <>
+                    <View>
                       {showReviewAction ? (
                         <SheetNavRow
                           suppressPressHighlight
@@ -394,9 +394,9 @@ export default function ShopCartLineActionsPopover(props: Props) {
                         }
                         onPress={handleOrderViewProductPress}
                       />
-                    </>
+                    </View>
                   ) : (
-                    <>
+                    <View>
                       <SheetNavRow
                         label={t('shopCartLineActionRemove')}
                         icon={
@@ -412,7 +412,7 @@ export default function ShopCartLineActionsPopover(props: Props) {
                         icon={favoriteMenuIcon}
                         onPress={() => void handleFavoriteToggle()}
                       />
-                    </>
+                    </View>
                   )}
                 </SurfaceCard>
               </View>
@@ -449,6 +449,6 @@ export default function ShopCartLineActionsPopover(props: Props) {
           </View>
         </ActionSheetThemed>
       ) : null}
-    </>
+    </View>
   );
 }

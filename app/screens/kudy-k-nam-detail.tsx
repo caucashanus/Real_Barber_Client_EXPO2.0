@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import React, { useEffect, useState } from 'react';
+import { useVideoPlayer, VideoView } from 'expo-video';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Pressable, Linking } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -17,23 +18,27 @@ import ThemedText from '@/components/ThemedText';
 import VideoPlayer from '@/components/VideoPlayer';
 import Section from '@/components/layout/Section';
 import { KUDY_K_NAM_VIDEOS } from '@/constants/kudy-k-nam-videos';
+import { resolveInternalBranchIdFromCrmUuid } from '@/constants/crmBranchIds';
 import SiteLoadingState from '@/components/SiteLoadingState';
+import { resolveKudyKNamVideoUrl } from '@/utils/branchDetailVideoHelpers';
+
+function kudyStaticVideoSourceUri(
+  source: (typeof KUDY_K_NAM_VIDEOS)[number]['source']
+): string | null {
+  if (source != null && typeof source === 'object' && 'uri' in source) {
+    const uri = source.uri?.trim();
+    return uri || null;
+  }
+  return null;
+}
 
 function getKudyVideoUrl(branch: Branch): string | null {
-  const media = branch.media;
-  if (!media) return null;
-  const list = (Array.isArray(media) ? [...media] : Object.values(media ?? {})) as {
-    url?: string;
-    order?: number;
-    type?: string;
-  }[];
-  const videos = list.filter(
-    (m): m is { url: string; order?: number; type?: string } =>
-      !!m?.url && (m as { type?: string }).type === 'video'
-  );
-  if (videos.length === 0) return null;
-  videos.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-  return videos[0].url;
+  const internalId = resolveInternalBranchIdFromCrmUuid(branch.id);
+  const kudyRow = internalId
+    ? KUDY_K_NAM_VIDEOS.find((v) => v.id === internalId)
+    : KUDY_K_NAM_VIDEOS.find((v) => v.title === branch.name);
+  const staticUri = kudyStaticVideoSourceUri(kudyRow?.source ?? null);
+  return resolveKudyKNamVideoUrl(internalId, branch, staticUri);
 }
 
 const KudyKNamDetail = () => {
@@ -44,6 +49,11 @@ const KudyKNamDetail = () => {
   const { id: branchId } = useLocalSearchParams<{ id?: string }>();
   const [branch, setBranch] = useState<Branch | null>(null);
   const [loading, setLoading] = useState(true);
+  const videoViewRef = useRef<VideoView>(null);
+  const expoPlayerRef = useRef<ReturnType<typeof useVideoPlayer> | null>(null);
+  const bindKudyPlayer = useCallback((player: ReturnType<typeof useVideoPlayer>) => {
+    expoPlayerRef.current = player;
+  }, []);
 
   useEffect(() => {
     if (!apiToken || !branchId) {
@@ -61,11 +71,26 @@ const KudyKNamDetail = () => {
       .finally(() => setLoading(false));
   }, [apiToken, branchId]);
 
-  const kudyItem = branch ? KUDY_K_NAM_VIDEOS.find((v) => v.title === branch.name) : null;
+  const internalBranchId = branch ? resolveInternalBranchIdFromCrmUuid(branch.id) : undefined;
+  const kudyItem = branch
+    ? (internalBranchId
+        ? KUDY_K_NAM_VIDEOS.find((v) => v.id === internalBranchId)
+        : KUDY_K_NAM_VIDEOS.find((v) => v.title === branch.name)) ?? null
+    : null;
   const title = branch ? `${t('howToGetToUs')} – ${branch.name}` : t('howToGetToUs');
   const videoUrl = branch ? getKudyVideoUrl(branch) : null;
 
-  const handleShowFullscreenVideo = async () => {};
+  const handleShowFullscreenVideo = async () => {
+    try {
+      if (expoPlayerRef.current) {
+        expoPlayerRef.current.muted = false;
+      }
+      await videoViewRef.current?.enterFullscreen();
+      expoPlayerRef.current?.play();
+    } catch {
+      // ignore
+    }
+  };
 
   if (loading) {
     return (
@@ -108,14 +133,18 @@ const KudyKNamDetail = () => {
         {hasVideo && videoUrl && (
           <View className="bg-black" style={{ height: 500 }}>
             <VideoPlayer
+              key={videoUrl}
               uri={videoUrl}
               style={{ width: '100%', height: 500 }}
               contentFit="cover"
-              nativeControls
+              nativeControls={false}
               shouldPlay
               isLooping
               isMuted
               fullscreenEnabled
+              videoViewRef={videoViewRef}
+              onPlayerBind={bindKudyPlayer}
+              resumeOnFocus
             />
           </View>
         )}

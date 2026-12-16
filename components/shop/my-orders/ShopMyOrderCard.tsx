@@ -26,24 +26,6 @@ type Props = {
   onPay: () => void;
 };
 
-function SourceBadge({
-  source,
-  t,
-}: {
-  source: ClientOrderListItem['source'];
-  t: (key: TranslationKey) => string;
-}) {
-  const label =
-    source === 'branch' ? t('shopMyOrdersSourceBranch') : t('shopMyOrdersSourceOnline');
-  return (
-    <View className="rounded-full bg-light-secondary px-2.5 py-1 dark:bg-dark-secondary">
-      <ThemedText className="text-xs font-medium text-light-subtext dark:text-dark-subtext">
-        {label}
-      </ThemedText>
-    </View>
-  );
-}
-
 export default function ShopMyOrderCard({ item, locale, dateText, paying, t, onPay }: Props) {
   const router = useRouter();
   const statusKey = clientOrderListDisplayStatusKey(item);
@@ -66,7 +48,13 @@ export default function ShopMyOrderCard({ item, locale, dateText, paying, t, onP
               {statusLabel}
             </ThemedText>
           </View>
-          <SourceBadge source={item.source} t={t} />
+          {item.source === 'branch' ? (
+            <View className="rounded-full bg-neutral-100 px-2.5 py-1 dark:bg-neutral-800">
+              <ThemedText className="text-xs font-semibold text-neutral-800 dark:text-neutral-200">
+                {t('shopMyOrdersSourceBranch')}
+              </ThemedText>
+            </View>
+          ) : null}
         </View>
         <View className="flex-row items-start gap-3">
           <Image

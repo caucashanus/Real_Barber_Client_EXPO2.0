@@ -63,6 +63,17 @@ describe('decideShopCatalogAdd', () => {
     ).toEqual({ type: 'open_gift_studio' });
   });
 
+  it('opens gift studio for CRM voucher metadata (fulfillmentOptions)', () => {
+    expect(
+      decideShopCatalogAdd('p1', {
+        id: 'p1',
+        name: 'Dárkový poukaz',
+        fulfillmentOptions: ['digital', 'physical'],
+        voucherExtras: { pricingMode: 'open_amount' },
+      })
+    ).toEqual({ type: 'open_gift_studio' });
+  });
+
   it('adds merchandise line by default', () => {
     expect(decideShopCatalogAdd('p1', { id: 'p1', name: 'Šampon' })).toEqual({
       type: 'add_line',

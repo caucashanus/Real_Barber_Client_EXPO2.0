@@ -268,6 +268,7 @@ export default function BranchDetailScreen() {
                 branchName={branchBrandTitle}
                 internalBranchId={internalBranchId}
                 average={average}
+                reviewCount={displayTotal}
                 locale={ratingLocale}
                 shareUrl={branchShareUrl}
                 shareTitle={branchShareCopy.title}

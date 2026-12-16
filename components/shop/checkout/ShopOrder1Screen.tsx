@@ -10,7 +10,6 @@ import type { ActionSheetRef } from 'react-native-actions-sheet';
 
 import AppButton from '@/components/AppButton';
 import ConfirmationModal from '@/components/ConfirmationModal';
-import ShopCartLineActionsSheet from '@/components/shop/cart/ShopCartLineActionsSheet';
 import ShopCartLineRow from '@/components/shop/cart/ShopCartLineRow';
 import ShopCheckoutStickyBar from '@/components/shop/checkout/ShopCheckoutStickyBar';
 import SiteLoadingState from '@/components/SiteLoadingState';
@@ -33,8 +32,6 @@ export default function ShopOrder1Screen() {
   const [lineBusyId, setLineBusyId] = useState<string | null>(null);
   const [clearBusy, setClearBusy] = useState(false);
   const clearSheetRef = useRef<ActionSheetRef>(null);
-  const lineActionsRef = useRef<ActionSheetRef>(null);
-  const pendingRemoveLineRef = useRef<string | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -130,10 +127,7 @@ export default function ShopOrder1Screen() {
                 onPatchQty={(qty) =>
                   void mutateLine(line.id, () => patchLine(line.id, Math.max(1, qty)))
                 }
-                onMinusAtOne={() => {
-                  pendingRemoveLineRef.current = line.id;
-                  lineActionsRef.current?.show();
-                }}
+                minusAtOneUi="popover"
                 onRemoveLine={() => void mutateLine(line.id, () => deleteLine(line.id))}
               />
             ))}
@@ -175,14 +169,6 @@ export default function ShopOrder1Screen() {
         onCancel={() => clearSheetRef.current?.hide()}
       />
 
-      <ShopCartLineActionsSheet
-        ref={lineActionsRef}
-        onRemove={() => {
-          const id = pendingRemoveLineRef.current;
-          pendingRemoveLineRef.current = null;
-          if (id) void mutateLine(id, () => deleteLine(id));
-        }}
-      />
     </View>
   );
 }

@@ -1,7 +1,6 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { useVideoPlayer, VideoView } from 'expo-video';
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   FlatList,
   NativeScrollEvent,
@@ -11,6 +10,7 @@ import {
   type ListRenderItemInfo,
 } from 'react-native';
 
+import CarouselAutoplayVideoSlide from '@/components/media/CarouselAutoplayVideoSlide';
 import ThemedText from '@/components/ThemedText';
 import type { TranslationKey } from '@/locales';
 import type { ResolvedTeamCardMedia, TeamCardMediaSlide } from '@/utils/cardMediaPreview';
@@ -26,27 +26,6 @@ type Props = {
   topLeftOverlay?: React.ReactNode;
   topRightOverlay?: React.ReactNode;
 };
-
-/** Video jen na aktivním slidu — bez play/pause v efektu (expo-video jinak může smyčkovat re-render). */
-function TeamCardVideoSlide({ slide, active, width }: { slide: TeamCardMediaSlide; active: boolean; width: number }) {
-  if (!active) {
-    return <View style={{ width, aspectRatio: ASPECT, backgroundColor: '#000' }} />;
-  }
-  return <TeamCardVideoSlideActive slide={slide} width={width} />;
-}
-
-function TeamCardVideoSlideActive({ slide, width }: { slide: TeamCardMediaSlide; width: number }) {
-  const source = useMemo(() => ({ uri: slide.url }), [slide.url]);
-  const player = useVideoPlayer(source, (p) => {
-    p.loop = true;
-    p.muted = true;
-    p.play();
-  });
-
-  return (
-    <VideoView player={player} style={{ width, aspectRatio: ASPECT }} contentFit="cover" nativeControls={false} />
-  );
-}
 
 function TeamCardImageSlide({
   slide,
@@ -85,11 +64,17 @@ function TeamCardMediaSlideView({
   active: boolean;
   onImagePress?: () => void;
 }) {
-  return slide.isVideo ? (
-    <TeamCardVideoSlide slide={slide} active={active} width={width} />
-  ) : (
-    <TeamCardImageSlide slide={slide} layoutWidth={width} onPress={onImagePress} />
-  );
+  if (slide.isVideo) {
+    return (
+      <CarouselAutoplayVideoSlide
+        active={active}
+        uri={slide.url}
+        width={width}
+        aspectRatio={ASPECT}
+      />
+    );
+  }
+  return <TeamCardImageSlide slide={slide} layoutWidth={width} onPress={onImagePress} />;
 }
 
 function TeamCardMediaDots({ count, activeIndex }: { count: number; activeIndex: number }) {
@@ -145,6 +130,7 @@ function TeamCardMediaOverlays({
   );
 }
 
+/** Release 2.3.8 (`ddddd41`) — karusel + `VideoPlayer` / `shouldPlay` jako `BarberHeroCarousel` v 2.3.7. */
 export default function TeamCardMediaGallery({
   media,
   profileHref,
@@ -203,7 +189,12 @@ export default function TeamCardMediaGallery({
           )}
         />
       ) : width > 0 ? (
-        <TeamCardMediaSlideView slide={slides[0]!} width={width} active onImagePress={openProfile} />
+        <TeamCardMediaSlideView
+          slide={slides[0]!}
+          width={width}
+          active
+          onImagePress={slides[0]?.isVideo ? undefined : openProfile}
+        />
       ) : null}
       <TeamCardMediaOverlays topLeft={topLeftOverlay} topRight={topRightOverlay} />
       {width > 0 && showChip && moreLabel ? (

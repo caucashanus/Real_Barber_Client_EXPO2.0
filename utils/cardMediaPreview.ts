@@ -39,10 +39,15 @@ export type TeamCardMediaMemberSource = {
   avatarAltUk?: string | null;
 };
 
-function isVideoUrl(url: string, type?: string | null): boolean {
+/** Stejná detekce jako CRM / větve (`.mov`, `type: video`, čistý URL string). */
+export function isTeamCardMediaVideoUrl(url: string, type?: string | null): boolean {
   const t = (type ?? '').trim().toLowerCase();
   if (t === 'video') return true;
-  return /\.(mp4|webm)(\?.*)?$/i.test(url.trim());
+  return /\.(mp4|webm|mov|m4v|m3u8)(\?.*)?$/i.test(url.trim());
+}
+
+function isVideoUrl(url: string, type?: string | null): boolean {
+  return isTeamCardMediaVideoUrl(url, type);
 }
 
 function pickSlideAlt(item: CardMediaPreviewItem, locale: Locale, fallbackName?: string): string {
@@ -64,9 +69,24 @@ function normalizePreview(raw: unknown): CardMediaPreview | null {
 
   const items: CardMediaPreviewItem[] = [];
   for (const row of itemsRaw) {
+    if (typeof row === 'string') {
+      const url = row.trim();
+      if (!url) continue;
+      const video = isVideoUrl(url, null);
+      items.push({
+        id: url,
+        url,
+        kind: 'portfolio',
+        type: video ? 'video' : 'image',
+      });
+      continue;
+    }
     if (row == null || typeof row !== 'object') continue;
     const r = row as Record<string, unknown>;
-    const url = typeof r.url === 'string' ? r.url.trim() : '';
+    let url = typeof r.url === 'string' ? r.url.trim() : '';
+    if (!url && typeof r.videoUrl === 'string') {
+      url = r.videoUrl.trim();
+    }
     if (!url) continue;
     const id = typeof r.id === 'string' && r.id.trim() ? r.id.trim() : url;
     const kindRaw = r.kind;
@@ -124,6 +144,9 @@ export function resolveTeamCardMediaForMember(
 }
 
 export function teamCardMediaPressTarget(media: ResolvedTeamCardMedia): 'card' | 'title' {
+  if (media.slides.some((slide) => slide.isVideo)) {
+    return 'title';
+  }
   return media.slides.length > 1 ? 'title' : 'card';
 }
 

@@ -65,7 +65,7 @@ export const KUDY_K_NAM_VIDEOS: KudyKNamVideoItem[] = [
   {
     id: 'hagibor',
     title: 'Hagibor',
-    source: null,
+    source: { uri: 'https://s3.xrb.cz/crm/media/1773073073455-tvywkt.mov' },
     mapsUrl: 'https://maps.app.goo.gl/TY9ptGK7P2qv7j1A7',
     wazeUrl:
       'https://www.waze.com/en/live-map/directions/cz/hlavni-mesto-praha/barbershop-v-praze-real-barber-hagibor-mens-grooming?place=ChIJbQLiTIaTC0cRKaiGOPFx2nk',
@@ -76,7 +76,7 @@ export const KUDY_K_NAM_VIDEOS: KudyKNamVideoItem[] = [
   {
     id: 'barrandov',
     title: 'Barrandov',
-    source: null,
+    source: { uri: 'https://s3.xrb.cz/crm/media/1773074185651-zz8p6f.mp4' },
     mapsUrl: 'https://maps.app.goo.gl/WYLrkp582cbsPUyK6',
     wazeUrl:
       'https://www.waze.com/en/live-map/directions/cz/hlavni-mesto-praha/barbershop-v-praze-real-barber-barrandov-mens-grooming?to=place.ChIJBZGxYziXC0cRL0mQgxS4CzM',

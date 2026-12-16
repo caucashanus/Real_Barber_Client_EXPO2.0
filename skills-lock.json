@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "skills": {
+    "expo-native-ui": {
+      "source": "expo/skills",
+      "sourceType": "github",
+      "skillPath": "plugins/expo/skills/expo-native-ui/SKILL.md",
+      "computedHash": "27eabe4116575122f3e3e7662a0dacf446198ed1595c5fa7b0c10bf2a0277c96"
+    }
+  }
+}
