@@ -184,7 +184,12 @@ export default function TeamCardMediaGallery({
           getItemLayout={(_, index) => ({ length: width, offset: width * index, index })}
           renderItem={({ item, index }: ListRenderItemInfo<TeamCardMediaSlide>) => (
             <View style={{ width }}>
-              <TeamCardMediaSlideView slide={item} width={width} active={index === activeIndex} />
+              <TeamCardMediaSlideView
+                slide={item}
+                width={width}
+                active={index === activeIndex}
+                onImagePress={item.isVideo ? undefined : openProfile}
+              />
             </View>
           )}
         />

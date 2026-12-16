@@ -24,6 +24,8 @@ export interface TeamMemberFavoriteService {
   nameEn?: string | null;
   nameUk?: string | null;
   webUrl?: string | null;
+  webUrlEn?: string | null;
+  webUrlUk?: string | null;
   imageUrl?: string | null;
   category?: { id: string; name: string };
 }

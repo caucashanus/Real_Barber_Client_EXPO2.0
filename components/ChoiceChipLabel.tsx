@@ -10,6 +10,7 @@ import {
 
 interface ChoiceChipLabelProps {
   label: string;
+  onPress?: () => void;
   className?: string;
   textClassName?: string;
   /** Kompaktní varianta jako next-slot na kartách týmu. */
@@ -19,6 +20,7 @@ interface ChoiceChipLabelProps {
 /** Display-only choice chip — stejný globální `AppButton choice` jako `SlotTimePill` / `RatingBadge`. */
 export default function ChoiceChipLabel({
   label,
+  onPress,
   className,
   textClassName,
   compact = true,
@@ -28,6 +30,7 @@ export default function ChoiceChipLabel({
       variant="choice"
       size={compact ? 'xs' : 'sm'}
       title={label}
+      onPress={onPress}
       disableHaptic
       className={[
         compact ? NEXT_SLOT_BUTTON_COMPACT_CLASS : NEXT_SLOT_BUTTON_CLASS,

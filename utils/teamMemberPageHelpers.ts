@@ -7,7 +7,11 @@ import type {
   TeamMemberShiftInterval,
 } from '@/api/publicTeamMember';
 import type { Locale } from '@/contexts/LanguageContext';
-import { BARBER_DETAIL_ROUTE } from '@/constants/profileDetailRoutes';
+import type { TeamMemberFavoriteService } from '@/api/publicTeamMember';
+import {
+  BARBER_DETAIL_ROUTE,
+  hairstyleDetailHref,
+} from '@/constants/profileDetailRoutes';
 import { formatRelativeDayLabel } from '@/utils/formatRelativeDayLabel';
 import { intlLocaleTag } from '@/utils/intlLocaleTag';
 import { shouldShowTeamMemberWaitlistCta } from '@/utils/teamMemberWaitlist';
@@ -490,6 +494,43 @@ export function getTeamMemberProfileShareUrl(
 
 export function buildTeamMemberShareMessage(displayName: string, profileUrl: string): string {
   return `${displayName} — Real Barber\n${profileUrl}`;
+}
+
+function decodeWebPathSegment(segment: string): string {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
+}
+
+function slugFromFavoriteServiceWebUrl(webUrl: string): string | null {
+  const trimmed = webUrl.trim();
+  const hair = trimmed.match(/\/(?:inspirace|ucesy|hairstyles?)\/([^/?#]+)/i);
+  if (hair?.[1]) return decodeWebPathSegment(hair[1]);
+  const service = trimmed.match(/\/(?:sluzby|services)\/([^/?#]+)/i);
+  if (service?.[1]) return decodeWebPathSegment(service[1]);
+  return null;
+}
+
+/** Oblíbená služba z profilu holiče → in-app detail (slug z webUrl, ne jen CRM id). */
+export function teamMemberFavoriteServiceHref(
+  service: TeamMemberFavoriteService,
+  locale: Locale
+): string | null {
+  const webUrl = pickTeamMemberLocalizedField(service, 'webUrl', locale)?.trim();
+  if (webUrl) {
+    const slug = slugFromFavoriteServiceWebUrl(webUrl);
+    if (slug) {
+      // Oblíbené z profilu — /sluzby/{slug} může být účes (parita web `sluzby/[slug]`).
+      return hairstyleDetailHref(slug);
+    }
+  }
+
+  const id = service.id?.trim();
+  if (!id) return null;
+  // CRM často posílá UUID účesu — `pages/service/{id}` neexistuje, `pages/hairstyle/{id}` ano.
+  return hairstyleDetailHref(id);
 }
 
 export function hasSkillContent(employee: TeamMemberPageEmployee): boolean {

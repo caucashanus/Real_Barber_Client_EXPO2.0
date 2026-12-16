@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import React, { useMemo } from 'react';
 import { View } from 'react-native';
 
@@ -7,7 +8,10 @@ import ChoiceChipLabel from '@/components/ChoiceChipLabel';
 import ThemedText from '@/components/ThemedText';
 import Section from '@/components/layout/Section';
 import type { TranslationKey } from '@/locales';
-import { pickTeamMemberLocalizedField } from '@/utils/teamMemberPageHelpers';
+import {
+  pickTeamMemberLocalizedField,
+  teamMemberFavoriteServiceHref,
+} from '@/utils/teamMemberPageHelpers';
 import { BARBER_DETAIL_SECTION_SPACING } from '@/constants/barberDetailLayout';
 
 interface BarberSkillsSectionProps {
@@ -17,26 +21,29 @@ interface BarberSkillsSectionProps {
   t: (key: TranslationKey) => string;
 }
 
-function collectFavoritePills(employee: TeamMemberPageEmployee, locale: Locale) {
-  const pills: { key: string; label: string }[] = [];
-
+function skillLabels(employee: TeamMemberPageEmployee): string[] {
+  const labels: string[] = [];
   for (const label of Object.keys(employee.hairstyleSkills ?? {})) {
     const trimmed = label.trim();
-    if (trimmed) pills.push({ key: `hairstyle-${trimmed}`, label: trimmed });
+    if (trimmed) labels.push(trimmed);
   }
-
   for (const label of Object.keys(employee.coloringSkills ?? {})) {
     const trimmed = label.trim();
-    if (trimmed) pills.push({ key: `coloring-${trimmed}`, label: trimmed });
+    if (trimmed) labels.push(trimmed);
   }
+  return labels;
+}
 
-  for (const service of employee.favoriteServices ?? []) {
-    const name = pickTeamMemberLocalizedField(service, 'name', locale) ?? service.name;
-    const trimmed = name?.trim();
-    if (trimmed) pills.push({ key: `service-${service.id}`, label: trimmed });
-  }
-
-  return pills;
+function favoriteServicesForDisplay(employee: TeamMemberPageEmployee, locale: Locale) {
+  return (employee.favoriteServices ?? [])
+    .map((service) => {
+      const name = pickTeamMemberLocalizedField(service, 'name', locale) ?? service.name;
+      const label = name?.trim();
+      const href = teamMemberFavoriteServiceHref(service, locale);
+      if (!label || !href) return null;
+      return { key: service.id.trim(), label, href };
+    })
+    .filter((row): row is { key: string; label: string; href: string } => row != null);
 }
 
 export default function BarberSkillsSection({
@@ -45,16 +52,28 @@ export default function BarberSkillsSection({
   embedded = false,
   t,
 }: BarberSkillsSectionProps) {
-  const pills = useMemo(() => collectFavoritePills(employee, locale), [employee, locale]);
+  const skills = useMemo(() => skillLabels(employee), [employee]);
+  const favorites = useMemo(
+    () => favoriteServicesForDisplay(employee, locale),
+    [employee, locale]
+  );
   const sectionTitle = embedded ? t('barberMyFavorites') : t('barberSkills');
 
-  if (pills.length === 0) return null;
+  if (skills.length === 0 && favorites.length === 0) return null;
 
   const content = (
     <View className={`flex-row flex-wrap ${embedded ? '' : 'mt-3'}`}>
-      {pills.map((pill) => (
-        <View key={pill.key} className="mb-2 mr-2">
-          <ChoiceChipLabel label={pill.label} />
+      {skills.map((label) => (
+        <View key={`skill-${label}`} className="mb-2 mr-2">
+          <ChoiceChipLabel label={label} />
+        </View>
+      ))}
+      {favorites.map((item) => (
+        <View key={`service-${item.key}`} className="mb-2 mr-2">
+          <ChoiceChipLabel
+            label={item.label}
+            onPress={() => router.push(item.href as never)}
+          />
         </View>
       ))}
     </View>
