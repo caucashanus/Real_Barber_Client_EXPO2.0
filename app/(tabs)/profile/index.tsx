@@ -1,5 +1,4 @@
 import { useFocusEffect } from "expo-router/react-navigation";
-import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View, RefreshControl, Text, Linking } from 'react-native';
@@ -9,6 +8,7 @@ import { getClientMe, type ClientMe } from '@/api/client';
 import { useAccentColor } from '@/contexts/AccentColorContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useBookings } from '@/contexts/BookingsBadgeContext';
+import { useCommerceNavBadge } from '@/contexts/CommerceNavBadgeContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useTranslation } from '@/hooks/useTranslation';
 import AnimatedView from '@/components/AnimatedView';
@@ -25,21 +25,21 @@ import { LanguageSwitcherDrawer } from '@/components/shared/LanguageSwitcherDraw
 import LocaleFlag from '@/components/shared/LocaleFlag';
 import ThemedScroller from '@/components/ThemeScroller';
 import ThemedText from '@/components/ThemedText';
+import { getAppMarketingVersionLabel } from '@/constants/appRelease';
 import type { ProfileCompletionStepId } from '@/constants/profileCompletionSchema';
 import { useTheme } from '@/contexts/ThemeContext';
 import { PROFILE_BOOKINGS_ROUTE } from '@/constants/profileContacts';
 import { SHOP_MY_ORDERS_HREF } from '@/constants/shopNavigation';
-import { isShopPublicNavEnabled } from '@/utils/shopCartChrome';
 import { useProfileCompletionPrompt } from '@/hooks/useProfileCompletionPrompt';
 import { maybeRequestAppStoreReview } from '@/utils/appStoreReview';
 import { hasServerProfileAvatar } from '@/utils/editProfileAvatar';
 import { shouldStaleRefresh } from '@/utils/staleRefresh';
 import SiteLoadingSpinner from '@/components/SiteLoadingSpinner';
 
-/** Spodní badge s číslem verze (marketingová verze z app.json / Expo config). */
+/** Spodní badge — marketingová verze (`app.json` / nativní / package.json). */
 function ProfileVersionBadge() {
   const { t } = useTranslation();
-  const version = Constants.expoConfig?.version ?? Constants.nativeApplicationVersion ?? '—';
+  const version = getAppMarketingVersionLabel();
   return (
     <View className="mt-8 items-center px-4 pb-8">
       <View className="rounded-full bg-light-surface px-4 py-2 dark:bg-dark-secondary">
@@ -127,6 +127,7 @@ const PersonalProfile = ({
 }) => {
   const { apiToken, signOutToLogin } = useAuth();
   const { bookings } = useBookings();
+  const { hasPurchases } = useCommerceNavBadge();
   const { locale } = useLanguage();
   const { t } = useTranslation();
   const { isDark } = useTheme();
@@ -275,7 +276,7 @@ const PersonalProfile = ({
           icon="Calendar"
           href={PROFILE_BOOKINGS_ROUTE}
         />
-        {isShopPublicNavEnabled() ? (
+        {hasPurchases ? (
           <ListLink
             showChevron
             title={t('profileMyPurchases')}

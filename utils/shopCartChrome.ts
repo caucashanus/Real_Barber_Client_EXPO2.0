@@ -29,6 +29,7 @@ export function isShopPdpPath(pathname: string | null | undefined): boolean {
 const SHOP_CART_FLOATING_HIDDEN_PREFIXES = [
   '/profile',
   '/bookings',
+  '/purchases',
   '/profile/my-orders',
   '/favorites',
   '/screens/login',

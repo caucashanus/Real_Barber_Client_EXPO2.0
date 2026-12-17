@@ -151,6 +151,7 @@ export const MOBILE_HOME_TABS: readonly MobileHomeTabDef[] = [
       pathEquals(p, '/eshop') ||
       pathStarts(p, '/eshop-category') ||
       pathStarts(p, '/shop-checkout') ||
+      pathStarts(p, '/purchases') ||
       pathStarts(p, '/profile/my-orders') ||
       pathStarts(p, '/shop-product') ||
       pathStarts(p, '/screens/shop'),

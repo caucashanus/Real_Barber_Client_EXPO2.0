@@ -10,7 +10,6 @@ import Header from '@/components/Header';
 import ShopMyOrderCard from '@/components/shop/my-orders/ShopMyOrderCard';
 import SiteLoadingSpinner from '@/components/SiteLoadingSpinner';
 import SlotTimePill from '@/components/SlotTimePill';
-import SurfaceCard from '@/components/layout/SurfaceCard';
 import ThemeScroller from '@/components/ThemeScroller';
 import ThemedText from '@/components/ThemedText';
 import { SHOP_ESHOP_HOME_HREF } from '@/constants/shopNavigation';
@@ -43,16 +42,7 @@ export default function ShopMyOrdersScreen() {
   const [refreshing, setRefreshing] = useState(false);
 
   const enabled = Boolean(apiToken);
-  const {
-    items,
-    loading,
-    error,
-    reload,
-    payingOrderId,
-    paymentError,
-    clearPaymentError,
-    payOrder,
-  } = useShopMyOrders(filter, enabled);
+  const { items, loading, error, reload } = useShopMyOrders(filter, enabled);
 
   useFocusEffect(
     useCallback(() => {
@@ -130,28 +120,14 @@ export default function ShopMyOrdersScreen() {
               <SlotTimePill
                 selected={filter === 'all'}
                 title={t('tripsFilterAll')}
-                onPress={() => {
-                  clearPaymentError();
-                  setFilter('all');
-                }}
+                onPress={() => setFilter('all')}
               />
               <SlotTimePill
                 selected={filter === 'unpaid'}
                 title={t('shopMyOrdersFilterUnpaid')}
-                onPress={() => {
-                  clearPaymentError();
-                  setFilter('unpaid');
-                }}
+                onPress={() => setFilter('unpaid')}
               />
             </CardScroller>
-
-            {paymentError ? (
-              <SurfaceCard rounded="2xl" className="mb-4 p-4">
-                <ThemedText className="text-sm text-amber-800 dark:text-amber-200">
-                  {t('shopMyOrdersPaymentUnavailable')}
-                </ThemedText>
-              </SurfaceCard>
-            ) : null}
 
             {items.length === 0 ? (
               <ThemedText className="py-8 text-center text-light-subtext dark:text-dark-subtext">
@@ -164,9 +140,7 @@ export default function ShopMyOrdersScreen() {
                   item={item}
                   locale={locale}
                   dateText={formatOrderListDate(item.createdAt, locale)}
-                  paying={payingOrderId === item.id}
                   t={t}
-                  onPay={() => void payOrder(item.id)}
                 />
               ))
             )}

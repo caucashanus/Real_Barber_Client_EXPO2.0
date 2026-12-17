@@ -4,6 +4,7 @@ import { Platform, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import Icon from '@/components/Icon';
+import ShopCartCountPill from '@/components/shop/ShopCartCountPill';
 import ThemedText from '@/components/ThemedText';
 import useThemeColors from '@/contexts/ThemeColors';
 import { useShopCartBadgeCount } from '@/hooks/useShopCart';
@@ -81,6 +82,7 @@ export default function ShopCartFloatingButton() {
           }}>
           {t('shopCartTitle')}
         </ThemedText>
+        <ShopCartCountPill count={itemCount} />
       </Pressable>
     </View>
   );

@@ -12,7 +12,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAuth } from '@/contexts/AuthContext';
 import { useBookingsBadge } from '@/contexts/BookingsBadgeContext';
+import { useCommerceNavBadge } from '@/contexts/CommerceNavBadgeContext';
 import { useTranslation } from '@/hooks/useTranslation';
+import { commerceNavTabBadgeLabel } from '@/utils/commerceNavBadge';
 import { hasServerProfileAvatar } from '@/utils/editProfileAvatar';
 
 function TabsContent() {
@@ -20,6 +22,8 @@ function TabsContent() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { hasUpcomingBookings } = useBookingsBadge();
+  const { hasPurchases, activeOrdersCount } = useCommerceNavBadge();
+  const purchasesBadgeLabel = commerceNavTabBadgeLabel(activeOrdersCount);
   const { apiToken, client } = useAuth();
   const pathname = usePathname();
   const profileTabAvatarUrl = hasServerProfileAvatar(client?.avatarUrl)
@@ -101,6 +105,15 @@ function TabsContent() {
           <NativeTabs.Trigger.Label>{t('navBookings')}</NativeTabs.Trigger.Label>
           {hasUpcomingBookings ? <NativeTabs.Trigger.Badge>1</NativeTabs.Trigger.Badge> : null}
         </NativeTabs.Trigger>
+        {hasPurchases ? (
+          <NativeTabs.Trigger name="purchases">
+            <NativeTabs.Trigger.Icon sf="bag" />
+            <NativeTabs.Trigger.Label>{t('navPurchases')}</NativeTabs.Trigger.Label>
+            {purchasesBadgeLabel ? (
+              <NativeTabs.Trigger.Badge>{purchasesBadgeLabel}</NativeTabs.Trigger.Badge>
+            ) : null}
+          </NativeTabs.Trigger>
+        ) : null}
         <NativeTabs.Trigger name="profile">
           {profileTabAvatarUrl && iosProfileTabIcon ? (
             <NativeTabs.Trigger.Icon src={iosProfileTabIcon} renderingMode="original" />
@@ -137,6 +150,15 @@ function TabsContent() {
         <TabTrigger name="bookings" href="/bookings" asChild>
           <TabButton labelAnimated={false} hasBadge={hasUpcomingBookings} icon="CalendarPlus">
             {t('navBookings')}
+          </TabButton>
+        </TabTrigger>
+        <TabTrigger name="purchases" href="/purchases" asChild>
+          <TabButton
+            labelAnimated={false}
+            hidden={!hasPurchases}
+            hasBadge={activeOrdersCount > 0}
+            icon="ShoppingBag">
+            {t('navPurchases')}
           </TabButton>
         </TabTrigger>
         <TabTrigger name="profile" href="/profile" asChild>

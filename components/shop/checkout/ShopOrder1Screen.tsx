@@ -4,18 +4,17 @@
 import { formatPriceMinor } from '@real-barber/domain';
 import { Image } from 'expo-image';
 import { useFocusEffect } from 'expo-router/react-navigation';
-import React, { useCallback, useRef, useState } from 'react';
-import { View } from 'react-native';
-import type { ActionSheetRef } from 'react-native-actions-sheet';
+import React, { useCallback, useState } from 'react';
+import { Alert, Pressable, View } from 'react-native';
 
-import AppButton from '@/components/AppButton';
-import ConfirmationModal from '@/components/ConfirmationModal';
+import { Button } from '@/components/Button';
 import ShopCartLineRow from '@/components/shop/cart/ShopCartLineRow';
 import ShopCheckoutStickyBar from '@/components/shop/checkout/ShopCheckoutStickyBar';
 import SiteLoadingState from '@/components/SiteLoadingState';
 import ThemeScroller from '@/components/ThemeScroller';
 import ThemedText from '@/components/ThemedText';
 import { useAuth } from '@/contexts/AuthContext';
+import useThemeColors from '@/contexts/ThemeColors';
 import { useShopCheckoutScrollBottomPad } from '@/hooks/useShopCheckoutScrollPadding';
 import { useShopCart, useShopCartActions } from '@/hooks/useShopCart';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -28,10 +27,10 @@ export default function ShopOrder1Screen() {
   const scrollBottom = useShopCheckoutScrollBottomPad();
   const { cart, loading, refresh } = useShopCart();
   const { patchLine, deleteLine } = useShopCartActions();
+  const colors = useThemeColors();
   const { t, locale } = useTranslation();
   const [lineBusyId, setLineBusyId] = useState<string | null>(null);
   const [clearBusy, setClearBusy] = useState(false);
-  const clearSheetRef = useRef<ActionSheetRef>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -64,6 +63,17 @@ export default function ShopOrder1Screen() {
     }
   }, [deleteLine, lines]);
 
+  const confirmClearCart = useCallback(() => {
+    Alert.alert(t('shopCartClearConfirmMessage'), undefined, [
+      { text: t('shopCartClearConfirmNo'), style: 'cancel' },
+      {
+        text: t('shopCartClearConfirmYes'),
+        style: 'destructive',
+        onPress: () => void clearCart(),
+      },
+    ]);
+  }, [clearCart, t]);
+
   if (!apiToken) {
     return (
       <View className="flex-1 items-center justify-center bg-light-primary p-global dark:bg-dark-primary">
@@ -92,10 +102,14 @@ export default function ShopOrder1Screen() {
           <ThemedText className="text-center text-xl font-bold text-light-text dark:text-dark-text">
             {t('shopCartEmptyTitle')}
           </ThemedText>
-          <AppButton
+          <Button
             title={t('shopCartStartShopping')}
-            variant="secondary"
+            variant="ghost"
+            size="medium"
             onPress={() => void navigateShopOrder1Back()}
+            className="px-6 py-4"
+            style={{ backgroundColor: colors.text, minHeight: 44 }}
+            textClassName={`font-medium ${colors.isDark ? 'text-[#0f0f0f]' : 'text-white'}`}
           />
         </View>
       ) : (
@@ -107,14 +121,15 @@ export default function ShopOrder1Screen() {
               <ThemedText className="flex-1 text-xl font-bold text-light-text dark:text-dark-text">
                 {t('shopCartContentTitle')}
               </ThemedText>
-              <AppButton
-                title={t('shopCartClear')}
-                variant="ghost"
-                size="sm"
+              <Pressable
+                accessibilityRole="button"
                 disabled={cartBusy}
-                onPress={() => clearSheetRef.current?.show()}
-                className="shrink-0"
-              />
+                onPress={confirmClearCart}
+                className={`shrink-0 py-1 active:opacity-70 ${cartBusy ? 'opacity-50' : ''}`}>
+                <ThemedText className="text-sm font-semibold text-light-text dark:text-dark-text">
+                  {t('shopCartClear')}
+                </ThemedText>
+              </Pressable>
             </View>
 
             {lines.map((line) => (
@@ -155,19 +170,6 @@ export default function ShopOrder1Screen() {
           />
         </>
       )}
-
-      <ConfirmationModal
-        actionSheetRef={clearSheetRef}
-        title={t('shopCartClearConfirmTitle')}
-        message={t('shopCartClearConfirmMessage')}
-        confirmText={t('shopCartClearConfirmYes')}
-        cancelText={t('shopCartClearConfirmNo')}
-        onConfirm={() => {
-          clearSheetRef.current?.hide();
-          void clearCart();
-        }}
-        onCancel={() => clearSheetRef.current?.hide()}
-      />
 
     </View>
   );

@@ -5,6 +5,7 @@ import {
   isKnownAppRoute,
   normalizeIncomingDeepLinkPath,
 } from '@/constants/deepLinkConfig';
+import { GIFT_STUDIO_ROUTE, isGiftStudioWebPath } from '@/constants/giftStudioWebView';
 import { PROFILE_PRIVACY_APP_ROUTE } from '@/constants/profileContacts';
 import {
   barberDetailHref,
@@ -89,6 +90,10 @@ export function resolveWebPathToAppRoute(path: string): string | null {
   const exactRoute = WEB_PATH_EXACT_ROUTES[normalized];
   if (exactRoute) {
     return `${exactRoute}${suffix}`;
+  }
+
+  if (isGiftStudioWebPath(normalized)) {
+    return GIFT_STUDIO_ROUTE;
   }
 
   const hairstyleSlug = normalized.match(/^\/sluzby\/([^/]+)$/);

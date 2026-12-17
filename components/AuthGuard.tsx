@@ -76,7 +76,12 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
   return (
     <View className={ROOT_SHELL_CLASS}>
       {children}
-      {apiToken && !networkOffline ? <OperatorFloatingButton /> : null}
+      {apiToken && !networkOffline ? (
+        <>
+          <ShopCartFloatingButton />
+          <OperatorFloatingButton />
+        </>
+      ) : null}
     </View>
   );
 }

@@ -1,4 +1,6 @@
-/**
- * Moje nákupy — v záložkovém layoutu jako `bookings.tsx` (spodní nativní tab bar).
- */
-export { default } from '@/components/shop/my-orders/ShopMyOrdersScreen';
+import { Redirect } from 'expo-router';
+
+/** Legacy route — přesměrování na záložku Nákupy. */
+export default function ProfileMyOrdersRedirect() {
+  return <Redirect href="/purchases" />;
+}

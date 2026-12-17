@@ -21,18 +21,12 @@ export type HomeMoreCircleDef = {
   imageInset?: boolean;
 };
 
-/** „Pro tebe“ — parita web `homeMoreCircles.ts` (jen přihlášený). */
+/** „Pro tebe“ — Můj styl → interval → Děti → Moje nákupy → Návody → Nuda? (jen přihlášený). */
 export const HOME_MORE_CIRCLES: readonly HomeMoreCircleDef[] = [
   {
     id: 'style',
     labelKey: 'homeMoreStyle',
     icon: require('@/assets/img/muj-styl-ikonka-home.png'),
-    imageInset: true,
-  },
-  {
-    id: 'myPurchases',
-    labelKey: 'homeMoreMyPurchases',
-    icon: require('@/assets/img/home-tabs/moje-nakupy.png'),
     imageInset: true,
   },
   {
@@ -45,6 +39,12 @@ export const HOME_MORE_CIRCLES: readonly HomeMoreCircleDef[] = [
     id: 'kids',
     labelKey: 'homeMoreKids',
     icon: require('@/assets/img/home/fast-book/vlasy-do-12-let-ikonka.webp'),
+    imageInset: true,
+  },
+  {
+    id: 'myPurchases',
+    labelKey: 'homeMoreMyPurchases',
+    icon: require('@/assets/img/home-tabs/moje-nakupy.png'),
     imageInset: true,
   },
   {

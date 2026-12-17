@@ -1,6 +1,5 @@
 import type { ClientOrderListItem } from '@real-barber/crm-client';
 import { useCallback, useEffect, useState } from 'react';
-import { Linking } from 'react-native';
 
 import { useShopCrm } from '@/contexts/ShopCrmContext';
 
@@ -13,8 +12,6 @@ export function useShopMyOrders(filter: ShopMyOrdersFilter, enabled: boolean) {
   const [items, setItems] = useState<ClientOrderListItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  const [payingOrderId, setPayingOrderId] = useState<string | null>(null);
-  const [paymentError, setPaymentError] = useState(false);
 
   const load = useCallback(async () => {
     if (!enabled) {
@@ -43,36 +40,10 @@ export function useShopMyOrders(filter: ShopMyOrdersFilter, enabled: boolean) {
     void load();
   }, [load]);
 
-  const payOrder = useCallback(
-    async (orderId: string) => {
-      const id = orderId.trim();
-      if (!id) return;
-      setPaymentError(false);
-      setPayingOrderId(id);
-      try {
-        const pay = await crm.commerce.payOrder(id);
-        if (pay.redirectUrl?.trim()) {
-          await Linking.openURL(pay.redirectUrl);
-        } else {
-          setPaymentError(true);
-        }
-      } catch {
-        setPaymentError(true);
-      } finally {
-        setPayingOrderId(null);
-      }
-    },
-    [crm.commerce]
-  );
-
   return {
     items,
     loading,
     error,
     reload: load,
-    payingOrderId,
-    paymentError,
-    clearPaymentError: () => setPaymentError(false),
-    payOrder,
   };
 }

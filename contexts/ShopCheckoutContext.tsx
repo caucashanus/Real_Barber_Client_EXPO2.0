@@ -22,6 +22,7 @@ import {
   type ShopCheckoutContact,
   type ShopCheckoutPaymentMethod,
 } from '@/utils/shopCreateCheckoutOrderBody';
+import { bumpCommerceNav } from '@/utils/commerceNavBadge';
 import { finishShopCheckoutOrder } from '@/utils/finishShopCheckoutOrder';
 
 const EMPTY_ADDRESS: ShopShippingAddress = {
@@ -219,6 +220,7 @@ export function ShopCheckoutProvider({ children }: { children: React.ReactNode }
         try {
           const cartRes = await crm.shop.getCart();
           setCartFromResponse(cartRes);
+          bumpCommerceNav();
         } finally {
           resetCheckoutSession();
         }

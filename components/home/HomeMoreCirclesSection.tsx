@@ -12,6 +12,7 @@ import { HOME_FAST_BOOK_SERVICES } from '@/constants/homeFastBookServices';
 import { HOME_MORE_CIRCLES, type HomeMoreCircleDef } from '@/constants/homeMoreCircles';
 import { SHOP_MY_ORDERS_HREF } from '@/constants/shopNavigation';
 import { useAuth } from '@/contexts/AuthContext';
+import { useCommerceNavBadge } from '@/contexts/CommerceNavBadgeContext';
 import { useKidsWatchSheetLauncher } from '@/hooks/useKidsWatchSheetLauncher';
 import { useTranslation } from '@/hooks/useTranslation';
 import { navigateHomeFastBookLater } from '@/utils/homeFastBookBookingNav';
@@ -35,7 +36,13 @@ type Props = {
 
 export default function HomeMoreCirclesSection({ className }: Props) {
   const { client, apiToken } = useAuth();
+  const { hasPurchases } = useCommerceNavBadge();
   const { t } = useTranslation();
+  const circles = useMemo(
+    () =>
+      HOME_MORE_CIRCLES.filter((item) => item.id !== 'myPurchases' || hasPurchases),
+    [hasPurchases]
+  );
   const {
     open: kidsOpen,
     setOpen: setKidsOpen,
@@ -128,7 +135,7 @@ export default function HomeMoreCirclesSection({ className }: Props) {
         titleAlign="left">
         <View className={`${CAROUSEL_BLEED_OUTER_CLASSNAME} mt-3`}>
           <FlatList
-            data={[...HOME_MORE_CIRCLES]}
+            data={circles}
             horizontal
             nestedScrollEnabled
             showsHorizontalScrollIndicator={false}

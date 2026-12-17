@@ -55,6 +55,14 @@ describe('resolveWebPathToAppRoute', () => {
     expect(resolveWebPathToAppRoute('/rezervace')).toBe('/screens/reservation-create');
   });
 
+  it('maps gift voucher web path to native Gift Studio', () => {
+    expect(resolveWebPathToAppRoute('/eshop/darkovy-poukaz/')).toBe('/screens/gift-studio');
+    expect(resolveWebPathToAppRoute('/eshop/darkovy-poukaz/preview')).toBe('/screens/gift-studio');
+    expect(resolveWebPathToAppRoute('https://realbarber.cz/eshop/darkovy-poukaz')).toBe(
+      '/screens/gift-studio'
+    );
+  });
+
   it('maps blog to in-app-web', () => {
     expect(resolveWebPathToAppRoute('/blog/rozhovor-s-barcou/')).toMatch(
       /^\/screens\/in-app-web\?url=/

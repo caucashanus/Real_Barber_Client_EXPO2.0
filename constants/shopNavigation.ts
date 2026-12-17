@@ -5,8 +5,8 @@ import {
   SHOP_CATALOG_HREF,
 } from '@/constants/shopOrderPaths';
 
-/** Parita web `/u/{slug}/nakupy` — seznam objednávek (přihlášený klient). */
-export const SHOP_MY_ORDERS_HREF = '/profile/my-orders' as const;
+/** Parita web `/u/{slug}/nakupy` — bottom tab + hluboké odkazy. */
+export const SHOP_MY_ORDERS_HREF = '/purchases' as const;
 
 /** Veřejný katalog jako záložka v HomeTabs (`eshop.tsx`), ne stack `screens/shop/catalog`. */
 export const SHOP_ESHOP_HOME_HREF = '/eshop' as const;

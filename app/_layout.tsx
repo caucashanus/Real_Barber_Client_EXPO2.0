@@ -17,6 +17,7 @@ import { vexo } from 'vexo-analytics';
 import { AccentColorProvider } from '@/contexts/AccentColorContext';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { BookingsBadgeProvider } from '@/contexts/BookingsBadgeContext';
+import { CommerceNavBadgeProvider } from '@/contexts/CommerceNavBadgeContext';
 import { ShopCartProvider } from '@/contexts/ShopCartContext';
 import { ShopCrmProvider } from '@/contexts/ShopCrmContext';
 import { BranchFilterProvider } from '@/contexts/BranchFilterContext';
@@ -118,6 +119,7 @@ export default function RootLayout() {
             <AccentColorProvider>
               <AuthProvider>
                 <ShopCrmProvider>
+                  <CommerceNavBadgeProvider>
                   <ShopCartProvider>
                 <BookingsBadgeProvider>
                   <TransferRecipientProvider>
@@ -147,6 +149,7 @@ export default function RootLayout() {
                   </TransferRecipientProvider>
                 </BookingsBadgeProvider>
                   </ShopCartProvider>
+                  </CommerceNavBadgeProvider>
                 </ShopCrmProvider>
               </AuthProvider>
             </AccentColorProvider>

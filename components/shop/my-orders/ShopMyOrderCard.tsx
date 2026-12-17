@@ -21,12 +21,10 @@ type Props = {
   item: ClientOrderListItem;
   locale: string;
   dateText: string;
-  paying: boolean;
   t: (key: TranslationKey) => string;
-  onPay: () => void;
 };
 
-export default function ShopMyOrderCard({ item, locale, dateText, paying, t, onPay }: Props) {
+export default function ShopMyOrderCard({ item, locale, dateText, t }: Props) {
   const router = useRouter();
   const statusKey = clientOrderListDisplayStatusKey(item);
   const statusLabel = t(shopMyOrdersStatusTranslationKey(statusKey));
@@ -102,8 +100,7 @@ export default function ShopMyOrderCard({ item, locale, dateText, paying, t, onP
               variant="ghost"
               size="small"
               title={t('shopMyOrdersPay')}
-              loading={paying}
-              onPress={onPay}
+              onPress={goDetail}
               className="flex-1 rounded-none rounded-br-2xl px-0 py-3.5"
               textClassName="text-sm font-semibold text-neutral-800 dark:text-neutral-200"
             />

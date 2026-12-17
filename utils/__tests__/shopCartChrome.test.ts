@@ -20,6 +20,7 @@ describe('shopCartChrome', () => {
     expect(shouldHideShopCartFloating('/screens/shop/cart')).toBe(true);
     expect(shouldHideShopCartFloating('/screens/shop/(checkout)/order-2')).toBe(true);
     expect(shouldHideShopCartFloating('/screens/shop/order-detail')).toBe(true);
+    expect(shouldHideShopCartFloating('/purchases')).toBe(true);
     expect(shouldHideShopCartFloating('/profile/my-orders')).toBe(true);
     expect(shouldHideShopCartFloating('/screens/shop/my-orders')).toBe(true);
     expect(shouldHideShopCartFloating('/shop-product')).toBe(true);

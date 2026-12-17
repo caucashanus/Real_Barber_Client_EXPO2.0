@@ -15,6 +15,7 @@ import HomeSpotlightSection from '@/components/home/HomeSpotlightSection';
 import HomeFastBookStrip from '@/components/home/fast-book/HomeFastBookStrip';
 import HomeNearestBranch from '@/components/home/HomeNearestBranch';
 import HomeHaircutCatalogSection from '@/components/home/HomeHaircutCatalogSection';
+import ShopGiftVouchersPromoSection from '@/components/shop/ShopGiftVouchersPromoSection';
 import VisitPlanHomeOnboardingRedirect from '@/components/home/VisitPlanHomeOnboardingRedirect';
 import HomeTodayTeamSection from '@/components/home/HomeTodayTeamSection';
 import SurfaceCard from '@/components/layout/SurfaceCard';
@@ -191,6 +192,8 @@ export default function RealBarberHomeTab() {
             />
 
             <HomeHaircutCatalogSection locale={locale} t={t} className="mt-10" />
+
+            <ShopGiftVouchersPromoSection className="mb-6" />
           </View>
         </View>
       </ThemeScroller>

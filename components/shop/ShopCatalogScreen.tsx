@@ -6,6 +6,7 @@ import { RefreshControl, useWindowDimensions, View } from 'react-native';
 
 import HomeQuickActionTile from '@/components/home/HomeQuickActionTile';
 import ShopHeaderCartButton from '@/components/shop/ShopHeaderCartButton';
+import ShopGiftVouchersPromoSection from '@/components/shop/ShopGiftVouchersPromoSection';
 import ShopHomePromoSection from '@/components/shop/ShopHomePromoSection';
 import ShopProductCard from '@/components/shop/ShopProductCard';
 import { CardScroller } from '@/components/CardScroller';
@@ -118,6 +119,26 @@ export default function ShopCatalogScreen({ embeddedInHomeTabs = false }: Props)
         </Section>
       ) : null}
 
+      {recentViewed.length > 0 ? (
+        <Section title={t('shopRecentlyViewedTitle')} titleSize="lg" className="mt-6">
+          <CardScroller space={12} className="mt-2">
+            {recentViewed.map((p) => (
+              <ShopProductCard
+                key={p.id}
+                id={p.id}
+                name={p.name}
+                priceMinor={0}
+                imageUrl={p.imageUrl}
+                locale={locale}
+                width={148}
+                showAddToCart
+                reviewStats={p.reviewStats}
+              />
+            ))}
+          </CardScroller>
+        </Section>
+      ) : null}
+
       {recentPurchases.length > 0 ? (
         <Section title={t('shopRecentPurchasesTitle')} titleSize="lg" className="mt-6">
           <CardScroller space={12} className="mt-2">
@@ -139,25 +160,7 @@ export default function ShopCatalogScreen({ embeddedInHomeTabs = false }: Props)
         </Section>
       ) : null}
 
-      {recentViewed.length > 0 ? (
-        <Section title={t('shopRecentlyViewedTitle')} titleSize="lg" className="mt-6">
-          <CardScroller space={12} className="mt-2">
-            {recentViewed.map((p) => (
-              <ShopProductCard
-                key={p.id}
-                id={p.id}
-                name={p.name}
-                priceMinor={0}
-                imageUrl={p.imageUrl}
-                locale={locale}
-                width={148}
-                showAddToCart
-                reviewStats={p.reviewStats}
-              />
-            ))}
-          </CardScroller>
-        </Section>
-      ) : null}
+      <ShopGiftVouchersPromoSection />
 
       {!loading && categories.length === 0 && posters.length === 0 && recentPurchases.length === 0 ? (
         <ThemedText className="mt-8 text-center text-light-subtext dark:text-dark-subtext">

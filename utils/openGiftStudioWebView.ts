@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
 
+import { GIFT_STUDIO_ROUTE } from '@/constants/giftStudioWebView';
 import { SHOP_ESHOP_HOME_HREF } from '@/constants/shopNavigation';
 
-export const GIFT_STUDIO_ROUTE = '/screens/gift-studio' as const;
+export { GIFT_STUDIO_ROUTE };
 
 /** @deprecated WebView screen — use native Gift Studio. */
 export const GIFT_STUDIO_WEB_SCREEN = '/screens/gift-studio-web' as const;

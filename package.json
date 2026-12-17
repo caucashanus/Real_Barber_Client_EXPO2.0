@@ -1,6 +1,6 @@
 {
   "name": "real-barber-client",
-  "version": "2.4.0",
+  "version": "2.4.2",
   "scripts": {
     "android": "bash scripts/run-android.sh",
     "ios": "expo run:ios",

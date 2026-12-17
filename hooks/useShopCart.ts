@@ -2,6 +2,7 @@ import type { ShopCart, ShopCartResponse } from '@real-barber/crm-client';
 import { useCallback, useContext, useMemo } from 'react';
 
 import { ShopCartContext } from '@/contexts/ShopCartContext';
+import { shopCartItemCount } from '@/utils/shop/shopCartItemCount';
 
 export function useShopCart() {
   const ctx = useContext(ShopCartContext);
@@ -11,16 +12,9 @@ export function useShopCart() {
   return ctx;
 }
 
-/** Součet quantity řádků; fallback na `cart.itemCount` z API (když lines neprojdou normalizací). */
+/** Badge / FAB — stejná priorita jako web `ShopCartBadgeProvider`. */
 export function shopCartBadgeCount(cart: ShopCart | null | undefined): number {
-  if (!cart) return 0;
-  const fromLines = (cart.lines ?? []).reduce(
-    (sum, line) => sum + (line.quantity > 0 ? line.quantity : 0),
-    0
-  );
-  if (fromLines > 0) return fromLines;
-  if (typeof cart.itemCount === 'number' && cart.itemCount > 0) return cart.itemCount;
-  return 0;
+  return shopCartItemCount(cart);
 }
 
 export function useShopCartBadgeCount(): number {

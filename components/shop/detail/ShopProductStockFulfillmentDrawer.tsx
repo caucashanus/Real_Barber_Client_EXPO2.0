@@ -120,7 +120,15 @@ const ShopProductStockFulfillmentDrawer = forwardRef<
   }, []);
 
   return (
-    <ActionSheetThemed ref={sheetRef} gestureEnabled snapPoints={[92]} onOpen={onOpen}>
+    <ActionSheetThemed
+      ref={sheetRef}
+      gestureEnabled
+      closable
+      initialSnapIndex={0}
+      snapPoints={[92]}
+      overdrawEnabled={false}
+      enableGesturesInScrollView={false}
+      onOpen={onOpen}>
       <ScrollView
         ref={scrollRef}
         showsVerticalScrollIndicator={false}
