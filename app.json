@@ -2,8 +2,8 @@
   "expo": {
     "name": "Real Barber",
     "slug": "realbarber",
-    "version": "2.4.2",
-    "runtimeVersion": "2.4.2",
+    "version": "2.4.3",
+    "runtimeVersion": "2.4.3",
     "scheme": "realbarber",
     "experiments": {
       "tsconfigPaths": true
@@ -13,6 +13,14 @@
       "android"
     ],
     "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "enableSceneSupport": true
+          }
+        }
+      ],
       "expo-router",
       "expo-font",
       "expo-status-bar",
@@ -102,7 +110,7 @@
       "deploymentTarget": "16.4",
       "appleTeamId": "VK8YT9654D",
       "bundleIdentifier": "com.realbarber.client",
-      "buildNumber": "131",
+      "buildNumber": "133",
       "appStoreUrl": "https://apps.apple.com/app/id6760221388",
       "supportsTablet": false,
       "associatedDomains": [
@@ -127,7 +135,7 @@
     },
     "android": {
       "package": "com.realbarber.client",
-      "versionCode": 104,
+      "versionCode": 105,
       "playStoreUrl": "https://play.google.com/store/apps/details?id=com.realbarber.client",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",

@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import React, { useRef, useEffect, useState, useMemo, useCallback } from 'react';
 import { View, Text, Pressable, Platform, Linking } from 'react-native';
 import ActionSheet, { ActionSheetRef, FlatList } from 'react-native-actions-sheet';
-import MapView, { Callout, Marker } from 'react-native-maps';
+import MapView, { Callout, Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 
 import { getBranches, type Branch, type BranchService } from '@/api/branches';
 import { useAuth } from '@/contexts/AuthContext';
@@ -276,6 +276,7 @@ const MapScreen = () => {
       <View className="flex-1 bg-light-primary dark:bg-dark-primary">
         <MapView
           ref={mapRef}
+          provider={Platform.OS === 'android' ? PROVIDER_GOOGLE : undefined}
           style={{ flex: 1, width: '100%' }}
           initialRegion={{
             latitude: PRAGUE_CENTER.lat - 0.055,

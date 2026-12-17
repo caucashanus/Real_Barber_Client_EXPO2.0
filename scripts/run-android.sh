@@ -35,7 +35,33 @@ resolve_java_home() {
   exit 1
 }
 
+load_env_var_from_file() {
+  local file="$1"
+  local key="$2"
+  [[ -f "$file" ]] || return 0
+  local line value
+  line="$(grep -E "^${key}=" "$file" 2>/dev/null | tail -n 1 || true)"
+  [[ -n "$line" ]] || return 0
+  value="${line#*=}"
+  value="${value%$'\r'}"
+  value="${value#\"}"
+  value="${value%\"}"
+  value="${value#\'}"
+  value="${value%\'}"
+  if [[ -n "$value" && -z "${!key:-}" ]]; then
+    export "$key=$value"
+  fi
+}
+
 resolve_java_home
 echo "run-android: using JAVA_HOME=$JAVA_HOME"
+
+load_env_var_from_file "$ROOT/.env" GOOGLE_MAPS_ANDROID_API_KEY
+load_env_var_from_file "$ROOT/.env.local" GOOGLE_MAPS_ANDROID_API_KEY
+
+if [[ -z "${GOOGLE_MAPS_ANDROID_API_KEY:-}" ]]; then
+  echo "run-android: GOOGLE_MAPS_ANDROID_API_KEY chybí — MapView na Androidu spadne. Doplň do .env a přestav: npm run android" >&2
+fi
+
 cd "$ROOT"
 exec npx expo run:android "$@"

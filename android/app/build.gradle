@@ -81,6 +81,13 @@ def enableMinifyInReleaseBuilds = (findProperty('android.enableMinifyInReleaseBu
  */
 def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 
+/** Google Maps — `GOOGLE_MAPS_ANDROID_API_KEY` v `.env` / EAS env / `gradle.properties`. */
+def googleMapsAndroidApiKey = (
+    findProperty('GOOGLE_MAPS_ANDROID_API_KEY')
+        ?: System.getenv('GOOGLE_MAPS_ANDROID_API_KEY')
+        ?: ''
+).toString().trim()
+
 android {
     ndkVersion rootProject.ext.ndkVersion
 
@@ -92,8 +99,10 @@ android {
         applicationId 'com.realbarber.client'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 104
-        versionName "2.4.2"
+        versionCode 105
+        versionName "2.4.3"
+
+        manifestPlaceholders = [GOOGLE_MAPS_ANDROID_API_KEY: googleMapsAndroidApiKey]
 
         buildConfigField "String", "REACT_NATIVE_RELEASE_LEVEL", "\"${findProperty('reactNativeReleaseLevel') ?: 'stable'}\""
         resourceConfigurations += ["b+cs", "b+en"]

@@ -1,4 +1,3 @@
-import NetInfo, { type NetInfoState } from '@react-native-community/netinfo';
 import React, {
   createContext,
   useCallback,
@@ -8,7 +7,9 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import type { NetInfoState } from '@react-native-community/netinfo';
 
+import { getNetInfoModule } from '@/utils/netInfoClient';
 import { probeInternetReachability } from '@/utils/probeInternetReachability';
 
 type NetworkConnectivityContextValue = {
@@ -51,6 +52,12 @@ export function NetworkConnectivityProvider({ children }: { children: React.Reac
   }, []);
 
   useEffect(() => {
+    const NetInfo = getNetInfoModule();
+    if (!NetInfo) {
+      setOnline(true);
+      return;
+    }
+
     const unsub = NetInfo.addEventListener(applyState);
     void NetInfo.fetch().then(applyState);
     return unsub;
@@ -59,8 +66,15 @@ export function NetworkConnectivityProvider({ children }: { children: React.Reac
   const recheck = useCallback(async (): Promise<boolean> => {
     setChecking(true);
     const probePromise = probeInternetReachability();
+    const NetInfo = getNetInfoModule();
 
     try {
+      if (!NetInfo) {
+        const probeOk = await probePromise;
+        setOnline(probeOk);
+        return !probeOk;
+      }
+
       await NetInfo.refresh().catch(() => {});
       const state = await NetInfo.fetch();
 

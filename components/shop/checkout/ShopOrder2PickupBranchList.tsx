@@ -1,5 +1,4 @@
 import { Image } from 'expo-image';
-import { router } from 'expo-router';
 import React, { useCallback, useRef, useState } from 'react';
 import { Modal, Pressable, useWindowDimensions, View } from 'react-native';
 
@@ -16,6 +15,7 @@ import { useAccentColor } from '@/contexts/AccentColorContext';
 import useThemeColors from '@/contexts/ThemeColors';
 import type { BranchPickupFulfillment } from '@/utils/shopCartBranchPickupAvailability';
 import { useTranslation } from '@/hooks/useTranslation';
+import { openBranchMapWithUserLocation } from '@/utils/branchMapNavigation';
 
 const POPOVER_MAX_WIDTH = 280;
 const POPOVER_GAP = 6;
@@ -139,7 +139,7 @@ export default function ShopOrder2PickupBranchList({
   const listTriggerBorderColor = homeFastBookListTriggerBorderColor(colors.isDark);
 
   const openMap = useCallback(() => {
-    router.push('/screens/map?mapUserLocation=1' as never);
+    openBranchMapWithUserLocation();
   }, []);
 
   return (
