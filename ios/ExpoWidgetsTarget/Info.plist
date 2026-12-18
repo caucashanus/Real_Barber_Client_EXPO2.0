@@ -3,9 +3,11 @@
 <plist version="1.0">
   <dict>
     <key>CFBundleShortVersionString</key>
-    <string>2.4.3</string>
+    <string>2.4.5</string>
     <key>CFBundleVersion</key>
-    <string>133</string>
+    <string>139</string>
+    <key>ITSAppUsesNonExemptEncryption</key>
+    <false/>
     <key>ExpoWidgetsAppGroupIdentifier</key>
     <string>group.com.realbarber.client</string>
     <key>NSExtension</key>
