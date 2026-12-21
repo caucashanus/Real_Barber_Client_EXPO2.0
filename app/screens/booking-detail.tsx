@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useFocusEffect } from 'expo-router/react-navigation';
-import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, Animated, BackHandler, Platform, ImageSourcePropType } from 'react-native';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 
@@ -29,6 +29,7 @@ import BookingDetailHeroSection from '@/components/booking/detail/BookingDetailH
 import BookingDetailLocationSection from '@/components/booking/detail/BookingDetailLocationSection';
 import BookingDetailPriceSection from '@/components/booking/detail/BookingDetailPriceSection';
 import BookingDetailReservationInfoSection from '@/components/booking/detail/BookingDetailReservationInfoSection';
+import BookingDetailScreenshotShareTrigger from '@/components/booking/BookingDetailScreenshotShareTrigger';
 import { ReservationShareSheet } from '@/components/booking/ReservationShareSheet';
 import { addBookingToCalendar } from '@/utils/bookingCalendar';
 import {
@@ -43,6 +44,7 @@ import {
   isBookingCurrent,
   isBookingMarkedCompleted,
   isBookingPast,
+  isBookingUpcoming,
 } from '@/utils/bookingHelpers';
 import { PROFILE_BOOKINGS_ROUTE } from '@/constants/profileContacts';
 import { intlLocaleTag } from '@/utils/intlLocaleTag';
@@ -84,6 +86,14 @@ const BookingDetailScreen = () => {
   });
 
   const navigation = useNavigation();
+  const [isScreenFocused, setIsScreenFocused] = useState(false);
+
+  useFocusEffect(
+    useCallback(() => {
+      setIsScreenFocused(true);
+      return () => setIsScreenFocused(false);
+    }, [])
+  );
   const cancelSheetRef = useRef<ActionSheetRef>(null);
   const branchNavigateRef = useRef<ActionSheetRef>(null);
   const callUsSheetRef = useRef<ActionSheetRef>(null);
@@ -269,6 +279,11 @@ const BookingDetailScreen = () => {
     !isPast &&
     !isKidsBooking;
   const canShare = canShareClientBooking(booking);
+  const screenshotOpensShare =
+    isScreenFocused &&
+    Platform.OS !== 'web' &&
+    canShare &&
+    isBookingUpcoming(booking);
   const showKidsWatchFirstVisitBanner =
     isKidsBooking &&
     canShare &&
@@ -346,6 +361,9 @@ const BookingDetailScreen = () => {
       <OperatorCallUsSheet ref={callUsSheetRef} variant="callUs" showBranchOpenStatus />
 
       {canShare ? <ReservationShareSheet ref={shareSheetRef} bookingId={booking.id} /> : null}
+      {screenshotOpensShare ? (
+        <BookingDetailScreenshotShareTrigger onOpenShare={handleShare} />
+      ) : null}
 
       <BookingDetailFooterActions
         booking={booking}

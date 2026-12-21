@@ -35,6 +35,7 @@ interface BarberIdentitySectionProps {
   /** Krátký popis pod jménem (hero karta, Propia-style). */
   bioPreview?: string | null;
   storyThumbUrl?: string | null;
+  storyPreviewId?: string | null;
   onOpenStories?: () => void;
   t: (key: TranslationKey) => string;
 }
@@ -58,6 +59,7 @@ export default function BarberIdentitySection({
   birthdayBadge,
   bioPreview,
   storyThumbUrl,
+  storyPreviewId,
   onOpenStories,
   t,
 }: BarberIdentitySectionProps) {
@@ -124,9 +126,11 @@ export default function BarberIdentitySection({
         style={isHeroCard ? undefined : { columnGap: 12 }}>
         <View className={`shrink-0 ${isHeroCard ? 'mr-4' : ''}`}>
           <BarberProfileStoryAvatar
+            employeeId={employeeId}
             displayName={displayName}
             avatarUrl={avatarUrl}
             storyThumbUrl={storyThumbUrl}
+            storyPreviewId={storyPreviewId}
             onOpenStories={onOpenStories}
           />
         </View>

@@ -5,6 +5,7 @@ import HomeStoryRingAvatar from '@/components/home/stories/HomeStoryRingAvatar';
 import Section from '@/components/layout/Section';
 import ThemedText from '@/components/ThemedText';
 import { useHomeStoryRings } from '@/contexts/HomeStoryRingsContext';
+import { useEmployeeStoryRingSeen } from '@/hooks/useEmployeeStoryRingSeen';
 import type { TranslationKey } from '@/locales';
 import type { HomeStoryRingTile } from '@/utils/homeStoryRingTiles';
 import { fillTranslationParams } from '@/utils/fillTranslationParams';
@@ -24,6 +25,7 @@ type Props = {
 
 export default function HomeStoryRingsSection({ t, className = '' }: Props) {
   const { tiles, loadingEmployeeId, openStoriesFromTile } = useHomeStoryRings();
+  const { variantFor } = useEmployeeStoryRingSeen();
 
   const renderItem = useCallback<ListRenderItem<HomeStoryRingTile>>(
     ({ item }) => {
@@ -37,14 +39,18 @@ export default function HomeStoryRingsSection({ t, className = '' }: Props) {
           accessibilityLabel={label}
           className={`items-center active:opacity-80 ${disabled ? 'opacity-60' : ''}`}
           style={{ width: ITEM_WIDTH, marginRight: ITEM_GAP }}>
-          <HomeStoryRingAvatar thumbUri={item.thumb} size={RING_SIZE} />
+          <HomeStoryRingAvatar
+            thumbUri={item.thumb}
+            size={RING_SIZE}
+            variant={variantFor(item.employeeId, item.previewStoryId)}
+          />
           <ThemedText className="mt-2 w-full text-center text-xs font-semibold leading-tight" numberOfLines={2}>
             {item.name}
           </ThemedText>
         </Pressable>
       );
     },
-    [loadingEmployeeId, openStoriesFromTile, t]
+    [loadingEmployeeId, openStoriesFromTile, t, variantFor]
   );
 
   if (tiles.length === 0) return null;

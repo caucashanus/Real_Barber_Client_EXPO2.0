@@ -22,15 +22,21 @@ import {
   resolveStoryStartIndex,
   type EmployeeStoryViewerItem,
 } from '@/utils/employeeStories';
+import { markEmployeeStoryTraySeen } from '@/utils/employeeStoryRingSeen';
 import {
   indexHomeStoryRingTilesByEmployeeId,
   type HomeStoryRingTile,
 } from '@/utils/homeStoryRingTiles';
 
+function shouldMarkStoryTraySeen(maxViewedIndex: number, storyCount: number): boolean {
+  return storyCount > 0 && maxViewedIndex >= storyCount - 1;
+}
+
 type OpenOptions = { chain?: boolean };
 
 type ViewerSession = {
   author: EmployeeStoryViewerAuthor;
+  previewStoryId: string;
   stories: EmployeeStoryViewerItem[];
   storyIndex: number;
   chainTileIndex: number;
@@ -107,6 +113,28 @@ function HomeStoryRingsProvider({
   const [session, setSession] = useState<ViewerSession | null>(null);
   const [chainAwaiting, setChainAwaiting] = useState(false);
   const [viewerObscured, setViewerObscured] = useState(false);
+  const maxViewedStoryIndexRef = useRef(0);
+
+  const resetMaxViewed = useCallback((index: number) => {
+    maxViewedStoryIndexRef.current = index;
+  }, []);
+
+  const bumpMaxViewed = useCallback((index: number) => {
+    maxViewedStoryIndexRef.current = Math.max(maxViewedStoryIndexRef.current, index);
+  }, []);
+
+  const markSessionTraySeenIfComplete = useCallback((completed: ViewerSession) => {
+    if (
+      !shouldMarkStoryTraySeen(maxViewedStoryIndexRef.current, completed.stories.length)
+    ) {
+      return;
+    }
+    void markEmployeeStoryTraySeen(
+      completed.author.employeeId,
+      completed.previewStoryId,
+      completed.stories
+    );
+  }, []);
 
   useEffect(() => {
     if (!session || !viewerObscured) return;
@@ -128,14 +156,16 @@ function HomeStoryRingsProvider({
       const data = await fetchEmployeeStories(tile.slug, locale);
       if (!data?.stories.length) return null;
       const stories = mapEmployeeStoriesForViewer(data.stories);
+      const storyIndex = resolveStoryStartIndex(stories, tile.previewStoryId);
       return {
         author: {
           employeeId: tile.employeeId,
           name: tile.name,
           avatarUrl: tile.avatarUrl,
         },
+        previewStoryId: tile.previewStoryId,
         stories,
-        storyIndex: resolveStoryStartIndex(stories, tile.previewStoryId),
+        storyIndex,
         chainTileIndex: tiles.findIndex((t) => t.employeeId === tile.employeeId),
         chainEnabled: false,
       };
@@ -164,23 +194,28 @@ function HomeStoryRingsProvider({
         const nextSession = await loadStoriesForTile(tile);
         if (!nextSession) return;
         chainTilesRef.current = options?.chain ? tiles : null;
+        resetMaxViewed(nextSession.storyIndex);
         setSession({ ...nextSession, chainEnabled: Boolean(options?.chain) });
       });
     },
-    [loadStoriesForTile, tiles, withOpeningGuard]
+    [loadStoriesForTile, resetMaxViewed, tiles, withOpeningGuard]
   );
 
   const closeViewer = useCallback(() => {
+  setSession((prev) => {
+      if (prev) markSessionTraySeenIfComplete(prev);
+      return null;
+    });
     chainTilesRef.current = null;
-    setSession(null);
     setChainAwaiting(false);
     setViewerObscured(false);
     awaitingProfileRouteRef.current = false;
-  }, []);
+  }, [markSessionTraySeenIfComplete]);
 
   const onStoryIndexChange = useCallback((index: number) => {
+    bumpMaxViewed(index);
     setSession((prev) => (prev ? { ...prev, storyIndex: index } : prev));
-  }, []);
+  }, [bumpMaxViewed]);
 
   const onStoriesExhausted = useCallback(async () => {
     const chain = chainTilesRef.current;
@@ -193,18 +228,30 @@ function HomeStoryRingsProvider({
       closeViewer();
       return;
     }
+    const prevSession = session;
     const nextTile = chain[nextTileIndex]!;
     await withOpeningGuard(nextTile.employeeId, async () => {
       setChainAwaiting(true);
       try {
+        if (prevSession) markSessionTraySeenIfComplete(prevSession);
         const nextSession = await loadStoriesForTile(nextTile);
         if (!nextSession) closeViewer();
-        else setSession({ ...nextSession, chainTileIndex: nextTileIndex, chainEnabled: true });
+        else {
+          resetMaxViewed(nextSession.storyIndex);
+          setSession({ ...nextSession, chainTileIndex: nextTileIndex, chainEnabled: true });
+        }
       } finally {
         setChainAwaiting(false);
       }
     });
-  }, [closeViewer, loadStoriesForTile, session, withOpeningGuard]);
+  }, [
+    closeViewer,
+    loadStoriesForTile,
+    markSessionTraySeenIfComplete,
+    resetMaxViewed,
+    session,
+    withOpeningGuard,
+  ]);
 
   const value = useMemo(
     () => ({ tiles, tilesByEmployeeId, loadingEmployeeId, openStoriesFromTile }),

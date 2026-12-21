@@ -23,6 +23,7 @@ import {
   useDetailScrollContentClassName,
   useDetailTopHeader,
 } from '@/contexts/DetailScreenLayoutContext';
+import { useOptionalHomeStoryRings } from '@/contexts/HomeStoryRingsContext';
 import { useHomeTabScrollSync } from '@/hooks/useHomeTabScrollSync';
 import { useBarberDetailScreen } from '@/hooks/useBarberDetailScreen';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -74,6 +75,7 @@ import {
   sortedEmployeeHighlights,
   type NormalizedEmployeeHighlight,
 } from '@/utils/sortedEmployeeHighlights';
+import { markEmployeeStoryTraySeen } from '@/utils/employeeStoryRingSeen';
 
 export default function BarberDetailScreen() {
   const { id, story: storyDeepLink } = useLocalSearchParams<{ id: string; story?: string }>();
@@ -149,6 +151,8 @@ export default function BarberDetailScreen() {
     useState<EmployeeStoryHighlightHeader | null>(null);
   const [highlightLoadingId, setHighlightLoadingId] = useState<string | null>(null);
   const storyDeepLinkHandledRef = useRef(false);
+  const storyMaxViewedIndexRef = useRef(0);
+  const homeStoryRings = useOptionalHomeStoryRings();
 
   useFocusEffect(
     useCallback(() => {
@@ -173,6 +177,13 @@ export default function BarberDetailScreen() {
     return story?.mediaUrl?.trim() || employee?.avatarUrl?.trim() || null;
   }, [employee?.avatarUrl, employee?.stories]);
 
+  const profileStoryPreviewId = useMemo(() => {
+    if (!employee) return '';
+    const fromTile = homeStoryRings?.tilesByEmployeeId[employee.id]?.previewStoryId;
+    if (fromTile?.trim()) return fromTile.trim();
+    return employee.stories?.[0]?.id?.trim() ?? '';
+  }, [employee, homeStoryRings?.tilesByEmployeeId]);
+
   const profileHighlights = useMemo(
     () => sortedEmployeeHighlights(employee?.highlights),
     [employee?.highlights]
@@ -180,6 +191,7 @@ export default function BarberDetailScreen() {
 
   const openStoryViewer = useCallback(
     (stories: EmployeeStoryViewerItem[], startIndex: number, highlight?: EmployeeStoryHighlightHeader | null) => {
+      storyMaxViewedIndexRef.current = startIndex;
       setStoryViewerStories(stories);
       setStoryViewerIndex(startIndex);
       setStoryHighlightHeader(highlight ?? null);
@@ -187,6 +199,30 @@ export default function BarberDetailScreen() {
     },
     []
   );
+
+  const handleStoryViewerIndexChange = useCallback((index: number) => {
+    storyMaxViewedIndexRef.current = Math.max(storyMaxViewedIndexRef.current, index);
+    setStoryViewerIndex(index);
+  }, []);
+
+  const closeStoryViewer = useCallback(() => {
+    const isEmployeeTray =
+      !storyHighlightHeader && storyViewerStories.length > 0 && profileStoryPreviewId;
+    if (
+      isEmployeeTray &&
+      employee &&
+      storyMaxViewedIndexRef.current >= storyViewerStories.length - 1
+    ) {
+      void markEmployeeStoryTraySeen(employee.id, profileStoryPreviewId, storyViewerStories);
+    }
+    setStoryViewerOpen(false);
+    setStoryHighlightHeader(null);
+  }, [
+    employee,
+    profileStoryPreviewId,
+    storyHighlightHeader,
+    storyViewerStories,
+  ]);
 
   const fetchMappedEmployeeStories = useCallback(async () => {
     if (!employeeSlug) return null;
@@ -369,6 +405,7 @@ export default function BarberDetailScreen() {
       birthdayBadge={birthdayBadge}
       bioPreview={showWorkGallery && bio?.trim() ? bio : null}
       storyThumbUrl={hasProfileStories ? storyThumbUrl : null}
+      storyPreviewId={hasProfileStories ? profileStoryPreviewId : null}
       onOpenStories={hasProfileStories ? () => void openEmployeeStories() : undefined}
       t={t}
     />
@@ -548,11 +585,8 @@ export default function BarberDetailScreen() {
           profileHref: barberDetailHref(employee.id),
         }}
         highlightHeader={storyHighlightHeader}
-        onClose={() => {
-          setStoryViewerOpen(false);
-          setStoryHighlightHeader(null);
-        }}
-        onStoryIndexChange={setStoryViewerIndex}
+        onClose={closeStoryViewer}
+        onStoryIndexChange={handleStoryViewerIndexChange}
         t={t}
       />
 
