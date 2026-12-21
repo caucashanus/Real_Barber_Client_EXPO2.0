@@ -5,6 +5,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Modal,
   PanResponder,
+  Platform,
   Pressable,
   View,
   useWindowDimensions,
@@ -110,6 +111,11 @@ export default function EmployeeStoryViewer({
   const [paused, setPaused] = useState(false);
   const [audioMuted, setAudioMuted] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const storyTimingRef = useRef({
+    storyId: '',
+    accumulatedMs: 0,
+    runningSince: 0,
+  });
   const exhaustedFiredRef = useRef(false);
   const pauseGuardRef = useRef(true);
 
@@ -122,6 +128,27 @@ export default function EmployeeStoryViewer({
       clearInterval(timerRef.current);
       timerRef.current = null;
     }
+  }, []);
+
+  const freezeStoryElapsed = useCallback(() => {
+    const timing = storyTimingRef.current;
+    if (timing.runningSince > 0) {
+      timing.accumulatedMs += Date.now() - timing.runningSince;
+      timing.runningSince = 0;
+    }
+  }, []);
+
+  const storyElapsedMs = useCallback(() => {
+    const timing = storyTimingRef.current;
+    return (
+      timing.accumulatedMs +
+      (timing.runningSince > 0 ? Date.now() - timing.runningSince : 0)
+    );
+  }, []);
+
+  const resetStoryTiming = useCallback((storyId: string) => {
+    storyTimingRef.current = { storyId, accumulatedMs: 0, runningSince: 0 };
+    setProgress(0);
   }, []);
 
   const finishOrAdvance = useCallback(() => {
@@ -139,6 +166,21 @@ export default function EmployeeStoryViewer({
     onClose();
   }, [onClose, onStoriesExhausted, onStoryIndexChange, stories.length, storyIndex]);
 
+  const startProgressTimer = useCallback(() => {
+    clearTimer();
+    storyTimingRef.current.runningSince = Date.now();
+    timerRef.current = setInterval(() => {
+      const elapsed = storyElapsedMs();
+      const p = elapsed / STORY_DURATION_MS;
+      setProgress(p);
+      if (p >= 1) {
+        freezeStoryElapsed();
+        clearTimer();
+        finishOrAdvance();
+      }
+    }, STORY_PROGRESS_TICK_MS);
+  }, [clearTimer, finishOrAdvance, freezeStoryElapsed, storyElapsedMs]);
+
   const goNext = useCallback(() => {
     finishOrAdvance();
   }, [finishOrAdvance]);
@@ -149,38 +191,11 @@ export default function EmployeeStoryViewer({
 
   const showModal = visible && !obscured;
   const timerPaused = paused || awaitingChain || !visible || obscured;
+  const storyId = story?.id ?? '';
 
   useEffect(() => {
-    if (!visible || !story || timerPaused) {
-      clearTimer();
-      return;
-    }
-    setProgress(0);
-    exhaustedFiredRef.current = false;
-    const started = Date.now();
-    timerRef.current = setInterval(() => {
-      const p = (Date.now() - started) / STORY_DURATION_MS;
-      setProgress(p);
-      if (p >= 1) {
-        clearTimer();
-        finishOrAdvance();
-      }
-    }, STORY_PROGRESS_TICK_MS);
-    return clearTimer;
-  }, [clearTimer, finishOrAdvance, story?.id, timerPaused, visible]);
-
-  useEffect(() => {
-    if (!visible) {
-      clearTimer();
-      setProgress(0);
-      setPaused(false);
-      setAudioMuted(false);
-      exhaustedFiredRef.current = false;
-    }
-  }, [clearTimer, visible]);
-
-  useEffect(() => {
-    setProgress(0);
+    if (!storyId) return;
+    resetStoryTiming(storyId);
     setPaused(false);
     setAudioMuted(false);
     exhaustedFiredRef.current = false;
@@ -189,7 +204,44 @@ export default function EmployeeStoryViewer({
       pauseGuardRef.current = false;
     }, 400);
     return () => clearTimeout(unlock);
-  }, [story?.id]);
+  }, [resetStoryTiming, storyId]);
+
+  useEffect(() => {
+    if (!visible) {
+      freezeStoryElapsed();
+      clearTimer();
+      if (storyId) {
+        storyTimingRef.current = { storyId, accumulatedMs: 0, runningSince: 0 };
+      }
+      setProgress(0);
+      setPaused(false);
+      setAudioMuted(false);
+      exhaustedFiredRef.current = false;
+    }
+  }, [clearTimer, freezeStoryElapsed, storyId, visible]);
+
+  useEffect(() => {
+    if (!visible || !storyId) {
+      freezeStoryElapsed();
+      clearTimer();
+      return;
+    }
+    if (timerPaused) {
+      freezeStoryElapsed();
+      clearTimer();
+      return;
+    }
+    exhaustedFiredRef.current = false;
+    startProgressTimer();
+    return clearTimer;
+  }, [
+    clearTimer,
+    freezeStoryElapsed,
+    startProgressTimer,
+    storyId,
+    timerPaused,
+    visible,
+  ]);
 
   useEffect(() => {
     if (!visible) return;
@@ -225,6 +277,15 @@ export default function EmployeeStoryViewer({
     onOpenAuthorProfile?.();
     router.push(href as never);
   }, [author?.profileHref, onOpenAuthorProfile]);
+
+  const beginHoldPause = useCallback(() => {
+    if (pauseGuardRef.current) return;
+    setPaused(true);
+  }, []);
+
+  const endHoldPause = useCallback(() => {
+    setPaused(false);
+  }, []);
 
   if (!story) return null;
 
@@ -339,11 +400,17 @@ export default function EmployeeStoryViewer({
 
         <View
           className="absolute inset-0 z-30"
-          onTouchStart={() => {
-            if (!pauseGuardRef.current) setPaused(true);
-          }}
-          onTouchEnd={() => setPaused(false)}
-          onTouchCancel={() => setPaused(false)}
+          onTouchStart={beginHoldPause}
+          onTouchEnd={endHoldPause}
+          onTouchCancel={endHoldPause}
+          {...(Platform.OS === 'web'
+            ? {
+                onPointerDown: beginHoldPause,
+                onPointerUp: endHoldPause,
+                onPointerLeave: endHoldPause,
+                onPointerCancel: endHoldPause,
+              }
+            : {})}
           {...panResponder.panHandlers}
         />
 
@@ -368,7 +435,14 @@ export default function EmployeeStoryViewer({
         {story.isVideo ? (
           <Pressable
             onPress={() => setAudioMuted((m) => !m)}
-            onPressIn={(e) => e.stopPropagation()}
+            onTouchStart={(e) => e.stopPropagation()}
+            onTouchEnd={(e) => e.stopPropagation()}
+            {...(Platform.OS === 'web'
+              ? {
+                  onPointerDown: (e) => e.stopPropagation(),
+                  onPointerUp: (e) => e.stopPropagation(),
+                }
+              : {})}
             accessibilityRole="button"
             accessibilityLabel={muteLabel}
             accessibilityState={{ selected: audioMuted }}
