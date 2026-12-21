@@ -8,16 +8,14 @@ import LiveIndicator from '@/components/LiveIndicator';
 import ThemedText from '@/components/ThemedText';
 import { BARBER_DETAIL_SECTION_TABS_STICKY_ROW_HEIGHT } from '@/constants/barberDetailLayout';
 import type { TranslationKey } from '@/locales';
+import type { TeamProfileNavSection, TeamProfileNavSectionId } from '@/utils/buildTeamProfileNavSections';
 import {
   buildBarberBookingHref,
   getShiftLiveIndicatorVariant,
   type TodayShiftStatus,
 } from '@/utils/teamMemberPageHelpers';
-import type { TeamProfileNavSection } from '@/utils/buildTeamProfileNavSections';
-import type { TeamProfileNavSectionId } from '@/utils/buildTeamProfileNavSections';
 import { performSmartBack } from '@/utils/smartBack';
 
-/** Výška řádku sticky lišty (bez safe-area inset). */
 export const BARBER_DETAIL_HEADER_HEIGHT = 48;
 
 interface BarberStickyBarProps {
@@ -29,7 +27,6 @@ interface BarberStickyBarProps {
   displayName: string;
   employeeId: string;
   shiftStatus: TodayShiftStatus;
-  /** Safe area nahoře — jen standalone `/screens/*` (home stack už má inset v layoutu). */
   topInset: number;
   t: (key: TranslationKey) => string;
   onPhonePress: () => void;
@@ -49,11 +46,9 @@ export default function BarberStickyBar({
   onPhonePress,
 }: BarberStickyBarProps) {
   const { width } = useWindowDimensions();
-  const isMobile = width < 768;
   const contentOpacity = useRef(new Animated.Value(visible ? 1 : 0)).current;
   const tabsOpacity = useRef(new Animated.Value(sectionTabsStickyVisible ? 1 : 0)).current;
   const liveVariant = getShiftLiveIndicatorVariant(shiftStatus);
-  const reserveHref = buildBarberBookingHref({ employeeId });
 
   useEffect(() => {
     Animated.timing(contentOpacity, {
@@ -71,9 +66,12 @@ export default function BarberStickyBar({
     }).start();
   }, [sectionTabsStickyVisible, tabsOpacity]);
 
-  if (!isMobile) return null;
+  if (width >= 768) return null;
 
   const showTabsRow = navSections.length > 0;
+  /** Rezervovaná výška — řádek tabů neroste až při pinu (bez skoku obsahu). */
+  const tabsRowHeight =
+    showTabsRow && visible ? BARBER_DETAIL_SECTION_TABS_STICKY_ROW_HEIGHT : 0;
 
   return (
     <View
@@ -121,7 +119,7 @@ export default function BarberStickyBar({
             className="ml-1.5 shrink-0 !px-2"
             textClassName="text-xs"
             style={{ maxWidth: 108 }}
-            href={reserveHref}
+            href={buildBarberBookingHref({ employeeId })}
           />
         </Animated.View>
       </View>
@@ -131,7 +129,7 @@ export default function BarberStickyBar({
           pointerEvents={sectionTabsStickyVisible ? 'auto' : 'none'}
           style={{
             opacity: tabsOpacity,
-            height: sectionTabsStickyVisible ? BARBER_DETAIL_SECTION_TABS_STICKY_ROW_HEIGHT : 0,
+            height: tabsRowHeight,
             overflow: 'hidden',
           }}
           className={

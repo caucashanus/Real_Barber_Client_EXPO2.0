@@ -6,7 +6,9 @@ import { performSmartBack } from '@/utils/smartBack';
 
 const HIT_SIZE = 40;
 const HERO_ICON_SIZE = 24;
-const HERO_EDGE_INSET = 16;
+/** Od horního okraje hero stage (galerie už není pod status barem — ne přičítat safe area). */
+const HERO_TOP_PX = 8;
+const HERO_LEFT_PX = 16;
 
 type BaseProps = {
   accessibilityLabel: string;
@@ -16,38 +18,37 @@ type BaseProps = {
 /** Overlay na hero galerii — bez pozadí, bílá šipka + stín. */
 export function BarberProfileHeroBackButton({
   accessibilityLabel,
-  topInset = 0,
   onPress = performSmartBack,
-}: BaseProps & { topInset?: number }) {
+}: BaseProps) {
   return (
-    <View pointerEvents="box-none" className="absolute inset-0" style={{ zIndex: 3, elevation: 3 }}>
-      <Pressable
-        onPress={onPress}
-        accessibilityRole="button"
-        accessibilityLabel={accessibilityLabel}
-        hitSlop={4}
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      hitSlop={8}
+      style={{
+        position: 'absolute',
+        top: HERO_TOP_PX,
+        left: HERO_LEFT_PX,
+        zIndex: 20,
+        elevation: 20,
+        width: HIT_SIZE,
+        height: HIT_SIZE,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+      className="active:opacity-90">
+      <View
         style={{
-          position: 'absolute',
-          top: topInset + HERO_EDGE_INSET,
-          left: HERO_EDGE_INSET,
-          width: HIT_SIZE,
-          height: HIT_SIZE,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-        className="active:opacity-90">
-        <View
-          style={{
-            shadowColor: '#000',
-            shadowOffset: { width: 0, height: 2 },
-            shadowOpacity: 0.35,
-            shadowRadius: 4,
-            elevation: 4,
-          }}>
-          <Icon name="ArrowLeft" size={HERO_ICON_SIZE} strokeWidth={1.5} color="#FFFFFF" />
-        </View>
-      </Pressable>
-    </View>
+          shadowColor: '#000',
+          shadowOffset: { width: 0, height: 2 },
+          shadowOpacity: 0.35,
+          shadowRadius: 4,
+          elevation: 4,
+        }}>
+        <Icon name="ArrowLeft" size={HERO_ICON_SIZE} strokeWidth={1.5} color="#FFFFFF" />
+      </View>
+    </Pressable>
   );
 }
 

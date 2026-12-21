@@ -1,10 +1,7 @@
 import { useCallback, useRef, useState, type RefObject } from 'react';
 import type { ScrollView, View } from 'react-native';
 
-/**
- * Pin sticky lišty po scrollu za hlavní CTA Rezervovat + sekční taby (parita web `useMobileStickyHeader`).
- * Sentinely v obsahu; při scrollu porovnáváme window pozici vs. ScrollView (funguje za tažení).
- */
+/** Pin sticky lišty po scrollu za CTA Rezervovat + sekční taby (parita web). */
 export function useBarberReserveStickyPin(scrollRef: RefObject<ScrollView | null>) {
   const scrollContentRef = useRef<View>(null);
   const reservePinSentinelRef = useRef<View>(null);

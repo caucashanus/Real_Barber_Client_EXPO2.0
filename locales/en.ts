@@ -1553,6 +1553,7 @@ export const en = {
   branchShareEmailSubject: 'Branch {name} — Real Barber',
   branchShareEmailBody: 'Check out branch {name}:\n{url}',
   barberProfileStatRating: 'rating',
+  barberProfileHighlightRingLabel: 'Highlight: {name}',
   barberLanguages: 'Languages',
   barberTodaySlots: "Today's available slots",
   barberNearestSlotTitle: 'Nearest slot',

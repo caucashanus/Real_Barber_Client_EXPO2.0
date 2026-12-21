@@ -1,15 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 
 import ThemedText from '@/components/ThemedText';
 import type { TranslationKey } from '@/locales';
-import type { TeamProfileNavSection } from '@/utils/buildTeamProfileNavSections';
-import type { TeamProfileNavSectionId } from '@/utils/buildTeamProfileNavSections';
+import type { TeamProfileNavSection, TeamProfileNavSectionId } from '@/utils/buildTeamProfileNavSections';
 
 const TAB_GAP_PX = 24;
-/** Stejný inset jako sticky řádek — od levého/pravého okraje obrazovky. */
 const TAB_EDGE_PADDING_PX = 16;
-/** `px-global` na rodiči obsahu profilu. */
 const PROFILE_CONTENT_INSET_PX = 24;
 
 type Props = {
@@ -18,9 +15,7 @@ type Props = {
   t: (key: TranslationKey) => string;
   onSelect: (id: TeamProfileNavSectionId) => void;
   className?: string;
-  /** `inline` pod CTA; `sticky` v přichycené hlavičce — stejný textový nav. */
   appearance?: 'inline' | 'sticky';
-  /** Skryje inline řádek při pin ve sticky (layout zůstává). */
   suppressed?: boolean;
 };
 
@@ -65,33 +60,34 @@ export default function BarberProfileSectionTabs({
   const { width: screenWidth } = useWindowDimensions();
   const scrollRef = useRef<ScrollView>(null);
   const [viewportWidth, setViewportWidth] = useState(0);
-  const tabLayoutsRef = useRef<Partial<Record<TeamProfileNavSectionId, { x: number; width: number }>>>(
-    {}
+  const tabLayoutsRef = useRef<Partial<Record<TeamProfileNavSectionId, { x: number; width: number }>>>({});
+
+  const scrollTabIntoView = useCallback(
+    (x: number, width: number) => {
+      if (viewportWidth <= 0) return;
+      scrollRef.current?.scrollTo({
+        x: Math.max(0, x + width / 2 - viewportWidth / 2),
+        animated: true,
+      });
+    },
+    [viewportWidth]
   );
 
   useEffect(() => {
-    if (!activeId || viewportWidth <= 0) return;
+    if (suppressed || !activeId) return;
     const tab = tabLayoutsRef.current[activeId];
-    if (!tab) return;
-    const targetX = tab.x + tab.width / 2 - viewportWidth / 2;
-    scrollRef.current?.scrollTo({ x: Math.max(0, targetX), animated: true });
-  }, [activeId, viewportWidth]);
+    if (tab) scrollTabIntoView(tab.x, tab.width);
+  }, [activeId, scrollTabIntoView, suppressed]);
 
   if (sections.length === 0) return null;
 
   const isSticky = appearance === 'sticky';
-  const inlineBleedStyle = isSticky
-    ? undefined
-    : {
-        marginHorizontal: -PROFILE_CONTENT_INSET_PX,
-        width: screenWidth,
-      };
 
   return (
     <View
       className={`w-full border-b border-light-secondary dark:border-dark-secondary ${className}`}
       style={[
-        inlineBleedStyle,
+        isSticky ? undefined : { marginHorizontal: -PROFILE_CONTENT_INSET_PX, width: screenWidth },
         suppressed ? { opacity: 0 } : undefined,
       ]}
       pointerEvents={suppressed ? 'none' : 'auto'}
@@ -107,7 +103,6 @@ export default function BarberProfileSectionTabs({
           columnGap: TAB_GAP_PX,
           paddingHorizontal: TAB_EDGE_PADDING_PX,
           alignItems: 'flex-end',
-          paddingBottom: 0,
         }}>
         {sections.map((section) => (
           <SectionTabItem
@@ -117,10 +112,7 @@ export default function BarberProfileSectionTabs({
             onPress={() => onSelect(section.id)}
             onMeasure={(x, width) => {
               tabLayoutsRef.current[section.id] = { x, width };
-              if (section.id === activeId && viewportWidth > 0) {
-                const targetX = x + width / 2 - viewportWidth / 2;
-                scrollRef.current?.scrollTo({ x: Math.max(0, targetX), animated: true });
-              }
+              if (!suppressed && section.id === activeId) scrollTabIntoView(x, width);
             }}
           />
         ))}

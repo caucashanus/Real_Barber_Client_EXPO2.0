@@ -235,7 +235,7 @@ export default function EmployeeStoryViewer({
 
   const headerName = highlightHeader?.title ?? author?.name ?? '';
   const headerAvatarUri = highlightHeader?.coverUrl ?? author?.avatarUrl ?? null;
-  const profilePressable = !highlightHeader && author?.profileHref;
+  const profilePressable = Boolean(author?.profileHref);
 
   const muteLabel = audioMuted ? t('storySoundUnmute') : t('storySoundMute');
 

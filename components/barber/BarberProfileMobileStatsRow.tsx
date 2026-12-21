@@ -48,8 +48,8 @@ export default function BarberProfileMobileStatsRow({
   t,
   className = '',
 }: Props) {
-  const hasStats = barberProfileHasStats(average, reviewCount);
-  const showRating = average > 0 || (reviewCount ?? 0) > 0;
+  const showRating = barberProfileHasStats(average, reviewCount);
+  const hasStats = showRating;
   const languageList = languages.filter(Boolean);
   const showLanguages = languageList.length > 0;
   const showNewInRow = isNew && !hasStats;
@@ -84,7 +84,7 @@ export default function BarberProfileMobileStatsRow({
         ) : null}
         {showCount ? (
           <ThemedText className="text-sm font-normal tabular-nums text-light-subtext dark:text-dark-subtext">
-            {hasAverage ? ' ' : ' '}({formatCompactCount(count, locale)})
+            {' '}({formatCompactCount(count, locale)})
           </ThemedText>
         ) : null}
       </Pressable>

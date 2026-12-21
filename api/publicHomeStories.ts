@@ -28,7 +28,9 @@ export type HomeStoryRingsResponse = {
 };
 
 export type EmployeeStoryItemRaw = {
+  id?: string;
   storyId: string;
+  order?: number | null;
   publishedAt?: string | null;
   expiresAt?: string | null;
   mediaType?: string | null;
@@ -65,22 +67,45 @@ export async function fetchHomeStoryRings(locale: string): Promise<HomeStoryRing
   return { rings: data.rings };
 }
 
+export type PublicHighlightDetailResponse = {
+  id: string;
+  name: string;
+  coverImageUrl: string;
+  stories?: EmployeeStoryItemRaw[];
+};
+
 export type HighlightStoriesResponse = {
   highlight: { id: string; title: string; coverUrl: string };
   stories: EmployeeStoryItemRaw[];
 };
 
+function normalizeHighlightStoryItems(stories: EmployeeStoryItemRaw[]): EmployeeStoryItemRaw[] {
+  return stories.map((story) => ({
+    ...story,
+    storyId: story.storyId?.trim() || story.id?.trim() || '',
+  })).filter((story) => story.storyId && story.mediaUrl?.trim());
+}
+
+/** GET /api/highlights/{id} — parita web BFF (CRM, ne `/api/public/...`). */
 export async function fetchHighlightStories(
   highlightId: string,
   locale: string
 ): Promise<HighlightStoriesResponse | null> {
   const res = await fetch(
-    `${CRM_BASE}/api/public/highlights/${encodeURIComponent(highlightId)}/stories?locale=${encodeURIComponent(locale)}`,
+    `${CRM_BASE}/api/highlights/${encodeURIComponent(highlightId)}?locale=${encodeURIComponent(locale)}`,
     { headers: { Accept: 'application/json' }, cache: 'no-store' }
   );
-  const data = await parseJson<HighlightStoriesResponse>(res);
-  if (!data?.stories?.length) return null;
-  return data;
+  const data = await parseJson<PublicHighlightDetailResponse>(res);
+  const stories = normalizeHighlightStoryItems(data?.stories ?? []);
+  if (!data?.id || stories.length === 0) return null;
+  return {
+    highlight: {
+      id: data.id,
+      title: data.name?.trim() || '',
+      coverUrl: data.coverImageUrl?.trim() || '',
+    },
+    stories,
+  };
 }
 
 export async function fetchEmployeeStories(

@@ -51,9 +51,13 @@ export interface TeamMemberStory {
 
 export interface TeamMemberHighlight {
   id: string;
-  title: string;
-  coverUrl: string;
+  /** CRM `name` nebo legacy `title`. */
+  name?: string;
+  title?: string;
+  coverImageUrl?: string;
+  coverUrl?: string;
   coverThumbnailUrl?: string | null;
+  order?: number;
 }
 
 export interface TeamMemberRelatedEmployee {

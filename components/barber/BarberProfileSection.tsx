@@ -1,5 +1,5 @@
-import React, { useEffect, useRef } from 'react';
-import { View, type LayoutChangeEvent, type View as RNView } from 'react-native';
+import React, { useCallback, useEffect, useRef } from 'react';
+import { View, type View as RNView } from 'react-native';
 
 import ThemedText from '@/components/ThemedText';
 import { BARBER_DETAIL_SECTION_SPACING } from '@/constants/barberDetailLayout';
@@ -14,6 +14,8 @@ type Props = {
   children: React.ReactNode;
 };
 
+const NON_SPY_IDS = new Set<string>(['branches', 'otherBarbers']);
+
 export default function BarberProfileSection({
   id,
   title,
@@ -24,32 +26,24 @@ export default function BarberProfileSection({
 }: Props) {
   const sectionRef = useRef<RNView>(null);
 
-  const measureInScrollContent = () => {
-    if (!onMeasure || id === 'branches' || id === 'otherBarbers') return;
+  const measureInScrollContent = useCallback(() => {
+    if (!onMeasure || NON_SPY_IDS.has(id)) return;
     const section = sectionRef.current;
     const content = scrollContentRef?.current;
     if (!section || !content) return;
-    section.measureLayout(
-      content,
-      (_x, y) => onMeasure(id, y),
-      () => {}
-    );
-  };
-
-  const handleLayout = (_event: LayoutChangeEvent) => {
-    measureInScrollContent();
-  };
+    section.measureLayout(content, (_x, y) => onMeasure(id as TeamProfileNavSectionId, y), () => {});
+  }, [id, onMeasure, scrollContentRef]);
 
   useEffect(() => {
-    requestAnimationFrame(() => measureInScrollContent());
-  }, [remeasureGeneration, scrollContentRef]);
+    requestAnimationFrame(measureInScrollContent);
+  }, [measureInScrollContent, remeasureGeneration]);
 
   return (
     <View
       ref={sectionRef}
       collapsable={false}
       nativeID={id}
-      onLayout={handleLayout}
+      onLayout={measureInScrollContent}
       className={`w-full max-w-full overflow-hidden ${BARBER_DETAIL_SECTION_SPACING}`}>
       <ThemedText className="mb-3 text-xl font-semibold">{title}</ThemedText>
       {children}

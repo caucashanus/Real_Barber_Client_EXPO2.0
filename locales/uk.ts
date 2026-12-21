@@ -1553,6 +1553,7 @@ export const uk: Record<TranslationKey, string> = {
   branchShareSheetTitle: 'Поділитися філією',
   branchShareEmailSubject: 'Філія {name} — Real Barber',
   branchShareEmailBody: 'Подивись на філію {name}:\\n{url}',
+  barberProfileHighlightRingLabel: 'Хайлайт: {name}',
   barberProfileStatRating: 'оцінка',
   barberLanguages: 'Мови',
   barberTodaySlots: 'Сьогоднішні вільні слоти',

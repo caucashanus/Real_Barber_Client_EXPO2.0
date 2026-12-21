@@ -40,8 +40,8 @@ export default function BarberProfileHeaderActions({
           size={22}
         />
       ) : null}
-      <View className={showFavorite ? 'ml-1' : ''}>
-      <ProfileActionsMenu
+      <View className={showFavorite ? 'ml-1' : undefined}>
+        <ProfileActionsMenu
         mode="employee"
         displayName={displayName}
         employeeId={employeeId}
@@ -51,8 +51,8 @@ export default function BarberProfileHeaderActions({
         shareEmailBody={shareEmailBody}
         onScrollToReviews={onScrollToReviews}
         menuDots="horizontal"
-        t={t}
-      />
+          t={t}
+        />
       </View>
     </View>
   );

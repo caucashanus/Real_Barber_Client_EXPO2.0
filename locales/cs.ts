@@ -1553,6 +1553,7 @@ export const cs: Record<TranslationKey, string> = {
   branchShareEmailSubject: 'Pobočka {name} — Real Barber',
   branchShareEmailBody: 'Podívej se na pobočku {name}:\n{url}',
   barberProfileStatRating: 'hodnocení',
+  barberProfileHighlightRingLabel: 'Highlight: {name}',
   barberLanguages: 'Mluvím',
   barberTodaySlots: 'Dnešní volné termíny',
   barberNearestSlotTitle: 'Nejbližší termín',

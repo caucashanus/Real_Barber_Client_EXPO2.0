@@ -21,15 +21,20 @@ export function isEmployeeStoryVideo(
 }
 
 /** Parita web `mapEmployeeStoriesForViewer`. */
+export function sortEmployeeStoriesByOrder(stories: EmployeeStoryItemRaw[]): EmployeeStoryItemRaw[] {
+  return [...stories].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+}
+
 export function mapEmployeeStoriesForViewer(
   stories: EmployeeStoryItemRaw[]
 ): EmployeeStoryViewerItem[] {
-  return stories.map((story) => {
+  return sortEmployeeStoriesByOrder(stories).map((story) => {
     const mediaUrl = story.mediaUrl.trim();
     const textContent = story.textContent?.trim() || null;
     const bg = story.backgroundColor?.trim();
+    const storyId = story.storyId?.trim() || story.id?.trim() || '';
     return {
-      id: story.storyId,
+      id: storyId,
       createdAt: story.publishedAt?.trim() || '',
       mediaUrl,
       isVideo: isEmployeeStoryVideo(story.mediaType, mediaUrl),

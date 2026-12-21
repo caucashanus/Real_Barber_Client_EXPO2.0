@@ -12,7 +12,7 @@ import {
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { TeamMemberHighlight, TeamMemberMediaItem } from '@/api/publicTeamMember';
+import type { TeamMemberMediaItem } from '@/api/publicTeamMember';
 import { fetchEmployeeStories, fetchHighlightStories } from '@/api/publicHomeStories';
 import EmployeeStoryViewer, {
   type EmployeeStoryHighlightHeader,
@@ -46,6 +46,7 @@ import MediaFullscreenModal from '@/components/detail/MediaFullscreenModal';
 import { buildEmployeeShareCopy } from '@/utils/branchShareHelpers';
 import {
   getTeamMemberProfileShareUrl,
+  pickTeamMemberLocalizedField,
 } from '@/utils/teamMemberPageHelpers';
 import BarberDetailWorkGallery from '@/components/barber/BarberDetailWorkGallery';
 import {
@@ -69,7 +70,10 @@ import { buildTeamProfileNavSections } from '@/utils/buildTeamProfileNavSections
 import { barberDetailHref } from '@/constants/profileDetailRoutes';
 import { performSmartBack } from '@/utils/smartBack';
 import { slugFromEmployeeWebUrl } from '@/utils/homeStoryRingTiles';
-import { pickTeamMemberLocalizedField } from '@/utils/teamMemberPageHelpers';
+import {
+  sortedEmployeeHighlights,
+  type NormalizedEmployeeHighlight,
+} from '@/utils/sortedEmployeeHighlights';
 
 export default function BarberDetailScreen() {
   const { id, story: storyDeepLink } = useLocalSearchParams<{ id: string; story?: string }>();
@@ -142,6 +146,7 @@ export default function BarberDetailScreen() {
   const [storyViewerOpen, setStoryViewerOpen] = useState(false);
   const [storyHighlightHeader, setStoryHighlightHeader] =
     useState<EmployeeStoryHighlightHeader | null>(null);
+  const [highlightLoadingId, setHighlightLoadingId] = useState<string | null>(null);
   const storyDeepLinkHandledRef = useRef(false);
 
   useFocusEffect(
@@ -167,7 +172,10 @@ export default function BarberDetailScreen() {
     return story?.mediaUrl?.trim() || employee?.avatarUrl?.trim() || null;
   }, [employee?.avatarUrl, employee?.stories]);
 
-  const profileHighlights = useMemo(() => employee?.highlights ?? [], [employee?.highlights]);
+  const profileHighlights = useMemo(
+    () => sortedEmployeeHighlights(employee?.highlights),
+    [employee?.highlights]
+  );
 
   const openStoryViewer = useCallback(
     (stories: EmployeeStoryViewerItem[], startIndex: number, highlight?: EmployeeStoryHighlightHeader | null) => {
@@ -179,21 +187,34 @@ export default function BarberDetailScreen() {
     []
   );
 
-  const openEmployeeStories = useCallback(async () => {
-    if (!employeeSlug) return;
+  const fetchMappedEmployeeStories = useCallback(async () => {
+    if (!employeeSlug) return null;
     const payload = await fetchEmployeeStories(employeeSlug, locale);
-    if (!payload?.stories.length) return;
-    const mapped = mapEmployeeStoriesForViewer(payload.stories);
-    openStoryViewer(mapped, 0, null);
-  }, [employeeSlug, locale, openStoryViewer]);
+    if (!payload?.stories.length) return null;
+    return mapEmployeeStoriesForViewer(payload.stories);
+  }, [employeeSlug, locale]);
+
+  const openEmployeeStories = useCallback(async () => {
+    const mapped = await fetchMappedEmployeeStories();
+    if (mapped) openStoryViewer(mapped, 0, null);
+  }, [fetchMappedEmployeeStories, openStoryViewer]);
 
   const openHighlightStories = useCallback(
-    async (highlight: TeamMemberHighlight) => {
-      const payload = await fetchHighlightStories(highlight.id, locale);
-      if (!payload?.stories.length) return;
-      const mapped = mapEmployeeStoriesForViewer(payload.stories);
-      const cover = highlight.coverUrl?.trim() || payload.highlight.coverUrl;
-      openStoryViewer(mapped, 0, { title: highlight.title, coverUrl: cover });
+    async (highlight: NormalizedEmployeeHighlight) => {
+      setHighlightLoadingId(highlight.id);
+      try {
+        const payload = await fetchHighlightStories(highlight.id, locale);
+        if (!payload?.stories.length) return;
+        const cover =
+          payload.highlight.coverUrl?.trim() || highlight.coverImageUrl;
+        const title = payload.highlight.title?.trim() || highlight.name;
+        openStoryViewer(mapEmployeeStoriesForViewer(payload.stories), 0, {
+          title,
+          coverUrl: cover,
+        });
+      } finally {
+        setHighlightLoadingId(null);
+      }
     },
     [locale, openStoryViewer]
   );
@@ -202,26 +223,15 @@ export default function BarberDetailScreen() {
     const storyId = Array.isArray(storyDeepLink) ? storyDeepLink[0] : storyDeepLink;
     if (!storyId?.trim() || !employeeSlug || storyDeepLinkHandledRef.current) return;
     storyDeepLinkHandledRef.current = true;
-    void (async () => {
-      const payload = await fetchEmployeeStories(employeeSlug, locale);
-      if (!payload?.stories.length) return;
-      const mapped = mapEmployeeStoriesForViewer(payload.stories);
-      const idx = resolveStoryStartIndex(mapped, storyId.trim());
-      openStoryViewer(mapped, idx, null);
-    })();
-  }, [employeeSlug, locale, openStoryViewer, storyDeepLink]);
+    void fetchMappedEmployeeStories().then((mapped) => {
+      if (!mapped) return;
+      openStoryViewer(mapped, resolveStoryStartIndex(mapped, storyId.trim()), null);
+    });
+  }, [employeeSlug, fetchMappedEmployeeStories, openStoryViewer, storyDeepLink]);
 
-  const mediaItems = useMemo(() => employee?.media ?? [], [employee?.media]);
-  const shiftCalendar = useMemo(() => employee?.shiftCalendar, [employee?.shiftCalendar]);
-  const branches = useMemo(() => employee?.branches ?? [], [employee?.branches]);
-
-  const fullscreenEmployeeMedia = useMemo(() => {
-    if (!fullscreenMedia) return null;
-    return {
-      url: fullscreenMedia.url,
-      type: (fullscreenMedia.type === 'video' ? 'video' : 'image') as 'image' | 'video',
-    };
-  }, [fullscreenMedia]);
+  const mediaItems = employee?.media ?? [];
+  const shiftCalendar = employee?.shiftCalendar;
+  const branches = employee?.branches ?? [];
 
   const profileShareUrl = useMemo(
     () => (employee ? getTeamMemberProfileShareUrl(employee, locale) : ''),
@@ -298,11 +308,10 @@ export default function BarberDetailScreen() {
     scrollToSection('reviews', scrollRef);
   }, [scrollRef, scrollToSection]);
 
-  const isWorkGalleryMobileSheet =
-    showWorkGallery && winWidth < WORK_GALLERY_DESKTOP_BREAKPOINT;
-  const isMobileProfile = winWidth < WORK_GALLERY_DESKTOP_BREAKPOINT;
+  const isMobileLayout = winWidth < WORK_GALLERY_DESKTOP_BREAKPOINT;
+  const isWorkGalleryMobileSheet = showWorkGallery && isMobileLayout;
   const showAppHeader = showTopHeader && !isWorkGalleryMobileSheet;
-  const showMobileInlineBack = isMobileProfile && !showWorkGallery && !showAppHeader;
+  const showMobileInlineBack = isMobileLayout && !showWorkGallery && !showAppHeader;
   const mobileInlineBack = showMobileInlineBack ? (
     <BarberProfileInlineBackButton accessibilityLabel={t('commonBack')} className="mb-2" />
   ) : null;
@@ -366,10 +375,12 @@ export default function BarberDetailScreen() {
 
   const profileHighlightsBlock =
     profileHighlights.length > 0 ? (
-      <View className="mb-global w-full">
+      <View className="mb-global mt-3 w-full">
         <BarberProfileHighlights
           highlights={profileHighlights}
+          loadingId={highlightLoadingId}
           onPressHighlight={(h) => void openHighlightStories(h)}
+          t={t}
         />
       </View>
     ) : null;
@@ -377,7 +388,6 @@ export default function BarberDetailScreen() {
   const profileMainSections = (
     <BarberProfileMainSections
       employee={employee}
-      employeeId={employee.id}
       displayName={displayName}
       bio={bio}
       locale={locale}
@@ -457,10 +467,7 @@ export default function BarberDetailScreen() {
                   onMediaPress={handleWorkGalleryPress}
                   t={t}
                 />
-                <BarberProfileHeroBackButton
-                  topInset={insets.top}
-                  accessibilityLabel={t('commonBack')}
-                />
+                <BarberProfileHeroBackButton accessibilityLabel={t('commonBack')} />
               </View>
               <View
                 className="bg-light-primary dark:bg-dark-primary"
@@ -533,16 +540,12 @@ export default function BarberDetailScreen() {
         stories={storyViewerStories}
         storyIndex={storyViewerIndex}
         locale={locale}
-        author={
-          storyHighlightHeader
-            ? null
-            : {
-                employeeId: employee.id,
-                name: displayName,
-                avatarUrl: employee.avatarUrl ?? null,
-                profileHref: barberDetailHref(employee.id),
-              }
-        }
+        author={{
+          employeeId: employee.id,
+          name: displayName,
+          avatarUrl: employee.avatarUrl ?? null,
+          profileHref: barberDetailHref(employee.id),
+        }}
         highlightHeader={storyHighlightHeader}
         onClose={() => {
           setStoryViewerOpen(false);
@@ -553,7 +556,14 @@ export default function BarberDetailScreen() {
       />
 
       <MediaFullscreenModal
-        media={fullscreenEmployeeMedia}
+        media={
+          fullscreenMedia
+            ? {
+                url: fullscreenMedia.url,
+                type: fullscreenMedia.type === 'video' ? 'video' : 'image',
+              }
+            : null
+        }
         winWidth={winWidth}
         winHeight={winHeight}
         topInset={insets.top}
