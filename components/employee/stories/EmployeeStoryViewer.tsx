@@ -44,8 +44,11 @@ type Props = {
   author: EmployeeStoryViewerAuthor | null;
   highlightHeader?: EmployeeStoryHighlightHeader | null;
   awaitingChain?: boolean;
+  /** Modal skrytý (např. detail nad ním), session a progress zůstávají. */
+  obscured?: boolean;
   onClose: () => void;
   onStoryIndexChange: (index: number) => void;
+  onOpenAuthorProfile?: () => void;
   /** Homepage chain — po poslední story nezavírá, čeká na dalšího autora. */
   onStoriesExhausted?: () => void;
   t: (key: TranslationKey) => string;
@@ -94,9 +97,11 @@ export default function EmployeeStoryViewer({
   author,
   highlightHeader,
   awaitingChain = false,
+  obscured = false,
   onClose,
   onStoryIndexChange,
   onStoriesExhausted,
+  onOpenAuthorProfile,
   t,
 }: Props) {
   const insets = useSafeAreaInsets();
@@ -142,7 +147,8 @@ export default function EmployeeStoryViewer({
     if (storyIndex > 0) onStoryIndexChange(storyIndex - 1);
   }, [onStoryIndexChange, storyIndex]);
 
-  const timerPaused = paused || awaitingChain || !visible;
+  const showModal = visible && !obscured;
+  const timerPaused = paused || awaitingChain || !visible || obscured;
 
   useEffect(() => {
     if (!visible || !story || timerPaused) {
@@ -216,9 +222,9 @@ export default function EmployeeStoryViewer({
   const openAuthorProfile = useCallback(() => {
     const href = author?.profileHref;
     if (!href) return;
-    onClose();
+    onOpenAuthorProfile?.();
     router.push(href as never);
-  }, [author?.profileHref, onClose]);
+  }, [author?.profileHref, onOpenAuthorProfile]);
 
   if (!story) return null;
 
@@ -235,7 +241,7 @@ export default function EmployeeStoryViewer({
 
   return (
     <Modal
-      visible={visible}
+      visible={showModal}
       animationType="fade"
       presentationStyle="fullScreen"
       onRequestClose={onClose}
@@ -245,7 +251,7 @@ export default function EmployeeStoryViewer({
         <View className="absolute inset-0" style={{ zIndex: 1 }}>
           <StoryMediaStage
             story={story}
-            active={visible}
+            active={showModal}
             paused={paused}
             audioMuted={audioMuted}
             layoutWidth={windowWidth}

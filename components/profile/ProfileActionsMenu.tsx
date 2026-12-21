@@ -29,6 +29,8 @@ type ProfileActionsMenuBaseProps = {
   nestedSheets?: boolean;
   /** Před odchodem z flow (booking) — zavře parent nearest sheet. */
   onLeaveFlow?: () => void;
+  /** `horizontal` = ⋯ na šířku (profil holiče). */
+  menuDots?: 'vertical' | 'horizontal';
 };
 
 type ProfileActionsMenuEmployeeProps = ProfileActionsMenuBaseProps & {
@@ -76,6 +78,7 @@ export default function ProfileActionsMenu(props: ProfileActionsMenuProps) {
     onShareFromMenu,
     nestedSheets = false,
     onLeaveFlow,
+    menuDots = 'vertical',
   } = props;
   const internalActionsSheetRef = useRef<ActionSheetRef>(null);
   const internalShareSheetRef = useRef<ActionSheetRef>(null);
@@ -161,7 +164,7 @@ export default function ProfileActionsMenu(props: ProfileActionsMenuProps) {
           onDarkBackground ? 'active:bg-white/10' : ''
         }`}>
         <Icon
-          name="EllipsisVertical"
+          name={menuDots === 'horizontal' ? 'Ellipsis' : 'EllipsisVertical'}
           size={20}
           className={onDarkBackground ? 'text-white opacity-70' : 'opacity-70'}
         />

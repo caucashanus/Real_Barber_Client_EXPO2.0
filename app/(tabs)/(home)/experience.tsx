@@ -5,6 +5,7 @@ import { useAccentColor } from '@/contexts/AccentColorContext';
 import { useBarbersRoster } from '@/hooks/useBarbersRoster';
 import { useHomeTabScrollSync } from '@/hooks/useHomeTabScrollSync';
 import { useTranslation } from '@/hooks/useTranslation';
+import { HomeStoryRingsFetchSync } from '@/contexts/HomeStoryRingsContext';
 import HomeTodayTeamSection from '@/components/home/HomeTodayTeamSection';
 import SectionIntroCard from '@/components/layout/SectionIntroCard';
 import ThemeScroller from '@/components/ThemeScroller';
@@ -31,6 +32,7 @@ const ExperienceScreen = () => {
       onScroll={onScroll}
       scrollEventThrottle={scrollEventThrottle}>
       <View className="mt-4 flex-1">
+        <HomeStoryRingsFetchSync locale={locale} />
         <SectionIntroCard
           t={t}
           titleKey="teamPageTitle"

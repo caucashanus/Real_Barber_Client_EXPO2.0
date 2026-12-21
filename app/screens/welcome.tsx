@@ -4,8 +4,10 @@ import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { useSafeAreaInsets, SafeAreaView } from 'react-native-safe-area-context';
 
+import { Button } from '@/components/Button';
 import { LOCALE_FLAG_CS, LOCALE_FLAG_EN, LOCALE_FLAG_UK } from '@/constants/appLanguage';
 import { useLanguage, type Locale } from '@/contexts/LanguageContext';
+import useThemeColors from '@/contexts/ThemeColors';
 import { useTranslation } from '@/hooks/useTranslation';
 import ThemeToggle from '@/components/ThemeToggle';
 import ThemedText from '@/components/ThemedText';
@@ -18,6 +20,7 @@ const NEXT_LOCALE_SWITCH: Record<Locale, { flag: string; label: string }> = {
 
 export default function OnboardingScreen() {
   const insets = useSafeAreaInsets();
+  const colors = useThemeColors();
   const { locale, toggleLocale } = useLanguage();
   const { t } = useTranslation();
 
@@ -47,11 +50,15 @@ export default function OnboardingScreen() {
               {t('welcomeSubtitle')}
             </ThemedText>
           </View>
-          <Pressable
+          <Button
+            title={t('welcomeStart')}
             onPress={() => router.push('/screens/login')}
-            className="flex w-full flex-row items-center justify-center rounded-2xl border border-black py-4 dark:border-white">
-            <ThemedText className="text-base font-medium">{t('welcomeStart')}</ThemedText>
-          </Pressable>
+            variant="ghost"
+            size="medium"
+            className="w-full py-4"
+            style={{ backgroundColor: colors.text, minHeight: 44 }}
+            textClassName={`font-medium ${colors.isDark ? 'text-[#0f0f0f]' : 'text-white'}`}
+          />
           <Image
             source={require('@/assets/img/welcomerb.png')}
             style={{ width: '100%', height: 320, marginBottom: -110 }}

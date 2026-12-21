@@ -49,6 +49,22 @@ export interface TeamMemberStory {
   createdAt?: string | null;
 }
 
+export interface TeamMemberHighlight {
+  id: string;
+  title: string;
+  coverUrl: string;
+  coverThumbnailUrl?: string | null;
+}
+
+export interface TeamMemberRelatedEmployee {
+  id: string;
+  name: string;
+  nameEn?: string | null;
+  nameUk?: string | null;
+  avatarUrl?: string | null;
+  webUrl?: string | null;
+}
+
 export interface TeamMemberMediaItem {
   id?: string;
   url: string;
@@ -101,6 +117,7 @@ export interface TeamMemberPageEmployee {
   media?: TeamMemberMediaItem[];
   shiftCalendar?: TeamMemberShiftDay[];
   nearestSlots?: EmployeeTodaySlot[];
+  highlights?: TeamMemberHighlight[];
   isNew?: boolean;
   hasBirthday?: boolean;
   birthdayAge?: number | null;
@@ -108,6 +125,7 @@ export interface TeamMemberPageEmployee {
 
 export interface TeamMemberPageResponse {
   employee?: TeamMemberPageEmployee;
+  otherEmployees?: TeamMemberRelatedEmployee[];
   meta?: {
     generatedAt?: string;
     date?: string;

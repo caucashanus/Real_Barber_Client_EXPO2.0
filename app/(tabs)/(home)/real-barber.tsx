@@ -19,7 +19,7 @@ import ShopGiftVouchersPromoSection from '@/components/shop/ShopGiftVouchersProm
 import VisitPlanHomeOnboardingRedirect from '@/components/home/VisitPlanHomeOnboardingRedirect';
 import HomeTodayTeamSection from '@/components/home/HomeTodayTeamSection';
 import HomeStoryRingsSection from '@/components/home/stories/HomeStoryRingsSection';
-import { HomeStoryRingsProvider } from '@/contexts/HomeStoryRingsContext';
+import { HomeStoryRingsTileSync } from '@/contexts/HomeStoryRingsContext';
 import SurfaceCard from '@/components/layout/SurfaceCard';
 import NotificationPromptSheet from '@/components/NotificationPromptSheet';
 import ThemeScroller from '@/components/ThemeScroller';
@@ -125,8 +125,8 @@ export default function RealBarberHomeTab() {
   }, [loading, suppressBootLoadingUi]);
 
   return (
-    <HomeStoryRingsProvider tiles={storyTiles} locale={locale}>
     <View className="flex-1">
+      <HomeStoryRingsTileSync tiles={storyTiles} />
       <VisitPlanHomeOnboardingRedirect />
       <ThemeScroller
         ref={scrollRef}
@@ -204,6 +204,5 @@ export default function RealBarberHomeTab() {
         </View>
       </ThemeScroller>
     </View>
-    </HomeStoryRingsProvider>
   );
 }

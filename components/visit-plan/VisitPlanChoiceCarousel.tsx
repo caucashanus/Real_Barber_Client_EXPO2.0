@@ -12,7 +12,7 @@ import {
 
 import ThemedText from '@/components/ThemedText';
 import VisitPlanPagerDots from '@/components/visit-plan/VisitPlanPagerDots';
-import { useAccentColor } from '@/contexts/AccentColorContext';
+import useThemeColors from '@/contexts/ThemeColors';
 import { useTranslation } from '@/hooks/useTranslation';
 import { fillTranslationParams } from '@/utils/fillTranslationParams';
 
@@ -52,7 +52,7 @@ function VisitPlanChoiceCarouselInner<T extends string>(
   ref: React.Ref<VisitPlanChoiceCarouselHandle>
 ) {
   const { t } = useTranslation();
-  const { accentColor } = useAccentColor();
+  const colors = useThemeColors();
   const listRef = useRef<FlatList>(null);
   const skipScrollCommitRef = useRef(false);
   const [pageIndex, setPageIndex] = useState(() => {
@@ -128,7 +128,14 @@ function VisitPlanChoiceCarouselInner<T extends string>(
                 onPress={() => onChange(item.value)}
                 accessibilityRole="button"
                 accessibilityState={{ selected: selected }}
-                style={{ width: SLIDE_W, paddingHorizontal: SLIDE_TEXT_HORIZONTAL_PAD }}
+                style={{
+                  width: SLIDE_W,
+                  paddingHorizontal: SLIDE_TEXT_HORIZONTAL_PAD,
+                  paddingVertical: selected ? 12 : 0,
+                  borderWidth: selected ? 2 : 0,
+                  borderColor: selected ? colors.text : 'transparent',
+                  borderRadius: 20,
+                }}
                 className="items-center overflow-hidden active:opacity-90">
                 <View
                   className="w-full items-center justify-center"
@@ -140,8 +147,9 @@ function VisitPlanChoiceCarouselInner<T extends string>(
                   />
                 </View>
                 <ThemedText
-                  className="mt-3 w-full text-center text-2xl font-semibold"
-                  style={selected ? { color: accentColor } : undefined}>
+                  className={`mt-3 w-full text-center text-2xl ${
+                    selected ? 'font-bold' : 'font-semibold opacity-90'
+                  }`}>
                   {item.title}
                 </ThemedText>
                 {item.description ? (

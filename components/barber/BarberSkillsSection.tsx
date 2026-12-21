@@ -18,6 +18,7 @@ interface BarberSkillsSectionProps {
   employee: TeamMemberPageEmployee;
   locale: Locale;
   embedded?: boolean;
+  showHeading?: boolean;
   t: (key: TranslationKey) => string;
 }
 
@@ -50,6 +51,7 @@ export default function BarberSkillsSection({
   employee,
   locale,
   embedded = false,
+  showHeading = true,
   t,
 }: BarberSkillsSectionProps) {
   const skills = useMemo(() => skillLabels(employee), [employee]);
@@ -62,7 +64,7 @@ export default function BarberSkillsSection({
   if (skills.length === 0 && favorites.length === 0) return null;
 
   const content = (
-    <View className={`flex-row flex-wrap ${embedded ? '' : 'mt-3'}`}>
+    <View className={`w-full max-w-full flex-row flex-wrap ${embedded ? '' : 'mt-3'}`}>
       {skills.map((label) => (
         <View key={`skill-${label}`} className="mb-2 mr-2">
           <ChoiceChipLabel label={label} />
@@ -81,8 +83,10 @@ export default function BarberSkillsSection({
 
   if (embedded) {
     return (
-      <View className={BARBER_DETAIL_SECTION_SPACING}>
-        <ThemedText className="mb-3 text-lg font-semibold">{sectionTitle}</ThemedText>
+      <View className={showHeading ? BARBER_DETAIL_SECTION_SPACING : ''}>
+        {showHeading ? (
+          <ThemedText className="mb-3 text-lg font-semibold">{sectionTitle}</ThemedText>
+        ) : null}
         {content}
       </View>
     );

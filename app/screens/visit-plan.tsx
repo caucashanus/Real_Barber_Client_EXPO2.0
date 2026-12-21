@@ -46,6 +46,13 @@ function VisitPlanPageBody() {
         showBackButton
         title={t('visitPlanPageTitle')}
         subtitle={t('visitPlanPageSubtitle')}
+        onBackPress={() => {
+          if (router.canGoBack()) {
+            router.back();
+            return;
+          }
+          router.replace('/(tabs)/(home)/real-barber' as never);
+        }}
       />
       <View className="min-h-0 flex-1">
         <VisitPlanMainContent />

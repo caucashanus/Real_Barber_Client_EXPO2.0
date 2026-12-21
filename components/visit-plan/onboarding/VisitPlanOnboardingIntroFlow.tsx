@@ -21,6 +21,7 @@ import {
   VISIT_PLAN_ONBOARDING_HERO_VIDEO,
   VISIT_PLAN_ONBOARDING_STRESS_FREE_VIDEO,
 } from '@/constants/visitPlanOnboardingAssets';
+import useThemeColors from '@/contexts/ThemeColors';
 import { useTranslation } from '@/hooks/useTranslation';
 import { visitPlanOnboardingFooterReserveHeight } from '@/components/visit-plan/onboarding/visitPlanOnboardingLayout';
 import { fillTranslationParams } from '@/utils/fillTranslationParams';
@@ -116,6 +117,7 @@ function OnboardingHeader({
 }
 
 export default function VisitPlanOnboardingIntroFlow() {
+  const colors = useThemeColors();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [slideIndex, setSlideIndex] = useState(0);
@@ -131,10 +133,6 @@ export default function VisitPlanOnboardingIntroFlow() {
   }, [slideIndex]);
 
   const leaveOnboarding = useCallback(() => {
-    if (router.canGoBack()) {
-      router.back();
-      return;
-    }
     router.replace('/(tabs)/(home)/real-barber' as never);
   }, []);
 
@@ -206,23 +204,24 @@ export default function VisitPlanOnboardingIntroFlow() {
               imageSource={item.image}
               videoSource={item.video}
               mediaActive={slideIndex === index}
-              reserveFooterSpace={item.kind === 'benefit'}
+              reserveFooterSpace={item.kind === 'benefit' && index !== LAST_SLIDE_INDEX}
               header={
                 <OnboardingHeader
                   onBack={onHeaderBack}
                   onContinue={onHeaderContinue}
-                  showContinue={item.kind === 'benefit'}
+                  showContinue={false}
                   onPhoto
                 />
               }
               footer={
-                item.kind === 'hero' ? (
+                item.kind === 'hero' || index === LAST_SLIDE_INDEX ? (
                   <AppButton
                     size="lg"
-                    variant="default"
+                    variant="ghost"
                     rounded="full"
                     fullWidth
-                    textClassName="text-white"
+                    style={{ backgroundColor: colors.text, minHeight: 44 }}
+                    textClassName={`font-medium ${colors.isDark ? 'text-[#0f0f0f]' : 'text-white'}`}
                     title={t('visitPlanOnboardingHeroCta')}
                     onPress={goForward}
                   />
@@ -232,7 +231,7 @@ export default function VisitPlanOnboardingIntroFlow() {
           </View>
         )}
       />
-      {slideIndex > 0 ? (
+      {slideIndex > 0 && slideIndex < LAST_SLIDE_INDEX ? (
         <View
           className="absolute left-0 right-0 items-center justify-center"
           style={{

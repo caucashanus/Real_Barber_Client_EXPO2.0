@@ -7,6 +7,7 @@ import {
   type TeamMemberPageEmployee,
   type TeamMemberPageReview,
   type TeamMemberPageResponse,
+  type TeamMemberRelatedEmployee,
 } from '@/api/publicTeamMember';
 import { useBarberReviewsPagination } from '@/hooks/useBarberReviewsPagination';
 import { useAuth } from '@/contexts/AuthContext';
@@ -47,6 +48,7 @@ export function useBarberDetailScreen(idOrSlug: string) {
   const today = useMemo(() => getPragueTodayDateString(), []);
 
   const [employee, setEmployee] = useState<TeamMemberPageEmployee | null>(null);
+  const [otherEmployees, setOtherEmployees] = useState<TeamMemberRelatedEmployee[]>([]);
   const [pageReviews, setPageReviews] = useState<TeamMemberPageReview[]>([]);
   const [statsTotal, setStatsTotal] = useState(0);
   const [statsAverage, setStatsAverage] = useState(0);
@@ -73,6 +75,7 @@ export function useBarberDetailScreen(idOrSlug: string) {
       });
 
       setEmployee(nextEmployee);
+      setOtherEmployees(data?.otherEmployees ?? []);
       setPageReviews(merged.reviews);
       setStatsTotal(merged.statsTotal);
       setStatsAverage(nextEmployee?.stats?.averageRating ?? 0);
@@ -196,10 +199,9 @@ export function useBarberDetailScreen(idOrSlug: string) {
   const showSkills = employee ? hasSkillContent(employee) : false;
   const showAbout = Boolean(bio?.trim());
   const showMedia = (employee?.media?.length ?? 0) > 0;
-  const showStoriesGallery = (employee?.stories?.length ?? 0) > 0;
-
   return {
     employee,
+    otherEmployees,
     loading,
     refreshing,
     refresh,
@@ -216,7 +218,6 @@ export function useBarberDetailScreen(idOrSlug: string) {
     showAbout,
     showSkills,
     showMedia,
-    showStoriesGallery,
     reviews: reviewsPagination.visibleReviews,
     reviewsPagination,
     hasReviewed,

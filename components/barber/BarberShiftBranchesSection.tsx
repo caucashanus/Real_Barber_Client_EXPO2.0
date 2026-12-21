@@ -16,21 +16,27 @@ import { branchDetailHref } from '@/constants/profileDetailRoutes';
 interface BarberShiftBranchesSectionProps {
   branches: TeamMemberPageBranch[];
   locale: Locale;
+  showHeading?: boolean;
   t: (key: TranslationKey) => string;
 }
 
 export default function BarberShiftBranchesSection({
   branches,
   locale,
+  showHeading = true,
   t,
 }: BarberShiftBranchesSectionProps) {
   if (branches.length === 0) return null;
 
+  const branchTitle =
+    branches.length === 1 ? t('barberFindMeAtBranch') : t('barberFindMeAtBranches');
+
   return (
-    <View className={`${BARBER_DETAIL_SECTION_SPACING} rounded-2xl p-4 ${SURFACE_CARD_BG_CLASS}`}>
-      <ThemedText className="mb-3 text-lg font-semibold">
-        {branches.length === 1 ? t('barberFindMeAtBranch') : t('barberFindMeAtBranches')}
-      </ThemedText>
+    <View
+      className={`w-full max-w-full ${showHeading ? BARBER_DETAIL_SECTION_SPACING : ''} rounded-2xl p-4 ${SURFACE_CARD_BG_CLASS}`}>
+      {showHeading ? (
+        <ThemedText className="mb-3 text-lg font-semibold">{branchTitle}</ThemedText>
+      ) : null}
       <View className="gap-4">
         {branches.map((branch) => {
           const addressLabel = formatBranchAddressShort(branch.address);

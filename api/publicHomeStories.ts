@@ -65,6 +65,24 @@ export async function fetchHomeStoryRings(locale: string): Promise<HomeStoryRing
   return { rings: data.rings };
 }
 
+export type HighlightStoriesResponse = {
+  highlight: { id: string; title: string; coverUrl: string };
+  stories: EmployeeStoryItemRaw[];
+};
+
+export async function fetchHighlightStories(
+  highlightId: string,
+  locale: string
+): Promise<HighlightStoriesResponse | null> {
+  const res = await fetch(
+    `${CRM_BASE}/api/public/highlights/${encodeURIComponent(highlightId)}/stories?locale=${encodeURIComponent(locale)}`,
+    { headers: { Accept: 'application/json' }, cache: 'no-store' }
+  );
+  const data = await parseJson<HighlightStoriesResponse>(res);
+  if (!data?.stories?.length) return null;
+  return data;
+}
+
 export async function fetchEmployeeStories(
   idOrSlug: string,
   locale: string

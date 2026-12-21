@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 
@@ -58,7 +59,17 @@ function CalendarBody() {
 
   return (
     <View className="flex-1 bg-light-primary dark:bg-dark-primary">
-      <Header showBackButton title={t('visitPlanCalendarHeading')} />
+      <Header
+        showBackButton
+        title={t('visitPlanCalendarHeading')}
+        onBackPress={() => {
+          if (router.canGoBack()) {
+            router.back();
+            return;
+          }
+          router.replace('/screens/visit-plan' as never);
+        }}
+      />
       <View className="min-h-0 flex-1">
         <ThemedScroller
           footerSpacer={false}

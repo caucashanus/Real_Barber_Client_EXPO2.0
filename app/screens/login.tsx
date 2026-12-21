@@ -1,9 +1,9 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import React, { useState, useEffect, useRef } from 'react';
-import { View, Animated, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import { View } from 'react-native';
 
 import { requestClientOtp } from '@/api/auth';
+import useThemeColors from '@/contexts/ThemeColors';
 import { useTranslation } from '@/hooks/useTranslation';
 import { Button } from '@/components/Button';
 import Header from '@/components/Header';
@@ -14,63 +14,8 @@ import { beginLoginOtpMonitorSession } from '@/lib/auth/loginOtpMonitor';
 import { matchLoginOtpApiErrorKey } from '@/utils/loginOtpApiError';
 import { buildFullPhone, validatePhoneDigits } from '@/utils/phone';
 
-function ShimmerButton({ children }: { children: React.ReactNode }) {
-  const shimmerX = useRef(new Animated.Value(-1)).current;
-
-  useEffect(() => {
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(shimmerX, {
-          toValue: 2,
-          duration: 1800,
-          useNativeDriver: true,
-        }),
-        Animated.delay(1200),
-      ])
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [shimmerX]);
-
-  const translateX = shimmerX.interpolate({
-    inputRange: [-1, 2],
-    outputRange: [-300, 300],
-  });
-
-  return (
-    <View style={styles.shimmerContainer}>
-      {children}
-      <Animated.View
-        pointerEvents="none"
-        style={[styles.shimmerOverlay, { transform: [{ translateX }] }]}>
-        <LinearGradient
-          colors={['transparent', 'rgba(255,255,255,0.25)', 'transparent']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 0 }}
-          style={styles.shimmerGradient}
-        />
-      </Animated.View>
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  shimmerContainer: {
-    overflow: 'hidden',
-    borderRadius: 16,
-    marginBottom: 24,
-  },
-  shimmerOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    zIndex: 10,
-  },
-  shimmerGradient: {
-    flex: 1,
-    width: 120,
-  },
-});
-
 export default function LoginScreen() {
+  const colors = useThemeColors();
   const { t } = useTranslation();
   const [countryCode, setCountryCode] = useState('+420');
   const [phone, setPhone] = useState('');
@@ -161,17 +106,18 @@ export default function LoginScreen() {
             </ThemedText>
           ) : null}
 
-          <ShimmerButton>
-            <Button
-              title={t('loginContinue')}
-              onPress={() => {
-                handleContinue().catch(() => {});
-              }}
-              loading={isLoading}
-              size="large"
-              textClassName="font-bold text-lg"
-            />
-          </ShimmerButton>
+          <Button
+            title={t('loginContinue')}
+            onPress={() => {
+              handleContinue().catch(() => {});
+            }}
+            loading={isLoading}
+            variant="ghost"
+            size="medium"
+            className="mb-6 w-full py-4"
+            style={{ backgroundColor: colors.text, minHeight: 44 }}
+            textClassName={`font-medium ${colors.isDark ? 'text-[#0f0f0f]' : 'text-white'}`}
+          />
         </View>
       </AuthScreenLayout>
     </>

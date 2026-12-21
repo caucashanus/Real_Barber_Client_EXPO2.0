@@ -27,6 +27,7 @@ interface BarberReviewsSectionProps {
   onNext: () => void;
   onLayout: (e: LayoutChangeEvent) => void;
   embedded?: boolean;
+  showHeading?: boolean;
   t: (key: TranslationKey) => string;
 }
 
@@ -46,6 +47,7 @@ export default function BarberReviewsSection({
   onNext,
   onLayout,
   embedded = false,
+  showHeading = true,
   t,
 }: BarberReviewsSectionProps) {
   return (
@@ -53,8 +55,10 @@ export default function BarberReviewsSection({
       <Section
         header={
           <View>
-            <View className="flex-row items-center gap-2">
-              <ThemedText className="text-lg font-semibold">{t('profileReviews')}</ThemedText>
+            <View className="w-full flex-row flex-wrap items-center gap-2">
+              {showHeading ? (
+                <ThemedText className="text-lg font-semibold">{t('profileReviews')}</ThemedText>
+              ) : null}
               <Pressable
                 onPress={() => router.push(`/screens/review?${reviewParams}` as never)}
                 className="shrink-0 rounded-lg bg-light-surface px-3 py-2 dark:bg-dark-secondary">
@@ -75,7 +79,7 @@ export default function BarberReviewsSection({
           </ThemedText>
         ) : (
           <View className={`mt-4 ${showPagination ? BARBER_DETAIL_SECTION_SPACING : ''}`}>
-            <CardScroller space={10}>
+            <CardScroller space={10} scrollClassName={embedded ? '' : undefined}>
               {reviews.map((review) => (
                 <BarberPublicReviewCard
                   key={review.id}

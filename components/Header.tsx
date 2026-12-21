@@ -105,7 +105,9 @@ const Header: React.FC<HeaderProps> = ({
   const handleBackPress = () => {
     if (onBackPress) {
       onBackPress();
-    } else {
+      return;
+    }
+    if (router.canGoBack()) {
       router.back();
     }
   };

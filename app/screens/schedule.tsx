@@ -2,6 +2,7 @@ import { useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
 import { RefreshControl, View } from 'react-native';
 
+import { HomeStoryRingsScope } from '@/contexts/HomeStoryRingsContext';
 import { useAccentColor } from '@/contexts/AccentColorContext';
 import { useBarbersRoster } from '@/hooks/useBarbersRoster';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -47,7 +48,7 @@ export default function ScheduleScreen() {
   const cards = scheduleCardsByDate[activeDate] ?? [];
 
   return (
-    <>
+    <HomeStoryRingsScope locale={locale} fetchTiles>
       <Header showBackButton />
       <ThemedScroller className="flex-1" keyboardShouldPersistTaps="handled"
         refreshControl={
@@ -86,6 +87,6 @@ export default function ScheduleScreen() {
           emptyTextKey="scheduleEmpty"
         />
       </ThemedScroller>
-    </>
+    </HomeStoryRingsScope>
   );
 }

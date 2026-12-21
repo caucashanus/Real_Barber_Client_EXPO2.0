@@ -30,6 +30,7 @@ interface FavoriteProps {
   className?: string;
   productName?: string;
   isWhite?: boolean;
+  variant?: 'icon' | 'pill';
   onToggle?: (isFavorite: boolean) => void;
   /** When set, syncs with API: load state from GET favorites, add/remove via POST/DELETE */
   entityType?: FavoriteEntityType;
@@ -39,6 +40,8 @@ interface FavoriteProps {
   title?: string;
   /** Nested feedback sheet above parent action sheet (nearest drawer). */
   nestedSheets?: boolean;
+  /** Výška pill varianty — zarovnání s vedlejším CTA. */
+  pillMinHeight?: number;
 }
 
 const Favorite: React.FC<FavoriteProps> = ({
@@ -48,11 +51,13 @@ const Favorite: React.FC<FavoriteProps> = ({
   productName = 'Product',
   onToggle,
   isWhite = false,
+  variant = 'icon',
   entityType,
   entityId,
   title,
   showToggleSheet = true,
   nestedSheets = false,
+  pillMinHeight = 44,
 }) => {
   const { apiToken } = useAuth();
   const { t } = useTranslation();
@@ -102,6 +107,11 @@ const Favorite: React.FC<FavoriteProps> = ({
   };
 
   const handleToggle = async () => {
+    if (entityType && entityId && !apiToken) {
+      router.push('/screens/login');
+      return;
+    }
+
     const newState = !isFavorite;
     if (useApi && apiToken) {
       setLoading(true);
@@ -143,27 +153,48 @@ const Favorite: React.FC<FavoriteProps> = ({
     router.push('/favorites');
   };
 
+  const heartIcon = isWhite ? (
+    <Icon
+      name="Heart"
+      size={size}
+      fill={isFavorite ? colors.highlight : 'rgba(0,0,0,0.3)'}
+      color={isFavorite ? colors.highlight : 'white'}
+      strokeWidth={1.8}
+    />
+  ) : (
+    <Icon
+      name="Heart"
+      size={size}
+      fill={isFavorite ? colors.highlight : 'none'}
+      color={isFavorite ? colors.highlight : colors.icon}
+      strokeWidth={1.8}
+    />
+  );
+
+  const pillLabel = isFavorite ? t('favoritesTitle') : t('favoriteAddPill');
+
   return (
-    <View>
-      <Pressable onPress={handleToggle} disabled={loading} className={className}>
-        {isWhite ? (
-          <Icon
-            name="Heart"
-            size={size}
-            fill={isFavorite ? colors.highlight : 'rgba(0,0,0,0.3)'}
-            color={isFavorite ? colors.highlight : 'white'}
-            strokeWidth={1.8}
-          />
-        ) : (
-          <Icon
-            name="Heart"
-            size={size}
-            fill={isFavorite ? colors.highlight : 'none'}
-            color={isFavorite ? colors.highlight : colors.icon}
-            strokeWidth={1.8}
-          />
-        )}
-      </Pressable>
+    <View className={variant === 'pill' ? className : undefined}>
+      {variant === 'pill' ? (
+        <Pressable
+          onPress={handleToggle}
+          disabled={loading}
+          accessibilityRole="button"
+          accessibilityState={{ selected: isFavorite }}
+          className="flex-row items-center justify-center rounded-lg border border-light-secondary bg-light-surface px-4 dark:border-dark-secondary dark:bg-dark-secondary"
+          style={{ minHeight: pillMinHeight, height: pillMinHeight }}>
+          <ThemedText
+            className="text-base font-semibold leading-5"
+            style={isFavorite ? { color: colors.highlight } : undefined}>
+            {pillLabel}
+          </ThemedText>
+          <View className="ml-2 justify-center">{heartIcon}</View>
+        </Pressable>
+      ) : (
+        <Pressable onPress={handleToggle} disabled={loading} className={className}>
+          {heartIcon}
+        </Pressable>
+      )}
 
       <ActionSheetThemed
         ref={actionSheetRef}

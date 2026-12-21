@@ -30,7 +30,7 @@ export default function BarberProfileHeaderActions({
   showFavorite = true,
 }: BarberProfileHeaderActionsProps) {
   return (
-    <View className="shrink-0 flex-row items-center gap-1">
+    <View className="shrink-0 flex-row items-center">
       {showFavorite ? (
         <Favorite
           productName={displayName}
@@ -40,6 +40,7 @@ export default function BarberProfileHeaderActions({
           size={22}
         />
       ) : null}
+      <View className={showFavorite ? 'ml-1' : ''}>
       <ProfileActionsMenu
         mode="employee"
         displayName={displayName}
@@ -49,8 +50,10 @@ export default function BarberProfileHeaderActions({
         shareEmailSubject={shareEmailSubject}
         shareEmailBody={shareEmailBody}
         onScrollToReviews={onScrollToReviews}
+        menuDots="horizontal"
         t={t}
       />
+      </View>
     </View>
   );
 }

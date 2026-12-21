@@ -5,7 +5,7 @@ export const HOME_AVAILABILITY_SERVICE_ID =
   process.env.EXPO_PUBLIC_HOME_AVAILABILITY_SERVICE_ID ?? '';
 
 export const TEAM_MEMBER_PAGE_INCLUDE =
-  'core,shiftCalendar,stats,favoriteServices,reviews,stories,media' as const;
+  'core,shiftCalendar,stats,favoriteServices,reviews,stories,media,highlights' as const;
 
 export const TEAM_MEMBER_PAGE_DAYS = 14;
 export const TEAM_MEMBER_PAGE_REVIEWS_LIMIT = 4;

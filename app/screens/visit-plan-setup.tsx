@@ -12,6 +12,7 @@ import VisitPlanRoot from '@/components/visit-plan/VisitPlanRoot';
 import VisitPlanSetupWizardStepContent from '@/components/visit-plan/VisitPlanSetupWizardStepContent';
 import { VISIT_PLAN_SETUP_WIZARD_STEPS } from '@/constants/visitPlanSetupWizardOptions';
 import { useAuth } from '@/contexts/AuthContext';
+import useThemeColors from '@/contexts/ThemeColors';
 import { useVisitPlan } from '@/contexts/VisitPlanContext';
 import { useTranslation } from '@/hooks/useTranslation';
 import {
@@ -37,6 +38,7 @@ const INITIAL_ANSWERS: VisitPlanSetupAnswers = {
 };
 
 function SetupBody() {
+  const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const { apiToken, client } = useAuth();
@@ -214,13 +216,15 @@ function SetupBody() {
 
       <View className="border-t border-light-secondary px-global pt-3 dark:border-dark-secondary" style={{ paddingBottom: safeBottomPad }}>
         <AppButton
-          size="lg"
-          variant="default"
-          rounded="full"
+          size="md"
+          variant="ghost"
+          rounded="lg"
           fullWidth
           disabled={(!isCelebrationStep && nextDisabled) || submitting}
           loading={submitting}
-          textClassName="text-white"
+          className="py-4"
+          style={{ backgroundColor: colors.text, minHeight: 44 }}
+          textClassName={`font-medium ${colors.isDark ? 'text-[#0f0f0f]' : 'text-white'}`}
           title={footerLabel}
           onPress={() => void goNext()}
         />

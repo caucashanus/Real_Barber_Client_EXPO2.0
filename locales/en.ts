@@ -674,6 +674,7 @@ export const en = {
 
   // Barber detail
   barberReview: 'Review',
+  barberOtherBarbersTitle: 'More barbers',
   barberWriteReview: 'Write review',
   barberUpdateReview: 'Update review',
 
@@ -1154,6 +1155,7 @@ export const en = {
   orderChange: 'Change',
 
   // Favorites
+  favoriteAddPill: 'Add to',
   favoritesTitle: 'Favorite List',
   favoritesShare: 'Share',
   favoritesShowMap: 'Show map',
@@ -1550,7 +1552,8 @@ export const en = {
   branchShareSheetTitle: 'Share branch',
   branchShareEmailSubject: 'Branch {name} — Real Barber',
   branchShareEmailBody: 'Check out branch {name}:\n{url}',
-  barberLanguages: 'I speak',
+  barberProfileStatRating: 'rating',
+  barberLanguages: 'Languages',
   barberTodaySlots: "Today's available slots",
   barberNearestSlotTitle: 'Nearest slot',
   barberNearestSlotsTitle: 'Nearest slots',

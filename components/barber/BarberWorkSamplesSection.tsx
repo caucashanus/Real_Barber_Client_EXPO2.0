@@ -17,6 +17,7 @@ interface BarberWorkSamplesSectionProps {
   media: TeamMemberMediaItem[];
   onMediaPress: (item: TeamMemberMediaItem) => void;
   embedded?: boolean;
+  showHeading?: boolean;
   t: (key: TranslationKey) => string;
 }
 
@@ -24,6 +25,7 @@ export default function BarberWorkSamplesSection({
   media,
   onMediaPress,
   embedded = false,
+  showHeading = true,
   t,
 }: BarberWorkSamplesSectionProps) {
   if (media.length === 0) return null;
@@ -61,8 +63,10 @@ export default function BarberWorkSamplesSection({
 
   if (embedded) {
     return (
-      <View className={BARBER_DETAIL_SECTION_SPACING}>
-        <ThemedText className="mb-3 text-lg font-semibold">{t('barberWorkSamples')}</ThemedText>
+      <View className={showHeading ? BARBER_DETAIL_SECTION_SPACING : ''}>
+        {showHeading ? (
+          <ThemedText className="mb-3 text-lg font-semibold">{t('barberWorkSamples')}</ThemedText>
+        ) : null}
         {gallery}
       </View>
     );

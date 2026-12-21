@@ -2,7 +2,6 @@ import { useFocusEffect } from "expo-router/react-navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { getHome, type HomeReferralPromo } from '@/api/home';
-import { fetchHomeStoryRings } from '@/api/publicHomeStories';
 import type { Booking } from '@/api/bookings';
 import type { ClientCoupon } from '@/api/client-coupons';
 import type { ClientPoster } from '@/api/client-posters';
@@ -25,7 +24,7 @@ import {
   hasColdStartHomePrefetch,
 } from '@/lib/coldStartHomePrefetch';
 import { getPragueTodayDateString } from '@/utils/teamMemberPageHelpers';
-import { buildHomeStoryRingTiles, type HomeStoryRingTile } from '@/utils/homeStoryRingTiles';
+import { loadHomeStoryRingTiles, type HomeStoryRingTile } from '@/utils/homeStoryRingTiles';
 
 type MergedTodayTeamMember = HomepageTodayTeamMember & { nextSlots: HomepageNextSlot[] };
 
@@ -91,12 +90,12 @@ export function useHomePage() {
 
       inflightRef.current = (async () => {
         try {
-          const [data, ringsPayload] = await Promise.all([
+          const [data, rings] = await Promise.all([
             getHome({ date: today, locale, apiToken }),
-            fetchHomeStoryRings(locale),
+            loadHomeStoryRingTiles(locale),
           ]);
           applyHomeData(data);
-          setStoryTiles(buildHomeStoryRingTiles(ringsPayload.rings, locale));
+          setStoryTiles(rings);
         } catch (e) {
           if (options?.force && lastFetchedAtRef.current === 0) {
             setMembers([]);

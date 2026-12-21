@@ -6,13 +6,14 @@ import { View } from 'react-native';
 const GRADIENT = ['#9CA3AF', '#6B7280'] as const;
 
 type Props = {
-  thumbUri: string;
+  thumbUri?: string;
   size: number;
   ringWidth?: number;
+  children?: React.ReactNode;
 };
 
-/** Šedý gradient ring, uvnitř náhled story. */
-export default function HomeStoryRingAvatar({ thumbUri, size, ringWidth = 3 }: Props) {
+/** Šedý gradient ring; uvnitř náhled story nebo vlastní obsah (např. klasický avatar). */
+export default function HomeStoryRingAvatar({ thumbUri, size, ringWidth = 3, children }: Props) {
   const inner = size - ringWidth * 2;
   return (
     <LinearGradient
@@ -30,8 +31,13 @@ export default function HomeStoryRingAvatar({ thumbUri, size, ringWidth = 3 }: P
           width: inner,
           height: inner,
           borderRadius: inner / 2,
+          alignItems: 'center',
+          justifyContent: 'center',
         }}>
-        <Image source={{ uri: thumbUri }} style={{ width: inner, height: inner }} contentFit="cover" />
+        {children ??
+          (thumbUri ? (
+            <Image source={{ uri: thumbUri }} style={{ width: inner, height: inner }} contentFit="cover" />
+          ) : null)}
       </View>
     </LinearGradient>
   );

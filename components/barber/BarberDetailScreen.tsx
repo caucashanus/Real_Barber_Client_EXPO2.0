@@ -1,18 +1,28 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useFocusEffect } from "expo-router/react-navigation";
-import React, { useCallback, useMemo, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   RefreshControl,
   View,
   useWindowDimensions,
-  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  type ScrollView,
 } from 'react-native';
 import { ActionSheetRef } from 'react-native-actions-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { TeamMemberMediaItem } from '@/api/publicTeamMember';
+import type { TeamMemberHighlight, TeamMemberMediaItem } from '@/api/publicTeamMember';
+import { fetchEmployeeStories, fetchHighlightStories } from '@/api/publicHomeStories';
+import EmployeeStoryViewer, {
+  type EmployeeStoryHighlightHeader,
+} from '@/components/employee/stories/EmployeeStoryViewer';
 import { useAccentColor } from '@/contexts/AccentColorContext';
-import { useDetailScrollContentClassName, useDetailTopHeader } from '@/contexts/DetailScreenLayoutContext';
+import {
+  useDetailScreenLayout,
+  useDetailScrollContentClassName,
+  useDetailTopHeader,
+} from '@/contexts/DetailScreenLayoutContext';
 import { useHomeTabScrollSync } from '@/hooks/useHomeTabScrollSync';
 import { useBarberDetailScreen } from '@/hooks/useBarberDetailScreen';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -21,14 +31,17 @@ import SiteLoadingState from '@/components/SiteLoadingState';
 import { OperatorCallUsSheet } from '@/components/OperatorSupportSheet';
 import ThemeScroller from '@/components/ThemeScroller';
 import ThemedText from '@/components/ThemedText';
-import BranchContactActions from '@/components/branch/BranchContactActions';
-import BarberCombinedProfileCard from '@/components/barber/BarberCombinedProfileCard';
 import BarberIdentitySection from '@/components/barber/BarberIdentitySection';
-import BarberTodaySlotsSection from '@/components/barber/BarberTodaySlotsSection';
-import BarberReviewsSection from '@/components/barber/BarberReviewsSection';
-import BarberShiftBranchesSection from '@/components/barber/BarberShiftBranchesSection';
+import BarberProfileHighlights from '@/components/barber/BarberProfileHighlights';
+import BarberProfileMainSections from '@/components/barber/BarberProfileMainSections';
+import {
+  BarberProfileHeroBackButton,
+  BarberProfileInlineBackButton,
+} from '@/components/barber/BarberProfileBackButton';
+import BarberStickyBar from '@/components/barber/BarberStickyBar';
+import { useBarberReserveStickyPin } from '@/hooks/useBarberReserveStickyPin';
 import SiteBreadcrumbs from '@/components/shared/SiteBreadcrumbs';
-import BarberStoriesSection from '@/components/barber/BarberStoriesSection';
+import { useBarberProfileScrollSpy } from '@/hooks/useBarberProfileScrollSpy';
 import MediaFullscreenModal from '@/components/detail/MediaFullscreenModal';
 import { buildEmployeeShareCopy } from '@/utils/branchShareHelpers';
 import {
@@ -47,14 +60,24 @@ import { WORK_GALLERY_DESKTOP_BREAKPOINT } from '@/utils/teamProfileWorkGalleryL
 import { teamMemberBreadcrumbItems } from '@/utils/breadcrumbs';
 import { showIsNew } from '@/utils/crmIsNew';
 import { resolveEmployeeBirthdayBadgeForProfile } from '@/utils/employeeBirthday';
+import {
+  mapEmployeeStoriesForViewer,
+  resolveStoryStartIndex,
+  type EmployeeStoryViewerItem,
+} from '@/utils/employeeStories';
+import { buildTeamProfileNavSections } from '@/utils/buildTeamProfileNavSections';
+import { barberDetailHref } from '@/constants/profileDetailRoutes';
+import { performSmartBack } from '@/utils/smartBack';
+import { slugFromEmployeeWebUrl } from '@/utils/homeStoryRingTiles';
+import { pickTeamMemberLocalizedField } from '@/utils/teamMemberPageHelpers';
 
 export default function BarberDetailScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, story: storyDeepLink } = useLocalSearchParams<{ id: string; story?: string }>();
   const { t } = useTranslation();
   const { accentColor } = useAccentColor();
-  const { scrollRef, scrollY, onScroll, scrollEventThrottle, animatedScroll } =
-    useHomeTabScrollSync();
   const insets = useSafeAreaInsets();
+  const { standalone: detailStandalone } = useDetailScreenLayout();
+  const stickyTopInset = detailStandalone ? insets.top : 0;
   const { width: winWidth, height: winHeight } = useWindowDimensions();
   const showTopHeader = useDetailTopHeader();
   const scrollContentClassName = useDetailScrollContentClassName();
@@ -77,7 +100,7 @@ export default function BarberDetailScreen() {
     showAbout,
     showSkills,
     showMedia,
-    showStoriesGallery,
+    otherEmployees,
     reviews,
     reviewsPagination,
     hasReviewed,
@@ -91,39 +114,105 @@ export default function BarberDetailScreen() {
   } = useBarberDetailScreen(id ?? '');
 
   const callUsSheetRef = useRef<ActionSheetRef>(null);
-  const reviewsSectionYRef = useRef(0);
-  const profileCardYRef = useRef(0);
-  const availabilityInCardYRef = useRef(0);
+  const scrollRef = useRef<ScrollView>(null);
+  const {
+    scrollContentRef,
+    reservePinSentinelRef,
+    remeasureReservePin,
+    updateStickyFromViewport,
+    resetStickyPin,
+    stickyVisible,
+    sectionTabsPinSentinelRef,
+    sectionTabsStickyVisible,
+  } = useBarberReserveStickyPin(scrollRef);
+  const updateStickyRef = useRef(updateStickyFromViewport);
+  updateStickyRef.current = updateStickyFromViewport;
+  const onScrollSpyRef = useRef<
+    ((event: NativeSyntheticEvent<NativeScrollEvent>) => void) | null
+  >(null);
+  const { scrollY, onScroll, scrollEventThrottle, animatedScroll } = useHomeTabScrollSync({
+    scrollRef,
+    preferNativeOnScroll: true,
+    onScrollOffset: () => updateStickyRef.current(),
+    onScrollEvent: (event) => onScrollSpyRef.current?.(event),
+  });
+  const [sectionRemeasureGeneration, setSectionRemeasureGeneration] = useState(0);
+  const [storyViewerStories, setStoryViewerStories] = useState<EmployeeStoryViewerItem[]>([]);
+  const [storyViewerIndex, setStoryViewerIndex] = useState(0);
+  const [storyViewerOpen, setStoryViewerOpen] = useState(false);
+  const [storyHighlightHeader, setStoryHighlightHeader] =
+    useState<EmployeeStoryHighlightHeader | null>(null);
+  const storyDeepLinkHandledRef = useRef(false);
 
   useFocusEffect(
     useCallback(() => {
       scrollY.setValue(0);
       scrollRef.current?.scrollTo({ y: 0, animated: false });
-    }, [scrollRef, scrollY])
+      resetStickyPin();
+      requestAnimationFrame(() => {
+        remeasureReservePin();
+      });
+    }, [scrollRef, scrollY, resetStickyPin, remeasureReservePin])
   );
 
-  const handleProfileCardLayout = useCallback((event: LayoutChangeEvent) => {
-    profileCardYRef.current = event.nativeEvent.layout.y;
-  }, []);
+  const employeeSlug = useMemo(() => {
+    if (!employee) return null;
+    const webUrl =
+      pickTeamMemberLocalizedField(employee, 'webUrl', locale) ?? employee.webUrl?.trim() ?? '';
+    return slugFromEmployeeWebUrl(webUrl);
+  }, [employee, locale]);
 
-  const scrollToReviews = useCallback(() => {
-    scrollRef.current?.scrollTo({ y: Math.max(0, reviewsSectionYRef.current - 16), animated: true });
-  }, []);
+  const storyThumbUrl = useMemo(() => {
+    const story = employee?.stories?.[0];
+    return story?.mediaUrl?.trim() || employee?.avatarUrl?.trim() || null;
+  }, [employee?.avatarUrl, employee?.stories]);
 
-  const scrollToAvailability = useCallback(() => {
-    scrollRef.current?.scrollTo({
-      y: Math.max(0, profileCardYRef.current + availabilityInCardYRef.current - 16),
-      animated: true,
-    });
-  }, []);
+  const profileHighlights = useMemo(() => employee?.highlights ?? [], [employee?.highlights]);
 
-  const handleAvailabilityLayout = useCallback((event: LayoutChangeEvent) => {
-    availabilityInCardYRef.current = event.nativeEvent.layout.y;
-  }, []);
+  const openStoryViewer = useCallback(
+    (stories: EmployeeStoryViewerItem[], startIndex: number, highlight?: EmployeeStoryHighlightHeader | null) => {
+      setStoryViewerStories(stories);
+      setStoryViewerIndex(startIndex);
+      setStoryHighlightHeader(highlight ?? null);
+      setStoryViewerOpen(true);
+    },
+    []
+  );
+
+  const openEmployeeStories = useCallback(async () => {
+    if (!employeeSlug) return;
+    const payload = await fetchEmployeeStories(employeeSlug, locale);
+    if (!payload?.stories.length) return;
+    const mapped = mapEmployeeStoriesForViewer(payload.stories);
+    openStoryViewer(mapped, 0, null);
+  }, [employeeSlug, locale, openStoryViewer]);
+
+  const openHighlightStories = useCallback(
+    async (highlight: TeamMemberHighlight) => {
+      const payload = await fetchHighlightStories(highlight.id, locale);
+      if (!payload?.stories.length) return;
+      const mapped = mapEmployeeStoriesForViewer(payload.stories);
+      const cover = highlight.coverUrl?.trim() || payload.highlight.coverUrl;
+      openStoryViewer(mapped, 0, { title: highlight.title, coverUrl: cover });
+    },
+    [locale, openStoryViewer]
+  );
+
+  useEffect(() => {
+    const storyId = Array.isArray(storyDeepLink) ? storyDeepLink[0] : storyDeepLink;
+    if (!storyId?.trim() || !employeeSlug || storyDeepLinkHandledRef.current) return;
+    storyDeepLinkHandledRef.current = true;
+    void (async () => {
+      const payload = await fetchEmployeeStories(employeeSlug, locale);
+      if (!payload?.stories.length) return;
+      const mapped = mapEmployeeStoriesForViewer(payload.stories);
+      const idx = resolveStoryStartIndex(mapped, storyId.trim());
+      openStoryViewer(mapped, idx, null);
+    })();
+  }, [employeeSlug, locale, openStoryViewer, storyDeepLink]);
 
   const mediaItems = useMemo(() => employee?.media ?? [], [employee?.media]);
   const shiftCalendar = useMemo(() => employee?.shiftCalendar, [employee?.shiftCalendar]);
-  const stories = useMemo(() => employee?.stories ?? [], [employee?.stories]);
   const branches = useMemo(() => employee?.branches ?? [], [employee?.branches]);
 
   const fullscreenEmployeeMedia = useMemo(() => {
@@ -161,8 +250,62 @@ export default function BarberDetailScreen() {
     [mediaItems, showMedia]
   );
   const showWorkGallery = useHeroMediaLayout && workGalleryItems.length > 0;
+
+  const navSections = useMemo(() => {
+    if (!employee) return [];
+    return buildTeamProfileNavSections({
+      locale,
+      employee,
+      bio,
+      shiftCalendarConfigured,
+      showNearestSlots: showNearestSlotsSection,
+      displayTotalReviews: displayTotal,
+      showHeroWorkGallery: showWorkGallery,
+    });
+  }, [
+    bio,
+    displayTotal,
+    employee,
+    locale,
+    shiftCalendarConfigured,
+    showNearestSlotsSection,
+    showWorkGallery,
+  ]);
+
+  const {
+    activeId: activeNavId,
+    registerSectionOffset,
+    onScrollSpy,
+    scrollToSection,
+  } = useBarberProfileScrollSpy(navSections.map((s) => s.id));
+
+  onScrollSpyRef.current = onScrollSpy;
+
+  useEffect(() => {
+    requestAnimationFrame(() => {
+      remeasureReservePin();
+      setSectionRemeasureGeneration((n) => n + 1);
+    });
+  }, [
+    employee?.id,
+    profileHighlights.length,
+    showWorkGallery,
+    navSections.length,
+    remeasureReservePin,
+  ]);
+
+  const scrollToReviews = useCallback(() => {
+    scrollToSection('reviews', scrollRef);
+  }, [scrollRef, scrollToSection]);
+
   const isWorkGalleryMobileSheet =
     showWorkGallery && winWidth < WORK_GALLERY_DESKTOP_BREAKPOINT;
+  const isMobileProfile = winWidth < WORK_GALLERY_DESKTOP_BREAKPOINT;
+  const showAppHeader = showTopHeader && !isWorkGalleryMobileSheet;
+  const showMobileInlineBack = isMobileProfile && !showWorkGallery && !showAppHeader;
+  const mobileInlineBack = showMobileInlineBack ? (
+    <BarberProfileInlineBackButton accessibilityLabel={t('commonBack')} className="mb-2" />
+  ) : null;
   const workGalleryContentWidth = winWidth - CONTENT_HORIZONTAL_PADDING;
 
   const handleWorkGalleryPress = useCallback(
@@ -173,7 +316,7 @@ export default function BarberDetailScreen() {
   if (!loading && (error || !employee)) {
     return (
       <View className="flex-1 bg-light-primary dark:bg-dark-primary">
-        {showTopHeader ? <Header showBackButton /> : null}
+        {showTopHeader ? <Header showBackButton onBackPress={performSmartBack} /> : null}
         <View className="flex-1 items-center justify-center p-6">
           <ThemedText className="text-center text-amber-700 dark:text-amber-300">
             {error ?? t('barberNotFound')}
@@ -186,7 +329,7 @@ export default function BarberDetailScreen() {
   if (!employee) {
     return (
       <View className="flex-1 bg-light-primary dark:bg-dark-primary">
-        {showTopHeader ? <Header showBackButton /> : null}
+        {showTopHeader ? <Header showBackButton onBackPress={performSmartBack} /> : null}
         {loading ? (
           <SiteLoadingState layout="page" className="flex-1" />
         ) : null}
@@ -194,77 +337,98 @@ export default function BarberDetailScreen() {
     );
   }
 
-  const detailMainSections = (
-    <>
-      {showNearestSlotsSection ? (
-        <BarberTodaySlotsSection
-          employeeId={employee.id}
-          employeeName={displayName}
-          branches={branches}
-          locale={locale}
-          dayGroups={nearestSlotDayGroups}
-          today={today}
-          t={t}
+  const hasProfileStories = (employee.stories?.length ?? 0) > 0;
+
+  const identityBlock = (
+    <BarberIdentitySection
+      presentation={showWorkGallery ? 'heroCard' : 'inline'}
+      employeeId={employee.id}
+      displayName={displayName}
+      avatarUrl={employee.avatarUrl}
+      average={average}
+      reviewCount={displayTotal}
+      locale={locale}
+      languages={employee.languages}
+      shiftStatus={todayShiftStatus}
+      shareUrl={profileShareUrl}
+      shareTitle={employeeShareCopy.title}
+      shareEmailSubject={employeeShareCopy.emailSubject}
+      shareEmailBody={employeeShareCopy.emailBody}
+      onScrollToReviews={scrollToReviews}
+      isNew={showIsNew(employee)}
+      birthdayBadge={birthdayBadge}
+      bioPreview={showAbout && showWorkGallery ? bio : null}
+      storyThumbUrl={hasProfileStories ? storyThumbUrl : null}
+      onOpenStories={hasProfileStories ? () => void openEmployeeStories() : undefined}
+      t={t}
+    />
+  );
+
+  const profileHighlightsBlock =
+    profileHighlights.length > 0 ? (
+      <View className="mb-global w-full">
+        <BarberProfileHighlights
+          highlights={profileHighlights}
+          onPressHighlight={(h) => void openHighlightStories(h)}
         />
-      ) : null}
+      </View>
+    ) : null;
 
-      <BranchContactActions
-        contactName={displayName}
-        bookingHref={`/screens/reservation-create?employeeId=${encodeURIComponent(employee.id)}`}
-        availabilityMessageKey="barberAvailabilityMessage"
-        t={t}
-      />
+  const profileMainSections = (
+    <BarberProfileMainSections
+      employee={employee}
+      employeeId={employee.id}
+      displayName={displayName}
+      bio={bio}
+      locale={locale}
+      today={today}
+      shiftCalendarConfigured={shiftCalendarConfigured}
+      shiftCalendar={shiftCalendar}
+      branches={branches}
+      shiftBranches={shiftBranches}
+      nearestSlotDayGroups={nearestSlotDayGroups}
+      showNearestSlotsSection={showNearestSlotsSection}
+      showAbout={showAbout}
+      showSkills={showSkills}
+      showMedia={showMedia}
+      showHeroWorkGallery={showWorkGallery}
+      mediaItems={mediaItems}
+      otherEmployees={otherEmployees}
+      reviews={reviews}
+      hasReviewed={hasReviewed}
+      ownReviewIds={ownReviewIds}
+      reviewParams={reviewParams}
+      displayTotal={displayTotal}
+      reviewsPagination={reviewsPagination}
+      navSections={navSections}
+      activeNavId={activeNavId}
+      onSelectNav={(sectionId) => scrollToSection(sectionId, scrollRef)}
+      scrollContentRef={scrollContentRef}
+      sectionRemeasureGeneration={sectionRemeasureGeneration}
+      onMeasureSection={registerSectionOffset}
+      onMediaPress={(item) => setFullscreenMedia(item)}
+      reservePinSentinelRef={reservePinSentinelRef}
+      onReservePinSentinelLayout={remeasureReservePin}
+      sectionTabsPinSentinelRef={sectionTabsPinSentinelRef}
+      onSectionTabsPinSentinelLayout={remeasureReservePin}
+      sectionTabsStickyVisible={sectionTabsStickyVisible}
+      t={t}
+    />
+  );
 
-      <BarberShiftBranchesSection branches={shiftBranches} locale={locale} t={t} />
-
-      {showStoriesGallery ? <BarberStoriesSection stories={stories} t={t} /> : null}
-
-      <BarberCombinedProfileCard
-        employee={employee}
-        employeeId={employee.id}
-        bio={bio}
-        showAbout={showAbout}
-        showSkills={showSkills}
-        showMedia={showWorkGallery ? false : showMedia}
-        mediaItems={mediaItems}
-        shiftCalendar={shiftCalendar}
-        branches={branches}
-        today={today}
-        locale={locale}
-        calendarConfigured={shiftCalendarConfigured}
-        onMediaPress={(item: TeamMemberMediaItem) => setFullscreenMedia(item)}
-        onLayout={handleProfileCardLayout}
-        onAvailabilityLayout={handleAvailabilityLayout}
-        onCollapseScroll={scrollToAvailability}
-        t={t}
-      />
-
-      <BarberReviewsSection
-        reviews={reviews}
-        hasReviewed={hasReviewed}
-        ownReviewIds={ownReviewIds}
-        reviewParams={reviewParams}
-        displayTotal={displayTotal}
-        locale={locale}
-        showPagination={reviewsPagination.showPagination}
-        reviewsLoading={reviewsPagination.loading}
-        reviewsError={reviewsPagination.error}
-        canGoPrevious={reviewsPagination.canGoPrevious}
-        canGoNext={reviewsPagination.canGoNext}
-        onPrevious={reviewsPagination.goPrevious}
-        onNext={reviewsPagination.goNext}
-        onLayout={(event: LayoutChangeEvent) => {
-          reviewsSectionYRef.current = event.nativeEvent.layout.y;
-        }}
-        t={t}
-      />
-    </>
+  const profileBodyBelowIdentity = (
+    <View className="w-full max-w-full">
+      {profileHighlightsBlock}
+      {profileMainSections}
+    </View>
   );
 
   return (
     <>
       <View className="flex-1 bg-light-primary dark:bg-dark-primary">
-        {showTopHeader ? <Header showBackButton title="" /> : null}
+        {showAppHeader ? (
+          <Header showBackButton title="" onBackPress={performSmartBack} />
+        ) : null}
         <ThemeScroller
           ref={scrollRef}
           animatedScroll={animatedScroll}
@@ -274,6 +438,7 @@ export default function BarberDetailScreen() {
           }
           onScroll={onScroll}
           scrollEventThrottle={scrollEventThrottle}>
+          <View ref={scrollContentRef} collapsable={false} className="w-full">
           {isWorkGalleryMobileSheet ? (
             <>
               <View
@@ -284,13 +449,17 @@ export default function BarberDetailScreen() {
                   className="mb-0 pb-0"
                 />
               </View>
-              <View className="-mt-2">
+              <View className="relative -mt-2">
                 <BarberDetailWorkGallery
                   workMedia={workGalleryItems}
                   screenWidth={winWidth}
                   screenHeight={winHeight}
                   onMediaPress={handleWorkGalleryPress}
                   t={t}
+                />
+                <BarberProfileHeroBackButton
+                  topInset={insets.top}
+                  accessibilityLabel={t('commonBack')}
                 />
               </View>
               <View
@@ -305,30 +474,9 @@ export default function BarberDetailScreen() {
                   shadowRadius: 30,
                   elevation: 24,
                 }}>
-                <View className="px-5 pb-8 pt-8">
-                  <View className={BARBER_DETAIL_SECTION_SPACING}>
-                    <BarberIdentitySection
-                      presentation="heroCard"
-                      employeeId={employee.id}
-                      displayName={displayName}
-                      avatarUrl={employee.avatarUrl}
-                      average={average}
-                      reviewCount={displayTotal}
-                      locale={locale}
-                      languages={employee.languages}
-                      shiftStatus={todayShiftStatus}
-                      shareUrl={profileShareUrl}
-                      shareTitle={employeeShareCopy.title}
-                      shareEmailSubject={employeeShareCopy.emailSubject}
-                      shareEmailBody={employeeShareCopy.emailBody}
-                      onScrollToReviews={scrollToReviews}
-                      isNew={showIsNew(employee)}
-                      birthdayBadge={birthdayBadge}
-                      bioPreview={showAbout ? bio : null}
-                      t={t}
-                    />
-                  </View>
-                  {detailMainSections}
+                <View className="w-full max-w-full px-global pb-12 pt-12">
+                  {identityBlock}
+                  <View className="mt-8 w-full max-w-full">{profileBodyBelowIdentity}</View>
                 </View>
               </View>
             </>
@@ -348,60 +496,61 @@ export default function BarberDetailScreen() {
                   t={t}
                 />
               </View>
-              <View className={BARBER_DETAIL_SECTION_SPACING}>
-                <BarberIdentitySection
-                  employeeId={employee.id}
-                  displayName={displayName}
-                  avatarUrl={employee.avatarUrl}
-                  average={average}
-                  reviewCount={displayTotal}
-                  locale={locale}
-                  languages={employee.languages}
-                  shiftStatus={todayShiftStatus}
-                  shareUrl={profileShareUrl}
-                  shareTitle={employeeShareCopy.title}
-                  shareEmailSubject={employeeShareCopy.emailSubject}
-                  shareEmailBody={employeeShareCopy.emailBody}
-                  onScrollToReviews={scrollToReviews}
-                  isNew={showIsNew(employee)}
-                  birthdayBadge={birthdayBadge}
-                  bioPreview={showAbout ? bio : null}
-                  t={t}
-                />
-              </View>
-              {detailMainSections}
+              <View className={BARBER_DETAIL_SECTION_SPACING}>{identityBlock}</View>
+              {profileBodyBelowIdentity}
             </View>
           ) : (
             <View className={scrollContentClassName}>
+              {mobileInlineBack}
               <SiteBreadcrumbs
                 items={breadcrumbItems}
                 accessibilityLabel={t('breadcrumbNavLabel')}
               />
-              <View className={BARBER_DETAIL_SECTION_SPACING}>
-                <BarberIdentitySection
-                  employeeId={employee.id}
-                  displayName={displayName}
-                  avatarUrl={employee.avatarUrl}
-                  average={average}
-                  reviewCount={displayTotal}
-                  locale={locale}
-                  languages={employee.languages}
-                  shiftStatus={todayShiftStatus}
-                  shareUrl={profileShareUrl}
-                  shareTitle={employeeShareCopy.title}
-                  shareEmailSubject={employeeShareCopy.emailSubject}
-                  shareEmailBody={employeeShareCopy.emailBody}
-                  onScrollToReviews={scrollToReviews}
-                  isNew={showIsNew(employee)}
-                  birthdayBadge={birthdayBadge}
-                  t={t}
-                />
-              </View>
-              {detailMainSections}
+              <View className={BARBER_DETAIL_SECTION_SPACING}>{identityBlock}</View>
+              {profileBodyBelowIdentity}
             </View>
           )}
+          </View>
         </ThemeScroller>
+
+        <BarberStickyBar
+          visible={stickyVisible}
+          sectionTabsStickyVisible={sectionTabsStickyVisible}
+          navSections={navSections}
+          activeNavId={activeNavId}
+          onSelectNav={(sectionId) => scrollToSection(sectionId, scrollRef)}
+          displayName={displayName}
+          employeeId={employee.id}
+          shiftStatus={todayShiftStatus}
+          topInset={stickyTopInset}
+          t={t}
+          onPhonePress={() => callUsSheetRef.current?.show()}
+        />
       </View>
+
+      <EmployeeStoryViewer
+        visible={storyViewerOpen}
+        stories={storyViewerStories}
+        storyIndex={storyViewerIndex}
+        locale={locale}
+        author={
+          storyHighlightHeader
+            ? null
+            : {
+                employeeId: employee.id,
+                name: displayName,
+                avatarUrl: employee.avatarUrl ?? null,
+                profileHref: barberDetailHref(employee.id),
+              }
+        }
+        highlightHeader={storyHighlightHeader}
+        onClose={() => {
+          setStoryViewerOpen(false);
+          setStoryHighlightHeader(null);
+        }}
+        onStoryIndexChange={setStoryViewerIndex}
+        t={t}
+      />
 
       <MediaFullscreenModal
         media={fullscreenEmployeeMedia}

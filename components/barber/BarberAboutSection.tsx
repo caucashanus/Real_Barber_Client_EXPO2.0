@@ -9,12 +9,14 @@ import { BARBER_DETAIL_SECTION_SPACING } from '@/constants/barberDetailLayout';
 interface BarberAboutSectionProps {
   description: string | null;
   embedded?: boolean;
+  showHeading?: boolean;
   t: (key: TranslationKey) => string;
 }
 
 export default function BarberAboutSection({
   description,
   embedded = false,
+  showHeading = true,
   t,
 }: BarberAboutSectionProps) {
   if (!description?.trim()) return null;
@@ -27,8 +29,10 @@ export default function BarberAboutSection({
 
   if (embedded) {
     return (
-      <View className={BARBER_DETAIL_SECTION_SPACING}>
-        <ThemedText className="mb-2 text-lg font-semibold">{t('barberAboutMe')}</ThemedText>
+      <View className={showHeading ? BARBER_DETAIL_SECTION_SPACING : ''}>
+        {showHeading ? (
+          <ThemedText className="mb-2 text-lg font-semibold">{t('barberAboutMe')}</ThemedText>
+        ) : null}
         {body}
       </View>
     );

@@ -29,6 +29,7 @@ interface BarberAvailabilitySectionProps {
   locale: Locale;
   calendarConfigured: boolean;
   embedded?: boolean;
+  showHeading?: boolean;
   onLayout?: (event: LayoutChangeEvent) => void;
   onCollapseScroll?: () => void;
   t: (key: TranslationKey) => string;
@@ -95,6 +96,7 @@ export default function BarberAvailabilitySection({
   locale,
   calendarConfigured,
   embedded = false,
+  showHeading = true,
   onLayout,
   onCollapseScroll,
   t,
@@ -220,8 +222,10 @@ export default function BarberAvailabilitySection({
 
   if (embedded) {
     return (
-      <View onLayout={onLayout}>
-        <ThemedText className="mb-3 text-lg font-semibold">{t('barberAvailability')}</ThemedText>
+      <View onLayout={onLayout} className="w-full max-w-full">
+        {showHeading ? (
+          <ThemedText className="mb-3 text-lg font-semibold">{t('barberAvailability')}</ThemedText>
+        ) : null}
         {availabilityBody}
       </View>
     );

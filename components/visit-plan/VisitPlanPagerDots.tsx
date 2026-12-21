@@ -1,7 +1,6 @@
 import React from 'react';
 import { Pressable, View } from 'react-native';
 
-import { useAccentColor } from '@/contexts/AccentColorContext';
 import useThemeColors from '@/contexts/ThemeColors';
 import {
   VISIT_PLAN_PAGER_DOT_ACTIVE_WIDTH,
@@ -28,7 +27,6 @@ function PagerDot({
   active: boolean;
   variant: VisitPlanPagerDotsVariant;
 }) {
-  const { accentColor } = useAccentColor();
   const colors = useThemeColors();
   const width = active ? VISIT_PLAN_PAGER_DOT_ACTIVE_WIDTH : VISIT_PLAN_PAGER_DOT_INACTIVE_WIDTH;
 
@@ -36,7 +34,7 @@ function PagerDot({
   if (variant === 'onPhoto') {
     backgroundColor = active ? '#FFFFFF' : 'rgba(255,255,255,0.4)';
   } else if (active) {
-    backgroundColor = accentColor;
+    backgroundColor = colors.text;
   } else {
     // Light: secondary (#F1F1F1) blends into white screen bg — use visible muted gray.
     backgroundColor = colors.isDark ? colors.secondary : colors.switch;

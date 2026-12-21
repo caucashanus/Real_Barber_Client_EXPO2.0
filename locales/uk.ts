@@ -674,6 +674,7 @@ export const uk: Record<TranslationKey, string> = {
 
   // Barber detail
   barberReview: 'Відгук',
+  barberOtherBarbersTitle: 'Інші барбери',
   barberWriteReview: 'Написати відгук',
   barberUpdateReview: 'Редагувати відгук',
 
@@ -1155,6 +1156,7 @@ export const uk: Record<TranslationKey, string> = {
   orderChange: 'Змінити',
 
   // Favorites
+  favoriteAddPill: 'Додати до',
   favoritesTitle: 'Улюблені',
   favoritesShare: 'Поділитися',
   favoritesShowMap: 'Показати на карті',
@@ -1551,6 +1553,7 @@ export const uk: Record<TranslationKey, string> = {
   branchShareSheetTitle: 'Поділитися філією',
   branchShareEmailSubject: 'Філія {name} — Real Barber',
   branchShareEmailBody: 'Подивись на філію {name}:\\n{url}',
+  barberProfileStatRating: 'оцінка',
   barberLanguages: 'Мови',
   barberTodaySlots: 'Сьогоднішні вільні слоти',
   barberNearestSlotTitle: 'Найближчий термін',

@@ -6,7 +6,7 @@ import { runOnJS } from 'react-native-reanimated';
 
 import ThemedText from '@/components/ThemedText';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { useAccentColor } from '@/contexts/AccentColorContext';
+import useThemeColors from '@/contexts/ThemeColors';
 import {
   clampVisitPlanIntervalDays,
   formatVisitPlanIntervalUnit,
@@ -66,7 +66,7 @@ export default function VisitPlanIntervalWheelPicker({
   size = 'default',
 }: Props) {
   const { locale } = useLanguage();
-  const { accentColor } = useAccentColor();
+  const colors = useThemeColors();
   const dialSize = size === 'lg' ? 320 : 260;
   const layoutSize = useRef(dialSize);
   const value = clampVisitPlanIntervalDays(days);
@@ -127,14 +127,14 @@ export default function VisitPlanIntervalWheelPicker({
               cx={CX}
               cy={CY}
               r={TRACK_R}
-              stroke={accentColor}
+              stroke={colors.text}
               strokeWidth={TRACK_STROKE}
               fill="none"
               strokeLinecap="round"
               strokeDasharray={`${progress} ${circumference}`}
               transform={`rotate(-90 ${CX} ${CY})`}
             />
-            <Circle cx={knob.x} cy={knob.y} r={KNOB_R} fill="#111827" />
+            <Circle cx={knob.x} cy={knob.y} r={KNOB_R} fill={colors.text} />
           </Svg>
           <View className="pointer-events-none absolute inset-0 items-center justify-center pt-2">
             <ThemedText className={`font-bold tabular-nums ${primaryClass}`}>{labels.primary}</ThemedText>

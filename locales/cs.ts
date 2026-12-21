@@ -674,6 +674,7 @@ export const cs: Record<TranslationKey, string> = {
 
   // Barber detail
   barberReview: 'Recenze',
+  barberOtherBarbersTitle: 'Další holiči',
   barberWriteReview: 'Napsat recenzi',
   barberUpdateReview: 'Upravit recenzi',
 
@@ -1155,6 +1156,7 @@ export const cs: Record<TranslationKey, string> = {
   orderChange: 'Změnit',
 
   // Favorites
+  favoriteAddPill: 'Přidat do',
   favoritesTitle: 'Oblíbené',
   favoritesShare: 'Sdílet',
   favoritesShowMap: 'Zobrazit mapu',
@@ -1550,6 +1552,7 @@ export const cs: Record<TranslationKey, string> = {
   branchShareSheetTitle: 'Sdílet pobočku',
   branchShareEmailSubject: 'Pobočka {name} — Real Barber',
   branchShareEmailBody: 'Podívej se na pobočku {name}:\n{url}',
+  barberProfileStatRating: 'hodnocení',
   barberLanguages: 'Mluvím',
   barberTodaySlots: 'Dnešní volné termíny',
   barberNearestSlotTitle: 'Nejbližší termín',

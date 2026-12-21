@@ -33,6 +33,7 @@ interface BarberTodaySlotsSectionProps {
   locale: Locale;
   dayGroups: BarberNearestSlotDayGroup[];
   today: string;
+  showHeading?: boolean;
   t: (key: TranslationKey) => string;
 }
 
@@ -148,6 +149,7 @@ export default function BarberTodaySlotsSection({
   locale,
   dayGroups,
   today,
+  showHeading = true,
   t,
 }: BarberTodaySlotsSectionProps) {
   const waitlistSheetRef = useRef<HomeTodayTeamWaitlistSheetHandle>(null);
@@ -188,8 +190,10 @@ export default function BarberTodaySlotsSection({
         padding="md"
         border
         background={false}
-        className={`${BARBER_DETAIL_SECTION_SPACING}`}>
-        <ThemedText className="mb-3 text-lg font-semibold">{t('barberNearestSlotsTitle')}</ThemedText>
+        className={`w-full max-w-full ${showHeading ? BARBER_DETAIL_SECTION_SPACING : ''}`}>
+        {showHeading ? (
+          <ThemedText className="mb-3 text-lg font-semibold">{t('barberNearestSlotsTitle')}</ThemedText>
+        ) : null}
 
         {dayGroups.map((dayGroup, index) => (
           <BarberNearestSlotDayRow

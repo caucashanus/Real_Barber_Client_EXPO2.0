@@ -8,7 +8,7 @@ type Props = {
   cashback: ShopProductCashback;
 };
 
-/** Stejný soft chip jako `IsNewBadge`, ikona mincí. */
+/** Soft brand chip (cashback) — jiný styl než skleněný `IsNewBadge`. */
 export default function ShopProductCashbackChip({ cashback }: Props) {
   const { t } = useTranslation();
   const valueLabel =

@@ -5,6 +5,7 @@ import { View, Pressable, TextInput, StyleSheet } from 'react-native';
 import { requestClientOtp, verifyClientOtp } from '@/api/auth';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeContext';
+import useThemeColors from '@/contexts/ThemeColors';
 import { useTranslation } from '@/hooks/useTranslation';
 import { Button } from '@/components/Button';
 import Header from '@/components/Header';
@@ -153,6 +154,7 @@ const styles = StyleSheet.create({
 });
 
 export default function LoginOtpScreen() {
+  const colors = useThemeColors();
   const { t } = useTranslation();
   const { setAuth } = useAuth();
   const params = useLocalSearchParams<{
@@ -347,9 +349,11 @@ export default function LoginOtpScreen() {
               handleVerify(undefined).catch(() => {});
             }}
             loading={loading}
-            size="large"
-            className="mb-4 mt-6"
-            textClassName="font-bold text-lg"
+            variant="ghost"
+            size="medium"
+            className="mb-4 mt-6 w-full py-4"
+            style={{ backgroundColor: colors.text, minHeight: 44 }}
+            textClassName={`font-medium ${colors.isDark ? 'text-[#0f0f0f]' : 'text-white'}`}
           />
 
           <Button

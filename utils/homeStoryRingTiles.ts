@@ -1,4 +1,4 @@
-import type { HomeStoryRingItemRaw } from '@/api/publicHomeStories';
+import { fetchHomeStoryRings, type HomeStoryRingItemRaw } from '@/api/publicHomeStories';
 import type { Locale } from '@/contexts/LanguageContext';
 
 export type HomeStoryRingTile = {
@@ -87,4 +87,9 @@ export function indexHomeStoryRingTilesByEmployeeId(
     index[tile.employeeId] = tile;
   }
   return index;
+}
+
+export async function loadHomeStoryRingTiles(locale: Locale): Promise<HomeStoryRingTile[]> {
+  const data = await fetchHomeStoryRings(locale);
+  return buildHomeStoryRingTiles(data.rings, locale);
 }
