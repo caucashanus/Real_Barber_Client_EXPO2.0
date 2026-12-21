@@ -2,8 +2,8 @@
   "expo": {
     "name": "Real Barber",
     "slug": "realbarber",
-    "version": "2.4.5",
-    "runtimeVersion": "2.4.5",
+    "version": "2.4.6",
+    "runtimeVersion": "2.4.6",
     "scheme": "realbarber",
     "experiments": {
       "tsconfigPaths": true
@@ -102,7 +102,7 @@
       "deploymentTarget": "16.4",
       "appleTeamId": "VK8YT9654D",
       "bundleIdentifier": "com.realbarber.client",
-      "buildNumber": "140",
+      "buildNumber": "141",
       "appStoreUrl": "https://apps.apple.com/app/id6760221388",
       "supportsTablet": false,
       "associatedDomains": [
