@@ -1,7 +1,7 @@
-import { Image } from 'expo-image';
 import React from 'react';
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 
+import HomeStoryRingAvatar from '@/components/home/stories/HomeStoryRingAvatar';
 import ThemedText from '@/components/ThemedText';
 import type { TranslationKey } from '@/locales';
 import { fillTranslationParams } from '@/utils/fillTranslationParams';
@@ -18,14 +18,15 @@ type Props = {
   t: (key: TranslationKey) => string;
 };
 
+const HIGHLIGHT_RING_WIDTH = 3;
+
 function HighlightCover({ coverUri }: { coverUri: string }) {
-  const size = EMPLOYEE_HIGHLIGHT_COVER_SIZE_PX;
   return (
-    <View
-      className="overflow-hidden rounded-full border-2 border-light-secondary bg-light-surface dark:border-dark-secondary dark:bg-dark-secondary"
-      style={{ width: size, height: size }}>
-      <Image source={{ uri: coverUri }} style={{ width: size, height: size }} contentFit="cover" />
-    </View>
+    <HomeStoryRingAvatar
+      thumbUri={coverUri}
+      size={EMPLOYEE_HIGHLIGHT_COVER_SIZE_PX}
+      ringWidth={HIGHLIGHT_RING_WIDTH}
+    />
   );
 }
 

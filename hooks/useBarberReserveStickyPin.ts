@@ -8,6 +8,7 @@ export function useBarberReserveStickyPin(scrollRef: RefObject<ScrollView | null
   const sectionTabsPinSentinelRef = useRef<View>(null);
   const stickyVisibleRef = useRef(false);
   const sectionTabsStickyVisibleRef = useRef(false);
+  const measureRafRef = useRef<number | null>(null);
   const [stickyVisible, setStickyVisible] = useState(false);
   const [sectionTabsStickyVisible, setSectionTabsStickyVisible] = useState(false);
 
@@ -50,13 +51,24 @@ export function useBarberReserveStickyPin(scrollRef: RefObject<ScrollView | null
     });
   }, [scrollRef, measureSentinelPastViewportTop, setSticky, setSectionTabsSticky]);
 
-  const remeasureReservePin = useCallback(() => {
-    requestAnimationFrame(() => {
+  /** Max 1× measureInWindow na animační snímek při scrollu. */
+  const scheduleStickyFromViewport = useCallback(() => {
+    if (measureRafRef.current != null) return;
+    measureRafRef.current = requestAnimationFrame(() => {
+      measureRafRef.current = null;
       updateStickyFromViewport();
     });
   }, [updateStickyFromViewport]);
 
+  const remeasureReservePin = useCallback(() => {
+    scheduleStickyFromViewport();
+  }, [scheduleStickyFromViewport]);
+
   const resetStickyPin = useCallback(() => {
+    if (measureRafRef.current != null) {
+      cancelAnimationFrame(measureRafRef.current);
+      measureRafRef.current = null;
+    }
     stickyVisibleRef.current = false;
     sectionTabsStickyVisibleRef.current = false;
     setStickyVisible(false);
@@ -68,6 +80,7 @@ export function useBarberReserveStickyPin(scrollRef: RefObject<ScrollView | null
     reservePinSentinelRef,
     sectionTabsPinSentinelRef,
     remeasureReservePin,
+    scheduleStickyFromViewport,
     updateStickyFromViewport,
     resetStickyPin,
     stickyVisible,

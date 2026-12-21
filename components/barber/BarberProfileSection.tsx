@@ -8,6 +8,10 @@ import type { TeamProfileNavSectionId } from '@/utils/buildTeamProfileNavSection
 type Props = {
   id: TeamProfileNavSectionId | 'branches' | 'otherBarbers';
   title: string;
+  /** Profil recenzí má vlastní hlavičku uvnitř `BarberReviewsSection`. */
+  showTitle?: boolean;
+  /** Horizontální carousel (`CardScroller` s `-mx-global`) — bez `overflow-hidden`. */
+  allowHorizontalBleed?: boolean;
   scrollContentRef?: React.RefObject<RNView | null>;
   remeasureGeneration?: number;
   onMeasure?: (id: TeamProfileNavSectionId, y: number) => void;
@@ -19,6 +23,8 @@ const NON_SPY_IDS = new Set<string>(['branches', 'otherBarbers']);
 export default function BarberProfileSection({
   id,
   title,
+  showTitle = true,
+  allowHorizontalBleed = false,
   scrollContentRef,
   remeasureGeneration = 0,
   onMeasure,
@@ -44,8 +50,10 @@ export default function BarberProfileSection({
       collapsable={false}
       nativeID={id}
       onLayout={measureInScrollContent}
-      className={`w-full max-w-full overflow-hidden ${BARBER_DETAIL_SECTION_SPACING}`}>
-      <ThemedText className="mb-3 text-xl font-semibold">{title}</ThemedText>
+      className={`w-full max-w-full ${allowHorizontalBleed ? 'overflow-visible' : 'overflow-hidden'} ${BARBER_DETAIL_SECTION_SPACING}`}>
+      {showTitle ? (
+        <ThemedText className="mb-3 text-xl font-semibold">{title}</ThemedText>
+      ) : null}
       {children}
     </View>
   );

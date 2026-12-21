@@ -231,8 +231,14 @@ export default function BarberProfileMainSections({
         ? wrap('about', <BarberAboutSection description={bio} embedded showHeading={false} t={t} />)
         : null}
 
-      {wrap(
-        'reviews',
+      <BarberProfileSection
+        id="reviews"
+        title={titleFor('reviews')}
+        showTitle={false}
+        allowHorizontalBleed
+        scrollContentRef={scrollContentRef}
+        remeasureGeneration={sectionRemeasureGeneration}
+        onMeasure={onMeasureSection}>
         <BarberReviewsSection
           reviews={reviews}
           hasReviewed={hasReviewed}
@@ -248,11 +254,10 @@ export default function BarberProfileMainSections({
           onPrevious={reviewsPagination.goPrevious}
           onNext={reviewsPagination.goNext}
           onLayout={() => {}}
-          embedded
-          showHeading={false}
+          embedded={false}
           t={t}
         />
-      )}
+      </BarberProfileSection>
 
       {!showHeroWorkGallery && showMedia
         ? wrap(

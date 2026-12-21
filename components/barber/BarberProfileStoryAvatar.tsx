@@ -35,7 +35,10 @@ export default function BarberProfileStoryAvatar({
       accessibilityRole="button"
       accessibilityLabel={displayName}
       className="active:opacity-85">
-      <HomeStoryRingAvatar size={BARBER_PROFILE_AVATAR_OUTER_PX} ringWidth={RING_WIDTH}>
+      <HomeStoryRingAvatar
+        size={BARBER_PROFILE_AVATAR_OUTER_PX}
+        ringWidth={RING_WIDTH}
+        variant="active">
         {avatar(INNER_SIZE)}
       </HomeStoryRingAvatar>
     </Pressable>

@@ -24,6 +24,7 @@ import {
   buildReviewStatsFromPage,
   getPragueTodayDateString,
   getTeamMemberBio,
+  getTeamMemberDescription,
   getTeamMemberDisplayName,
   getTeamMemberPhone,
   getTodayShiftStatus,
@@ -162,6 +163,10 @@ export function useBarberDetailScreen(idOrSlug: string) {
     () => (employee ? getTeamMemberBio(employee, locale) : null),
     [employee, locale]
   );
+  const aboutDescription = useMemo(
+    () => (employee ? getTeamMemberDescription(employee, locale) : null),
+    [employee, locale]
+  );
   const shiftBranches = useMemo(
     () => (employee ? branchesFromShiftCalendar(employee, employee.shiftCalendar) : []),
     [employee]
@@ -197,7 +202,7 @@ export function useBarberDetailScreen(idOrSlug: string) {
   const showNearestSlotsSection = nearestSlotDayGroups.length > 0;
   const reviewParams = employee ? buildBarberReviewParamsFromPage(employee) : '';
   const showSkills = employee ? hasSkillContent(employee) : false;
-  const showAbout = Boolean(bio?.trim());
+  const showAbout = Boolean(aboutDescription?.trim());
   const showMedia = (employee?.media?.length ?? 0) > 0;
   return {
     employee,
@@ -208,6 +213,7 @@ export function useBarberDetailScreen(idOrSlug: string) {
     error,
     displayName,
     bio,
+    aboutDescription,
     nearestSlotDayGroups,
     todayShiftStatus,
     employeePhone,

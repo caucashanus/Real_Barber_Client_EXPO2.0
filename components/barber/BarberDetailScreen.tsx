@@ -95,6 +95,7 @@ export default function BarberDetailScreen() {
     error,
     displayName,
     bio,
+    aboutDescription,
     nearestSlotDayGroups,
     todayShiftStatus,
     shiftCalendarConfigured,
@@ -123,21 +124,21 @@ export default function BarberDetailScreen() {
     scrollContentRef,
     reservePinSentinelRef,
     remeasureReservePin,
-    updateStickyFromViewport,
+    scheduleStickyFromViewport,
     resetStickyPin,
     stickyVisible,
     sectionTabsPinSentinelRef,
     sectionTabsStickyVisible,
   } = useBarberReserveStickyPin(scrollRef);
-  const updateStickyRef = useRef(updateStickyFromViewport);
-  updateStickyRef.current = updateStickyFromViewport;
+  const scheduleStickyRef = useRef(scheduleStickyFromViewport);
+  scheduleStickyRef.current = scheduleStickyFromViewport;
   const onScrollSpyRef = useRef<
     ((event: NativeSyntheticEvent<NativeScrollEvent>) => void) | null
   >(null);
   const { scrollY, onScroll, scrollEventThrottle, animatedScroll } = useHomeTabScrollSync({
     scrollRef,
     preferNativeOnScroll: true,
-    onScrollOffset: () => updateStickyRef.current(),
+    onScrollOffset: () => scheduleStickyRef.current(),
     onScrollEvent: (event) => onScrollSpyRef.current?.(event),
   });
   const [sectionRemeasureGeneration, setSectionRemeasureGeneration] = useState(0);
@@ -266,14 +267,14 @@ export default function BarberDetailScreen() {
     return buildTeamProfileNavSections({
       locale,
       employee,
-      bio,
+      bio: aboutDescription,
       shiftCalendarConfigured,
       showNearestSlots: showNearestSlotsSection,
       displayTotalReviews: displayTotal,
       showHeroWorkGallery: showWorkGallery,
     });
   }, [
-    bio,
+    aboutDescription,
     displayTotal,
     employee,
     locale,
@@ -366,7 +367,7 @@ export default function BarberDetailScreen() {
       onScrollToReviews={scrollToReviews}
       isNew={showIsNew(employee)}
       birthdayBadge={birthdayBadge}
-      bioPreview={showAbout && showWorkGallery ? bio : null}
+      bioPreview={showWorkGallery && bio?.trim() ? bio : null}
       storyThumbUrl={hasProfileStories ? storyThumbUrl : null}
       onOpenStories={hasProfileStories ? () => void openEmployeeStories() : undefined}
       t={t}
@@ -389,7 +390,7 @@ export default function BarberDetailScreen() {
     <BarberProfileMainSections
       employee={employee}
       displayName={displayName}
-      bio={bio}
+      bio={aboutDescription}
       locale={locale}
       today={today}
       shiftCalendarConfigured={shiftCalendarConfigured}

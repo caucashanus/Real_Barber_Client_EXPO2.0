@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 
 import { BARBER_PROFILE_SECTION_SCROLL_OFFSET_PX } from '@/constants/barberDetailLayout';
@@ -8,8 +8,17 @@ const SPY_PAUSE_MS = 650;
 
 export function useBarberProfileScrollSpy(sectionIds: TeamProfileNavSectionId[]) {
   const offsetsRef = useRef<Partial<Record<TeamProfileNavSectionId, number>>>({});
+  const activeIdRef = useRef<TeamProfileNavSectionId | null>(sectionIds[0] ?? null);
   const [activeId, setActiveId] = useState<TeamProfileNavSectionId | null>(sectionIds[0] ?? null);
   const pauseSpyUntilRef = useRef(0);
+
+  const sectionIdsKey = sectionIds.join('\0');
+
+  useEffect(() => {
+    const next = sectionIds[0] ?? null;
+    activeIdRef.current = next;
+    setActiveId(next);
+  }, [sectionIdsKey]);
 
   const registerSectionOffset = useCallback((id: TeamProfileNavSectionId, y: number) => {
     offsetsRef.current[id] = y;
@@ -25,6 +34,8 @@ export function useBarberProfileScrollSpy(sectionIds: TeamProfileNavSectionId[])
         if (y == null) continue;
         if (y <= probe) current = id;
       }
+      if (current === activeIdRef.current) return;
+      activeIdRef.current = current;
       setActiveId(current);
     },
     [sectionIds]
@@ -46,6 +57,7 @@ export function useBarberProfileScrollSpy(sectionIds: TeamProfileNavSectionId[])
       const y = offsetsRef.current[id];
       if (y == null) return;
       pauseSpyUntilRef.current = Date.now() + SPY_PAUSE_MS;
+      activeIdRef.current = id;
       setActiveId(id);
       scrollRef.current?.scrollTo({
         y: Math.max(0, y - BARBER_PROFILE_SECTION_SCROLL_OFFSET_PX),

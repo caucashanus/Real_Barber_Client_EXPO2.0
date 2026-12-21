@@ -256,11 +256,17 @@ export function getTeamMemberDisplayName(employee: TeamMemberPageEmployee, local
   );
 }
 
+/** Krátký tagline pod jménem (ne sekce „O mně“). */
 export function getTeamMemberBio(employee: TeamMemberPageEmployee, locale: Locale): string | null {
-  return (
-    pickTeamMemberLocalizedField(employee, 'bio', locale) ??
-    pickTeamMemberLocalizedField(employee, 'description', locale)
-  );
+  return pickTeamMemberLocalizedField(employee, 'bio', locale);
+}
+
+/** Delší text v sekci „O mně“ na profilu. */
+export function getTeamMemberDescription(
+  employee: TeamMemberPageEmployee,
+  locale: Locale
+): string | null {
+  return pickTeamMemberLocalizedField(employee, 'description', locale);
 }
 
 export function getTeamMemberBranchName(branch: TeamMemberPageBranch, locale: Locale): string {

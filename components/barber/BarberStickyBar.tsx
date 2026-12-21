@@ -1,5 +1,5 @@
-import React, { useEffect, useRef } from 'react';
-import { Animated, Pressable, View, useWindowDimensions } from 'react-native';
+import React from 'react';
+import { Pressable, View, useWindowDimensions } from 'react-native';
 
 import BarberProfileSectionTabs from '@/components/barber/BarberProfileSectionTabs';
 import Icon from '@/components/Icon';
@@ -46,30 +46,11 @@ export default function BarberStickyBar({
   onPhonePress,
 }: BarberStickyBarProps) {
   const { width } = useWindowDimensions();
-  const contentOpacity = useRef(new Animated.Value(visible ? 1 : 0)).current;
-  const tabsOpacity = useRef(new Animated.Value(sectionTabsStickyVisible ? 1 : 0)).current;
   const liveVariant = getShiftLiveIndicatorVariant(shiftStatus);
-
-  useEffect(() => {
-    Animated.timing(contentOpacity, {
-      toValue: visible ? 1 : 0,
-      duration: visible ? 120 : 80,
-      useNativeDriver: true,
-    }).start();
-  }, [visible, contentOpacity]);
-
-  useEffect(() => {
-    Animated.timing(tabsOpacity, {
-      toValue: sectionTabsStickyVisible ? 1 : 0,
-      duration: sectionTabsStickyVisible ? 120 : 80,
-      useNativeDriver: true,
-    }).start();
-  }, [sectionTabsStickyVisible, tabsOpacity]);
 
   if (width >= 768) return null;
 
   const showTabsRow = navSections.length > 0;
-  /** Rezervovaná výška — řádek tabů neroste až při pinu (bez skoku obsahu). */
   const tabsRowHeight =
     showTabsRow && visible ? BARBER_DETAIL_SECTION_TABS_STICKY_ROW_HEIGHT : 0;
 
@@ -89,10 +70,9 @@ export default function BarberStickyBar({
           <Icon name="ArrowLeft" size={20} strokeWidth={1.5} />
         </Pressable>
 
-        <Animated.View
+        <View
           pointerEvents={visible ? 'auto' : 'none'}
-          style={{ opacity: contentOpacity, flex: 1, minWidth: 0 }}
-          className="ml-1.5 max-w-full flex-row items-center">
+          className="ml-1.5 min-w-0 flex-1 flex-row items-center">
           <View className="min-w-0 flex-1 flex-row items-center">
             <ThemedText className="min-w-0 flex-1 text-sm font-semibold" numberOfLines={1}>
               {displayName}
@@ -121,14 +101,14 @@ export default function BarberStickyBar({
             style={{ maxWidth: 108 }}
             href={buildBarberBookingHref({ employeeId })}
           />
-        </Animated.View>
+        </View>
       </View>
 
       {showTabsRow ? (
-        <Animated.View
+        <View
           pointerEvents={sectionTabsStickyVisible ? 'auto' : 'none'}
           style={{
-            opacity: tabsOpacity,
+            opacity: sectionTabsStickyVisible ? 1 : 0,
             height: tabsRowHeight,
             overflow: 'hidden',
           }}
@@ -146,7 +126,7 @@ export default function BarberStickyBar({
               appearance="sticky"
             />
           </View>
-        </Animated.View>
+        </View>
       ) : null}
     </View>
   );
