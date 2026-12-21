@@ -21,6 +21,7 @@ import HomeTodayTeamSection from '@/components/home/HomeTodayTeamSection';
 import HomeStoryRingsSection from '@/components/home/stories/HomeStoryRingsSection';
 import { HomeStoryRingsTileSync } from '@/contexts/HomeStoryRingsContext';
 import SurfaceCard from '@/components/layout/SurfaceCard';
+import HomeAppearancePrompt from '@/components/home/HomeAppearancePrompt';
 import NotificationPromptSheet from '@/components/NotificationPromptSheet';
 import ThemeScroller from '@/components/ThemeScroller';
 import ThemedText from '@/components/ThemedText';
@@ -137,6 +138,7 @@ export default function RealBarberHomeTab() {
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={accentColor} />
         }>
+        <HomeAppearancePrompt />
         <NotificationPromptSheet />
         <View className="flex-1 pt-4">
           <View>

@@ -10,17 +10,22 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
+import Animated, {
+  cancelAnimation,
+  Easing,
+  runOnJS,
+  type SharedValue,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import StoryMediaStage from '@/components/employee/stories/StoryMediaStage';
 import Icon from '@/components/Icon';
 import ThemedText from '@/components/ThemedText';
 import type { Locale } from '@/contexts/LanguageContext';
-import {
-  STORY_DURATION_MS,
-  STORY_PROGRESS_TICK_MS,
-  STORY_SWIPE_THRESHOLD_PX,
-} from '@/lib/stories/storyViewerTiming';
+import { STORY_DURATION_MS, STORY_SWIPE_THRESHOLD_PX } from '@/lib/stories/storyViewerTiming';
 import type { TranslationKey } from '@/locales';
 import type { EmployeeStoryViewerItem } from '@/utils/employeeStories';
 import { formatStoryRelativeTime } from '@/utils/formatStoryRelativeTime';
@@ -64,28 +69,31 @@ function authorInitials(name: string): string {
     .join('');
 }
 
+function StoryProgressActiveFill({ progress }: { progress: SharedValue<number> }) {
+  const fillStyle = useAnimatedStyle(() => ({
+    width: `${Math.min(1, Math.max(0, progress.value)) * 100}%`,
+  }));
+
+  return <Animated.View className="h-full bg-white" style={fillStyle} />;
+}
+
 function StoryProgressSegments({
   count,
   activeIndex,
-  progress,
+  activeProgress,
 }: {
   count: number;
   activeIndex: number;
-  progress: number;
+  activeProgress: SharedValue<number>;
 }) {
   return (
     <View className="flex-row gap-1">
-      {Array.from({ length: count }, (_, i) => {
-        const fill = i < activeIndex ? 1 : i === activeIndex ? progress : 0;
-        return (
-          <View key={i} className="h-1 flex-1 overflow-hidden rounded-full bg-white/35">
-            <View
-              className="h-full bg-white"
-              style={{ width: `${Math.min(1, Math.max(0, fill)) * 100}%` }}
-            />
-          </View>
-        );
-      })}
+      {Array.from({ length: count }, (_, i) => (
+        <View key={i} className="h-1 flex-1 overflow-hidden rounded-full bg-white/35">
+          {i < activeIndex ? <View className="h-full w-full bg-white" /> : null}
+          {i === activeIndex ? <StoryProgressActiveFill progress={activeProgress} /> : null}
+        </View>
+      ))}
     </View>
   );
 }
@@ -107,14 +115,12 @@ export default function EmployeeStoryViewer({
 }: Props) {
   const insets = useSafeAreaInsets();
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
-  const [progress, setProgress] = useState(0);
   const [paused, setPaused] = useState(false);
   const [audioMuted, setAudioMuted] = useState(false);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const activeProgress = useSharedValue(0);
   const storyTimingRef = useRef({
     storyId: '',
     accumulatedMs: 0,
-    runningSince: 0,
   });
   const exhaustedFiredRef = useRef(false);
   const pauseGuardRef = useRef(true);
@@ -123,33 +129,19 @@ export default function EmployeeStoryViewer({
   const isFirst = storyIndex <= 0;
   const isLast = storyIndex >= stories.length - 1;
 
-  const clearTimer = useCallback(() => {
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
-  }, []);
+  const freezeStoryProgress = useCallback(() => {
+    cancelAnimation(activeProgress);
+    storyTimingRef.current.accumulatedMs = activeProgress.value * STORY_DURATION_MS;
+  }, [activeProgress]);
 
-  const freezeStoryElapsed = useCallback(() => {
-    const timing = storyTimingRef.current;
-    if (timing.runningSince > 0) {
-      timing.accumulatedMs += Date.now() - timing.runningSince;
-      timing.runningSince = 0;
-    }
-  }, []);
-
-  const storyElapsedMs = useCallback(() => {
-    const timing = storyTimingRef.current;
-    return (
-      timing.accumulatedMs +
-      (timing.runningSince > 0 ? Date.now() - timing.runningSince : 0)
-    );
-  }, []);
-
-  const resetStoryTiming = useCallback((storyId: string) => {
-    storyTimingRef.current = { storyId, accumulatedMs: 0, runningSince: 0 };
-    setProgress(0);
-  }, []);
+  const resetStoryTiming = useCallback(
+    (storyId: string) => {
+      cancelAnimation(activeProgress);
+      storyTimingRef.current = { storyId, accumulatedMs: 0 };
+      activeProgress.value = 0;
+    },
+    [activeProgress]
+  );
 
   const finishOrAdvance = useCallback(() => {
     if (storyIndex < stories.length - 1) {
@@ -166,20 +158,31 @@ export default function EmployeeStoryViewer({
     onClose();
   }, [onClose, onStoriesExhausted, onStoryIndexChange, stories.length, storyIndex]);
 
-  const startProgressTimer = useCallback(() => {
-    clearTimer();
-    storyTimingRef.current.runningSince = Date.now();
-    timerRef.current = setInterval(() => {
-      const elapsed = storyElapsedMs();
-      const p = elapsed / STORY_DURATION_MS;
-      setProgress(p);
-      if (p >= 1) {
-        freezeStoryElapsed();
-        clearTimer();
-        finishOrAdvance();
+  const onActiveStoryProgressComplete = useCallback(() => {
+    storyTimingRef.current.accumulatedMs = STORY_DURATION_MS;
+    finishOrAdvance();
+  }, [finishOrAdvance]);
+
+  const startProgressAnimation = useCallback(() => {
+    cancelAnimation(activeProgress);
+    const remainingMs = Math.max(0, STORY_DURATION_MS - storyTimingRef.current.accumulatedMs);
+    const from = storyTimingRef.current.accumulatedMs / STORY_DURATION_MS;
+    activeProgress.value = from;
+    if (remainingMs <= 0) {
+      activeProgress.value = 1;
+      onActiveStoryProgressComplete();
+      return;
+    }
+    activeProgress.value = withTiming(
+      1,
+      { duration: remainingMs, easing: Easing.linear },
+      (finished) => {
+        if (finished) {
+          runOnJS(onActiveStoryProgressComplete)();
+        }
       }
-    }, STORY_PROGRESS_TICK_MS);
-  }, [clearTimer, finishOrAdvance, freezeStoryElapsed, storyElapsedMs]);
+    );
+  }, [activeProgress, onActiveStoryProgressComplete]);
 
   const goNext = useCallback(() => {
     finishOrAdvance();
@@ -208,36 +211,35 @@ export default function EmployeeStoryViewer({
 
   useEffect(() => {
     if (!visible) {
-      freezeStoryElapsed();
-      clearTimer();
+      freezeStoryProgress();
       if (storyId) {
-        storyTimingRef.current = { storyId, accumulatedMs: 0, runningSince: 0 };
+        storyTimingRef.current = { storyId, accumulatedMs: 0 };
       }
-      setProgress(0);
+      activeProgress.value = 0;
       setPaused(false);
       setAudioMuted(false);
       exhaustedFiredRef.current = false;
     }
-  }, [clearTimer, freezeStoryElapsed, storyId, visible]);
+  }, [activeProgress, freezeStoryProgress, storyId, visible]);
 
   useEffect(() => {
     if (!visible || !storyId) {
-      freezeStoryElapsed();
-      clearTimer();
+      freezeStoryProgress();
       return;
     }
     if (timerPaused) {
-      freezeStoryElapsed();
-      clearTimer();
+      freezeStoryProgress();
       return;
     }
     exhaustedFiredRef.current = false;
-    startProgressTimer();
-    return clearTimer;
+    startProgressAnimation();
+    return () => {
+      cancelAnimation(activeProgress);
+    };
   }, [
-    clearTimer,
-    freezeStoryElapsed,
-    startProgressTimer,
+    activeProgress,
+    freezeStoryProgress,
+    startProgressAnimation,
     storyId,
     timerPaused,
     visible,
@@ -359,7 +361,7 @@ export default function EmployeeStoryViewer({
           <StoryProgressSegments
             count={stories.length}
             activeIndex={storyIndex}
-            progress={progress}
+            activeProgress={activeProgress}
           />
           <View className="-mt-1.5 flex-row items-center gap-2">
             <Pressable
