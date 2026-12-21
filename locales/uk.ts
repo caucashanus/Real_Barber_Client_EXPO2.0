@@ -2324,6 +2324,8 @@ export const uk: Record<TranslationKey, string> = {
   shopGiftVoucherStep2Eyebrow: 'Крок 2 / 3',
   shopGiftVoucherStep2Title: 'Оберіть вигляд сертифіката.',
   shopGiftVoucherStep2Subtitle: 'Оберіть дизайн для нагоди.',
+  shopGiftVoucherStep2TitlePhysical: 'Так виглядає фізичний сертифікат.',
+  shopGiftVoucherStep2SubtitlePhysical: 'Сертифікат ви отримаєте в чорному конверті.',
   shopGiftVoucherSelectedDesignLabel: 'Обраний вигляд',
   shopGiftVoucherStep3Eyebrow: 'Крок 3 / 3',
   shopGiftVoucherStep3Title: 'На яку суму?',

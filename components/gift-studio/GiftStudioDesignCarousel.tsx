@@ -18,20 +18,17 @@ import {
   DESIGNS,
   GIFT_STUDIO_DESIGN_CAROUSEL_SPACE,
   giftStudioDesignCarouselCardWidth,
-  isDigitalOnlyDesign,
   type DesignId,
 } from '@/utils/shop/giftStudioOptions';
 
 type Props = {
   highlightDesign: DesignId;
-  isDigital: boolean;
   onDesignPress: (id: DesignId) => void;
 };
 
 type CarouselItemProps = {
   designId: DesignId;
   selected: boolean;
-  digitalOnly: boolean;
   cardWidth: number;
   slotHeight: number;
   onPress: () => void;
@@ -40,7 +37,6 @@ type CarouselItemProps = {
 function DesignCarouselItem({
   designId,
   selected,
-  digitalOnly,
   cardWidth,
   slotHeight,
   onPress,
@@ -56,7 +52,7 @@ function DesignCarouselItem({
     transform: [{ scale: scale.value }],
   }));
 
-  const opacity = digitalOnly ? 0.45 : selected ? 1 : 0.72;
+  const opacity = selected ? 1 : 0.72;
 
   return (
     <Pressable
@@ -79,11 +75,8 @@ function DesignCarouselItem({
   );
 }
 
-export default function GiftStudioDesignCarousel({
-  highlightDesign,
-  isDigital,
-  onDesignPress,
-}: Props) {
+/** Digitální poukaz — výběr ze tří motivů. */
+export default function GiftStudioDesignCarousel({ highlightDesign, onDesignPress }: Props) {
   const { width: windowWidth } = useWindowDimensions();
   const cardWidth = giftStudioDesignCarouselCardWidth(windowWidth);
   const slotHeight = giftStudioDesignCarouselSlotHeight(cardWidth);
@@ -124,14 +117,11 @@ export default function GiftStudioDesignCarousel({
       }}>
       {DESIGNS.map((item) => {
         const selected = item.id === highlightDesign;
-        const digitalOnly = !isDigital && isDigitalOnlyDesign(item.id);
-
         return (
           <DesignCarouselItem
             key={item.id}
             designId={item.id}
             selected={selected}
-            digitalOnly={digitalOnly}
             cardWidth={cardWidth}
             slotHeight={slotHeight}
             onPress={() => handlePress(item.id)}

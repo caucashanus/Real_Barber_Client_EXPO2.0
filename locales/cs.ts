@@ -2324,6 +2324,8 @@ export const cs: Record<TranslationKey, string> = {
   shopGiftVoucherStep2Eyebrow: 'Krok 2 / 3',
   shopGiftVoucherStep2Title: 'Vyberte vzhled poukazu.',
   shopGiftVoucherStep2Subtitle: 'Zvolte design, který se hodí k příležitosti.',
+  shopGiftVoucherStep2TitlePhysical: 'Takto vypadá fyzický poukaz.',
+  shopGiftVoucherStep2SubtitlePhysical: 'Poukaz vám předáme v černé obálce.',
   shopGiftVoucherSelectedDesignLabel: 'Vybraný vzhled',
   shopGiftVoucherStep3Eyebrow: 'Krok 3 / 3',
   shopGiftVoucherStep3Title: 'Na jakou částku?',

@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { View } from 'react-native';
 
 import GiftStudioDesignCarousel from '@/components/gift-studio/GiftStudioDesignCarousel';
+import GiftStudioSmCardFrame from '@/components/gift-studio/GiftStudioSmCardFrame';
 import GiftStudioStepLayout from '@/components/gift-studio/GiftStudioStepLayout';
 import Icon, { type IconName } from '@/components/Icon';
 import ThemedText from '@/components/ThemedText';
@@ -9,7 +10,7 @@ import { useGiftStudio } from '@/contexts/GiftStudioContext';
 import { useGiftStudioStepFooter } from '@/contexts/GiftStudioStepFooterContext';
 import { useThemeColors } from '@/contexts/ThemeColors';
 import { useTranslation } from '@/hooks/useTranslation';
-import { isDigitalOnlyDesign, type DesignId } from '@/utils/shop/giftStudioOptions';
+import type { DesignId } from '@/utils/shop/giftStudioOptions';
 
 type Props = {
   onContinue: () => void;
@@ -30,25 +31,10 @@ export default function GiftStudioDesignStep({ onContinue }: Props) {
   const { setFooter } = useGiftStudioStepFooter();
   const { draft, update } = useGiftStudio();
   const isDigital = draft.type === 'digital';
-  const [previewDesign, setPreviewDesign] = useState<DesignId>(draft.design);
-
-  useEffect(() => {
-    if (isDigital) setPreviewDesign(draft.design);
-  }, [isDigital, draft.design]);
-
-  useEffect(() => {
-    if (!isDigital) setPreviewDesign('classic');
-  }, [isDigital]);
-
-  const highlightDesign = isDigital ? draft.design : previewDesign;
+  const highlightDesign = draft.design;
 
   const selectDesign = (id: DesignId) => {
-    if (!isDigital && isDigitalOnlyDesign(id)) {
-      setPreviewDesign(id);
-      return;
-    }
     update({ design: id });
-    setPreviewDesign(id);
   };
 
   const designLabelKey = (id: DesignId) => {
@@ -62,43 +48,48 @@ export default function GiftStudioDesignStep({ onContinue }: Props) {
     return () => setFooter(null);
   }, [onContinue, setFooter, t]);
 
+  const stepTitle = isDigital
+    ? t('shopGiftVoucherStep2Title')
+    : t('shopGiftVoucherStep2TitlePhysical');
+  const stepSubtitle = isDigital
+    ? t('shopGiftVoucherStep2Subtitle')
+    : t('shopGiftVoucherStep2SubtitlePhysical');
+
   return (
     <GiftStudioStepLayout
       eyebrow={t('shopGiftVoucherStep2Eyebrow')}
-      title={t('shopGiftVoucherStep2Title')}
-      subtitle={t('shopGiftVoucherStep2Subtitle')}>
+      title={stepTitle}
+      subtitle={stepSubtitle}>
       <View style={{ width: '100%' }}>
-        <GiftStudioDesignCarousel
-          highlightDesign={highlightDesign}
-          isDigital={isDigital}
-          onDesignPress={selectDesign}
-        />
-        {!isDigital && isDigitalOnlyDesign(highlightDesign) ? (
+        {isDigital ? (
+          <GiftStudioDesignCarousel
+            highlightDesign={highlightDesign}
+            onDesignPress={selectDesign}
+          />
+        ) : (
+          <GiftStudioSmCardFrame design="classic" />
+        )}
+
+        {isDigital ? (
           <>
-            <View style={{ height: ROW_GAP, width: '100%' }} />
-            <ThemedText className="text-center text-xs text-light-subtext dark:text-dark-subtext">
-              {t('shopGiftVoucherDigitalOnlyHint')}
-            </ThemedText>
+            <View style={{ height: CAROUSEL_FOOTER_GAP, width: '100%' }} />
+            <View
+              style={{ width: '100%' }}
+              accessibilityRole="summary"
+              accessibilityLabel={`${t('shopGiftVoucherSelectedDesignLabel')}: ${t(designLabelKey(highlightDesign))}`}>
+              <ThemedText className="text-base text-light-subtext dark:text-dark-subtext">
+                {t('shopGiftVoucherSelectedDesignLabel')}
+              </ThemedText>
+              <View style={{ height: ROW_GAP, width: '100%' }} />
+              <View className="flex-row items-center gap-2">
+                <Icon name={DESIGN_ICON[highlightDesign]} size={24} color={colors.text} />
+                <ThemedText className="text-2xl font-semibold">
+                  {t(designLabelKey(highlightDesign))}
+                </ThemedText>
+              </View>
+            </View>
           </>
         ) : null}
-
-        <View style={{ height: CAROUSEL_FOOTER_GAP, width: '100%' }} />
-
-        <View
-          style={{ width: '100%' }}
-          accessibilityRole="summary"
-          accessibilityLabel={`${t('shopGiftVoucherSelectedDesignLabel')}: ${t(designLabelKey(highlightDesign))}`}>
-          <ThemedText className="text-base text-light-subtext dark:text-dark-subtext">
-            {t('shopGiftVoucherSelectedDesignLabel')}
-          </ThemedText>
-          <View style={{ height: ROW_GAP, width: '100%' }} />
-          <View className="flex-row items-center gap-2">
-            <Icon name={DESIGN_ICON[highlightDesign]} size={24} color={colors.text} />
-            <ThemedText className="text-2xl font-semibold">
-              {t(designLabelKey(highlightDesign))}
-            </ThemedText>
-          </View>
-        </View>
       </View>
     </GiftStudioStepLayout>
   );

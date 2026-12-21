@@ -1,14 +1,17 @@
 import React from 'react';
-import { View } from 'react-native';
 
-import GiftStudioStepCardPreview from '@/components/gift-studio/GiftStudioStepCardPreview';
+import GiftCard from '@/components/gift-studio/GiftCard';
+import { useGiftStudio } from '@/contexts/GiftStudioContext';
 import type { DesignId } from '@/utils/shop/giftStudioOptions';
 
-/** Jedna šablona karty — krok 3 (hodnota) i preview musí použít stejný obal. */
 export default function GiftStudioStepAmountStyleCard({ design }: { design?: DesignId }) {
+  const { draft, displayAmount } = useGiftStudio();
   return (
-    <View style={{ width: '100%', paddingHorizontal: 4 }}>
-      <GiftStudioStepCardPreview design={design} prominentGiftCardTitle frameless />
-    </View>
+    <GiftCard
+      voucherType={draft.type}
+      design={design ?? draft.design}
+      amount={displayAmount}
+      frameless
+    />
   );
 }

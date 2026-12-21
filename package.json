@@ -12,6 +12,7 @@
     "sync:gallery": "node scripts/sync-branches-gallery.mjs",
     "sync:rbicek-flow": "node scripts/sync-rbicek-flow.mjs",
     "sync:locales": "node scripts/sync-locales-from-csv.mjs",
+    "sync:gift-studio-svgs": "node scripts/sync-gift-studio-svgs.mjs",
     "test": "vitest run",
     "format": "eslint \"**/*.{js,jsx,ts,tsx}\" --fix && prettier \"**/*.{js,jsx,ts,tsx,json}\" --write",
     "postinstall": "patch-package"

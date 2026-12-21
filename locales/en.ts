@@ -2323,6 +2323,8 @@ export const en = {
   shopGiftVoucherStep2Eyebrow: 'Step 2 / 3',
   shopGiftVoucherStep2Title: 'Choose voucher design.',
   shopGiftVoucherStep2Subtitle: 'Pick a design that fits the occasion.',
+  shopGiftVoucherStep2TitlePhysical: 'This is what the physical voucher looks like.',
+  shopGiftVoucherStep2SubtitlePhysical: 'We will hand you the voucher in a black envelope.',
   shopGiftVoucherSelectedDesignLabel: 'Selected design',
   shopGiftVoucherStep3Eyebrow: 'Step 3 / 3',
   shopGiftVoucherStep3Title: 'What amount?',

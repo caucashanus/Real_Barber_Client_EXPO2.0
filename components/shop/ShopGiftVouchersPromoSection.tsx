@@ -16,8 +16,10 @@ type Props = {
   className?: string;
 };
 
+const DEFAULT_CLASS = 'mt-10';
+
 /** E-shop katalog + homepage — promo blok na Gift Studio (parita s web `ShopGiftVouchersPromoSection`). */
-export default function ShopGiftVouchersPromoSection({ className = '' }: Props) {
+export default function ShopGiftVouchersPromoSection({ className = DEFAULT_CLASS }: Props) {
   const { apiToken } = useAuth();
   const colors = useThemeColors();
   const { t } = useTranslation();
@@ -33,7 +35,7 @@ export default function ShopGiftVouchersPromoSection({ className = '' }: Props) 
 
   return (
     <View
-      className={`mt-10 flex-row items-stretch gap-4 ${className}`.trim()}
+      className={`flex-row items-stretch gap-4 pb-4 ${className}`.trim()}
       accessibilityRole="none"
       accessible>
       <View className="min-w-0 flex-1 justify-center gap-2.5">

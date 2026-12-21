@@ -197,9 +197,11 @@ export default function RealBarberHomeTab() {
               showDayChips
             />
 
-            <ShopGiftVouchersPromoSection className="mb-6 mt-10" />
+            <ShopGiftVouchersPromoSection />
 
-            <HomeHaircutCatalogSection locale={locale} t={t} className="mb-6 mt-10" />
+            <View className="mt-10">
+              <HomeHaircutCatalogSection locale={locale} t={t} className="mb-6" />
+            </View>
           </View>
         </View>
       </ThemeScroller>
