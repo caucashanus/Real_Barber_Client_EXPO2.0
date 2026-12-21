@@ -6,6 +6,16 @@ import { Platform, View } from 'react-native';
 
 export type VideoPlayerContentFit = 'contain' | 'cover';
 
+type ExpoVideoPlayer = ReturnType<typeof useVideoPlayer>;
+
+function safePlayerAction(action: (player: ExpoVideoPlayer) => void, player: ExpoVideoPlayer) {
+  try {
+    action(player);
+  } catch {
+    // expo-video: native shared object už uvolněný (např. unmount modalu).
+  }
+}
+
 export interface VideoPlayerProps {
   uri: string;
   style?: StyleProp<ViewStyle>;
@@ -46,25 +56,31 @@ export default function VideoPlayer(props: VideoPlayerProps) {
   const source = useMemo(() => ({ uri }), [uri]);
 
   const player = useVideoPlayer(source, (p) => {
-    p.loop = isLooping;
-    p.muted = muted;
-    if (shouldPlay) {
-      p.play();
-    }
+    safePlayerAction((pl) => {
+      pl.loop = isLooping;
+      pl.muted = muted;
+      if (shouldPlay) {
+        pl.play();
+      }
+    }, p);
   });
 
   useEffect(() => {
     if (shouldPlay) {
-      player.muted = muted;
-      player.play();
+      safePlayerAction((pl) => {
+        pl.muted = muted;
+        pl.play();
+      }, player);
     } else {
-      player.pause();
+      safePlayerAction((pl) => pl.pause(), player);
     }
   }, [player, shouldPlay, muted]);
 
   useEffect(() => {
-    player.loop = isLooping;
-    player.muted = muted;
+    safePlayerAction((pl) => {
+      pl.loop = isLooping;
+      pl.muted = muted;
+    }, player);
   }, [player, isLooping, muted]);
 
   useEffect(() => {
@@ -76,9 +92,9 @@ export default function VideoPlayer(props: VideoPlayerProps) {
       if (!shouldPlay || !resumeOnFocus) {
         return undefined;
       }
-      player.play();
+      safePlayerAction((pl) => pl.play(), player);
       return () => {
-        player.pause();
+        safePlayerAction((pl) => pl.pause(), player);
       };
     }, [player, shouldPlay, resumeOnFocus])
   );

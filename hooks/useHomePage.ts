@@ -2,6 +2,7 @@ import { useFocusEffect } from "expo-router/react-navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { getHome, type HomeReferralPromo } from '@/api/home';
+import { fetchHomeStoryRings } from '@/api/publicHomeStories';
 import type { Booking } from '@/api/bookings';
 import type { ClientCoupon } from '@/api/client-coupons';
 import type { ClientPoster } from '@/api/client-posters';
@@ -24,6 +25,7 @@ import {
   hasColdStartHomePrefetch,
 } from '@/lib/coldStartHomePrefetch';
 import { getPragueTodayDateString } from '@/utils/teamMemberPageHelpers';
+import { buildHomeStoryRingTiles, type HomeStoryRingTile } from '@/utils/homeStoryRingTiles';
 
 type MergedTodayTeamMember = HomepageTodayTeamMember & { nextSlots: HomepageNextSlot[] };
 
@@ -49,6 +51,7 @@ export function useHomePage() {
   const [posters, setPosters] = useState<ClientPoster[]>([]);
   const [referral, setReferral] = useState<HomeReferralPromo | null>(null);
   const [members, setMembers] = useState<MergedTodayTeamMember[]>([]);
+  const [storyTiles, setStoryTiles] = useState<HomeStoryRingTile[]>([]);
   const [homeReferenceDate, setHomeReferenceDate] = useState(today);
   const lastFetchedAtRef = useRef(0);
   const inflightRef = useRef<Promise<void> | null>(null);
@@ -88,8 +91,12 @@ export function useHomePage() {
 
       inflightRef.current = (async () => {
         try {
-          const data = await getHome({ date: today, locale, apiToken });
+          const [data, ringsPayload] = await Promise.all([
+            getHome({ date: today, locale, apiToken }),
+            fetchHomeStoryRings(locale),
+          ]);
           applyHomeData(data);
+          setStoryTiles(buildHomeStoryRingTiles(ringsPayload.rings, locale));
         } catch (e) {
           if (options?.force && lastFetchedAtRef.current === 0) {
             setMembers([]);
@@ -97,6 +104,7 @@ export function useHomePage() {
             setCoupons([]);
             setPosters([]);
             setReferral(null);
+            setStoryTiles([]);
           }
           if (!options?.silent) {
             setError(e instanceof Error ? e.message : 'Failed to load');
@@ -158,6 +166,7 @@ export function useHomePage() {
     coupons,
     posters,
     referral,
+    storyTiles,
     loading,
     refreshing,
     error,

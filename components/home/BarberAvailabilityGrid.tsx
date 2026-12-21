@@ -20,6 +20,9 @@ import type { HomeTodayTeamCardModel } from '@/utils/homeTodayTeamHelpers';
 import { resolveHomeTodaySlotBranch } from '@/utils/homeTodayTeamHelpers';
 import { startBarberSlotHandoffBooking } from '@/utils/reservationSlotHandoff';
 import SiteLoadingSpinner from '@/components/SiteLoadingSpinner';
+import HomeTodayTeamStoryChip from '@/components/home/stories/HomeTodayTeamStoryChip';
+import { useOptionalHomeStoryRings } from '@/contexts/HomeStoryRingsContext';
+import { fillTranslationParams } from '@/utils/fillTranslationParams';
 import {
   isTeamMemberWaitlistJoined,
   markTeamMemberWaitlistJoined,
@@ -152,6 +155,8 @@ function BarberAvailabilityGridCard({
   t: (key: TranslationKey) => string;
   onOpenWaitlist: (card: HomeTodayTeamCardModel) => void;
 }) {
+  const storyRings = useOptionalHomeStoryRings();
+  const storyTile = storyRings?.tilesByEmployeeId[card.id];
   const alreadyOnWaitlist = useTeamMemberWaitlistJoined(card.id, card.waitlistDayIso);
   const hint = getCardHint(card, alreadyOnWaitlist, t);
   const showShiftStatus = shouldShowShiftStatus(card);
@@ -179,6 +184,15 @@ function BarberAvailabilityGridCard({
 
   const profileHref = barberDetailHref(card.id);
   const hasGallery = card.cardMedia.slides.length > 0;
+  const storyChip =
+    storyTile && storyRings ? (
+      <HomeTodayTeamStoryChip
+        tile={storyTile}
+        disabled={storyRings.loadingEmployeeId != null}
+        accessibilityLabel={fillTranslationParams(t('homeStoryRingLabel'), { name: storyTile.name })}
+        onPress={() => void storyRings.openStoriesFromTile(storyTile)}
+      />
+    ) : null;
   const primaryImage =
     card.cardMedia.slides[0]?.url ?? card.avatarUrl ?? require('@/assets/img/barbers.png');
 
@@ -190,7 +204,12 @@ function BarberAvailabilityGridCard({
       pressTarget={teamCardMediaPressTarget(card.cardMedia)}
       imageSlot={
         hasGallery ? (
-          <TeamMemberCardMediaSlot card={card} profileHref={profileHref} t={t} />
+          <TeamMemberCardMediaSlot
+            card={card}
+            profileHref={profileHref}
+            t={t}
+            bottomRightOverlay={storyChip}
+          />
         ) : undefined
       }
       entityType="employee"
@@ -215,6 +234,7 @@ function BarberAvailabilityGridCard({
       belowTitle={belowTitle}
       footer={actionRow ? <View className={CARD_FOOTER_GAP_CLASS}>{actionRow}</View> : null}
       imageTopLeftOverlay={!hasGallery && card.isNew ? <IsNewBadge /> : undefined}
+      imageBottomRightOverlay={!hasGallery ? storyChip ?? undefined : undefined}
     />
   );
 }

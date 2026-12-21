@@ -16,6 +16,7 @@ interface FavoriteMediaCardProps {
   showFavorite?: boolean;
   /** Volitelný badge vlevo nahoře na fotce (např. CRM isNew). */
   imageTopLeftOverlay?: React.ReactNode;
+  imageBottomRightOverlay?: React.ReactNode;
   /** Nahradí výchozí obrázek (např. carousel portfolia). */
   imageSlot?: React.ReactNode;
   /**
@@ -54,6 +55,7 @@ export default function FavoriteMediaCard({
   belowTitle,
   footer,
   imageTopLeftOverlay,
+  imageBottomRightOverlay,
   imageSlot,
   pressTarget = 'card',
 }: FavoriteMediaCardProps) {
@@ -85,6 +87,9 @@ export default function FavoriteMediaCard({
             onToggle={onFavoriteToggle}
           />
         </View>
+      ) : null}
+      {imageBottomRightOverlay ? (
+        <View className="absolute bottom-2 right-2 z-20">{imageBottomRightOverlay}</View>
       ) : null}
     </View>
   );

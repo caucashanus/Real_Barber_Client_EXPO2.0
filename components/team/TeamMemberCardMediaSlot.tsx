@@ -10,10 +10,16 @@ type Props = {
   card: HomeTodayTeamCardModel;
   profileHref: string;
   t: (key: TranslationKey) => string;
+  bottomRightOverlay?: React.ReactNode;
 };
 
 /** Galerie preview na kartě holiče (homepage / rozvrh). */
-export default function TeamMemberCardMediaSlot({ card, profileHref, t }: Props) {
+export default function TeamMemberCardMediaSlot({
+  card,
+  profileHref,
+  t,
+  bottomRightOverlay,
+}: Props) {
   if (card.cardMedia.slides.length === 0) return null;
 
   return (
@@ -25,6 +31,7 @@ export default function TeamMemberCardMediaSlot({ card, profileHref, t }: Props)
       topRightOverlay={
         <Favorite isWhite title={card.name} entityType="employee" entityId={card.id} size={24} />
       }
+      bottomRightOverlay={bottomRightOverlay}
     />
   );
 }

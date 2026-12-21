@@ -18,6 +18,8 @@ import HomeHaircutCatalogSection from '@/components/home/HomeHaircutCatalogSecti
 import ShopGiftVouchersPromoSection from '@/components/shop/ShopGiftVouchersPromoSection';
 import VisitPlanHomeOnboardingRedirect from '@/components/home/VisitPlanHomeOnboardingRedirect';
 import HomeTodayTeamSection from '@/components/home/HomeTodayTeamSection';
+import HomeStoryRingsSection from '@/components/home/stories/HomeStoryRingsSection';
+import { HomeStoryRingsProvider } from '@/contexts/HomeStoryRingsContext';
 import SurfaceCard from '@/components/layout/SurfaceCard';
 import NotificationPromptSheet from '@/components/NotificationPromptSheet';
 import ThemeScroller from '@/components/ThemeScroller';
@@ -87,6 +89,7 @@ export default function RealBarberHomeTab() {
     loading,
     refreshing,
     error: todayTeamError,
+    storyTiles,
     refresh,
   } = useHomePage();
 
@@ -122,6 +125,7 @@ export default function RealBarberHomeTab() {
   }, [loading, suppressBootLoadingUi]);
 
   return (
+    <HomeStoryRingsProvider tiles={storyTiles} locale={locale}>
     <View className="flex-1">
       <VisitPlanHomeOnboardingRedirect />
       <ThemeScroller
@@ -180,6 +184,8 @@ export default function RealBarberHomeTab() {
               <HomeNearestBranch teamCards={todayTeamCards} locale={locale} t={t} />
             </View>
 
+            <HomeStoryRingsSection t={t} className="mt-10" />
+
             <HomeTodayTeamSection
               cards={todayTeamCards}
               loading={false}
@@ -191,12 +197,13 @@ export default function RealBarberHomeTab() {
               showDayChips
             />
 
-            <HomeHaircutCatalogSection locale={locale} t={t} className="mt-10" />
+            <ShopGiftVouchersPromoSection className="mb-6 mt-10" />
 
-            <ShopGiftVouchersPromoSection className="mb-6" />
+            <HomeHaircutCatalogSection locale={locale} t={t} className="mb-6 mt-10" />
           </View>
         </View>
       </ThemeScroller>
     </View>
+    </HomeStoryRingsProvider>
   );
 }

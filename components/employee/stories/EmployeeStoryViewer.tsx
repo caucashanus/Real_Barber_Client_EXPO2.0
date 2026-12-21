@@ -1,0 +1,387 @@
+import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
+import { router } from 'expo-router';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Modal,
+  PanResponder,
+  Pressable,
+  View,
+  useWindowDimensions,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import StoryMediaStage from '@/components/employee/stories/StoryMediaStage';
+import Icon from '@/components/Icon';
+import ThemedText from '@/components/ThemedText';
+import type { Locale } from '@/contexts/LanguageContext';
+import {
+  STORY_DURATION_MS,
+  STORY_PROGRESS_TICK_MS,
+  STORY_SWIPE_THRESHOLD_PX,
+} from '@/lib/stories/storyViewerTiming';
+import type { TranslationKey } from '@/locales';
+import type { EmployeeStoryViewerItem } from '@/utils/employeeStories';
+import { formatStoryRelativeTime } from '@/utils/formatStoryRelativeTime';
+
+export type EmployeeStoryViewerAuthor = {
+  employeeId: string;
+  name: string;
+  avatarUrl: string | null;
+  profileHref?: string | null;
+};
+
+export type EmployeeStoryHighlightHeader = {
+  coverUrl: string;
+  title: string;
+};
+
+type Props = {
+  visible: boolean;
+  stories: EmployeeStoryViewerItem[];
+  storyIndex: number;
+  locale: Locale;
+  author: EmployeeStoryViewerAuthor | null;
+  highlightHeader?: EmployeeStoryHighlightHeader | null;
+  awaitingChain?: boolean;
+  onClose: () => void;
+  onStoryIndexChange: (index: number) => void;
+  /** Homepage chain — po poslední story nezavírá, čeká na dalšího autora. */
+  onStoriesExhausted?: () => void;
+  t: (key: TranslationKey) => string;
+};
+
+function authorInitials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? '')
+    .join('');
+}
+
+function StoryProgressSegments({
+  count,
+  activeIndex,
+  progress,
+}: {
+  count: number;
+  activeIndex: number;
+  progress: number;
+}) {
+  return (
+    <View className="flex-row gap-1">
+      {Array.from({ length: count }, (_, i) => {
+        const fill = i < activeIndex ? 1 : i === activeIndex ? progress : 0;
+        return (
+          <View key={i} className="h-1 flex-1 overflow-hidden rounded-full bg-white/35">
+            <View
+              className="h-full bg-white"
+              style={{ width: `${Math.min(1, Math.max(0, fill)) * 100}%` }}
+            />
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+export default function EmployeeStoryViewer({
+  visible,
+  stories,
+  storyIndex,
+  locale,
+  author,
+  highlightHeader,
+  awaitingChain = false,
+  onClose,
+  onStoryIndexChange,
+  onStoriesExhausted,
+  t,
+}: Props) {
+  const insets = useSafeAreaInsets();
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const [progress, setProgress] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [audioMuted, setAudioMuted] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const exhaustedFiredRef = useRef(false);
+  const pauseGuardRef = useRef(true);
+
+  const story = stories[storyIndex];
+  const isFirst = storyIndex <= 0;
+  const isLast = storyIndex >= stories.length - 1;
+
+  const clearTimer = useCallback(() => {
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+  }, []);
+
+  const finishOrAdvance = useCallback(() => {
+    if (storyIndex < stories.length - 1) {
+      onStoryIndexChange(storyIndex + 1);
+      return;
+    }
+    if (onStoriesExhausted) {
+      if (!exhaustedFiredRef.current) {
+        exhaustedFiredRef.current = true;
+        onStoriesExhausted();
+      }
+      return;
+    }
+    onClose();
+  }, [onClose, onStoriesExhausted, onStoryIndexChange, stories.length, storyIndex]);
+
+  const goNext = useCallback(() => {
+    finishOrAdvance();
+  }, [finishOrAdvance]);
+
+  const goPrev = useCallback(() => {
+    if (storyIndex > 0) onStoryIndexChange(storyIndex - 1);
+  }, [onStoryIndexChange, storyIndex]);
+
+  const timerPaused = paused || awaitingChain || !visible;
+
+  useEffect(() => {
+    if (!visible || !story || timerPaused) {
+      clearTimer();
+      return;
+    }
+    setProgress(0);
+    exhaustedFiredRef.current = false;
+    const started = Date.now();
+    timerRef.current = setInterval(() => {
+      const p = (Date.now() - started) / STORY_DURATION_MS;
+      setProgress(p);
+      if (p >= 1) {
+        clearTimer();
+        finishOrAdvance();
+      }
+    }, STORY_PROGRESS_TICK_MS);
+    return clearTimer;
+  }, [clearTimer, finishOrAdvance, story?.id, timerPaused, visible]);
+
+  useEffect(() => {
+    if (!visible) {
+      clearTimer();
+      setProgress(0);
+      setPaused(false);
+      setAudioMuted(false);
+      exhaustedFiredRef.current = false;
+    }
+  }, [clearTimer, visible]);
+
+  useEffect(() => {
+    setProgress(0);
+    setPaused(false);
+    setAudioMuted(false);
+    exhaustedFiredRef.current = false;
+    pauseGuardRef.current = true;
+    const unlock = setTimeout(() => {
+      pauseGuardRef.current = false;
+    }, 400);
+    return () => clearTimeout(unlock);
+  }, [story?.id]);
+
+  useEffect(() => {
+    if (!visible) return;
+    pauseGuardRef.current = true;
+    const unlock = setTimeout(() => {
+      pauseGuardRef.current = false;
+    }, 400);
+    return () => clearTimeout(unlock);
+  }, [visible]);
+
+  useEffect(() => {
+    if (!awaitingChain) {
+      exhaustedFiredRef.current = false;
+    }
+  }, [awaitingChain]);
+
+  const panResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onStartShouldSetPanResponder: () => false,
+        onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 12,
+        onPanResponderRelease: (_, g) => {
+          if (g.dx <= -STORY_SWIPE_THRESHOLD_PX) goNext();
+          else if (g.dx >= STORY_SWIPE_THRESHOLD_PX) goPrev();
+        },
+      }),
+    [goNext, goPrev]
+  );
+
+  const openAuthorProfile = useCallback(() => {
+    const href = author?.profileHref;
+    if (!href) return;
+    onClose();
+    router.push(href as never);
+  }, [author?.profileHref, onClose]);
+
+  if (!story) return null;
+
+  const timeLabel =
+    !highlightHeader && story.createdAt
+      ? formatStoryRelativeTime(story.createdAt, locale)
+      : '';
+
+  const headerName = highlightHeader?.title ?? author?.name ?? '';
+  const headerAvatarUri = highlightHeader?.coverUrl ?? author?.avatarUrl ?? null;
+  const profilePressable = !highlightHeader && author?.profileHref;
+
+  const muteLabel = audioMuted ? t('storySoundUnmute') : t('storySoundMute');
+
+  return (
+    <Modal
+      visible={visible}
+      animationType="fade"
+      presentationStyle="fullScreen"
+      onRequestClose={onClose}
+      statusBarTranslucent
+      accessibilityViewIsModal>
+      <View className="flex-1 bg-black">
+        <View className="absolute inset-0" style={{ zIndex: 1 }}>
+          <StoryMediaStage
+            story={story}
+            active={visible}
+            paused={paused}
+            audioMuted={audioMuted}
+            layoutWidth={windowWidth}
+            layoutHeight={windowHeight}
+          />
+        </View>
+
+        <LinearGradient
+          colors={['rgba(0,0,0,0.38)', 'rgba(0,0,0,0.12)', 'transparent']}
+          locations={[0, 0.55, 1]}
+          style={{
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            top: 0,
+            height: '32%',
+            zIndex: 40,
+          }}
+          pointerEvents="none"
+        />
+        <LinearGradient
+          colors={['transparent', 'rgba(0,0,0,0.12)', 'rgba(0,0,0,0.4)']}
+          locations={[0, 0.45, 1]}
+          style={{
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: '32%',
+            zIndex: 40,
+          }}
+          pointerEvents="none"
+        />
+
+        <View
+          style={{
+            paddingTop: insets.top,
+            paddingLeft: 2,
+            paddingRight: 6,
+            zIndex: 50,
+          }}
+          className="absolute left-0 right-0 top-0 gap-1"
+          pointerEvents="box-none">
+          <StoryProgressSegments
+            count={stories.length}
+            activeIndex={storyIndex}
+            progress={progress}
+          />
+          <View className="-mt-1.5 flex-row items-center gap-2">
+            <Pressable
+              onPress={profilePressable ? openAuthorProfile : undefined}
+              disabled={!profilePressable}
+              className="min-w-0 flex-1 flex-row items-center gap-2.5 active:opacity-80">
+              {headerAvatarUri ? (
+                <Image
+                  source={{ uri: headerAvatarUri }}
+                  style={{ width: 40, height: 40, borderRadius: 20 }}
+                  contentFit="cover"
+                />
+              ) : (
+                <View className="h-10 w-10 items-center justify-center rounded-full bg-white/20">
+                  <ThemedText className="text-sm font-bold text-white">
+                    {authorInitials(headerName)}
+                  </ThemedText>
+                </View>
+              )}
+              <View className="min-w-0 flex-1">
+                <ThemedText className="text-base font-bold text-white" numberOfLines={1}>
+                  {headerName}
+                </ThemedText>
+                {timeLabel ? (
+                  <ThemedText className="text-xs text-white/70">{timeLabel}</ThemedText>
+                ) : null}
+              </View>
+            </Pressable>
+            <Pressable
+              onPress={onClose}
+              accessibilityRole="button"
+              accessibilityLabel={t('storyLightboxClose')}
+              className="p-2 active:opacity-70">
+              <Icon name="X" size={22} color="#FFFFFF" />
+            </Pressable>
+          </View>
+        </View>
+
+        <View
+          className="absolute inset-0 z-30"
+          onTouchStart={() => {
+            if (!pauseGuardRef.current) setPaused(true);
+          }}
+          onTouchEnd={() => setPaused(false)}
+          onTouchCancel={() => setPaused(false)}
+          {...panResponder.panHandlers}
+        />
+
+        <Pressable
+          onPress={goPrev}
+          disabled={isFirst}
+          accessibilityRole="button"
+          accessibilityLabel={t('storyLightboxPrevious')}
+          className="absolute left-2 z-50 p-2 active:opacity-70"
+          style={{ top: '50%', marginTop: -20, opacity: isFirst ? 0.3 : 1 }}>
+          <Icon name="ChevronLeft" size={32} color="#FFFFFF" />
+        </Pressable>
+        <Pressable
+          onPress={goNext}
+          accessibilityRole="button"
+          accessibilityLabel={t('storyLightboxNext')}
+          className="absolute right-2 z-50 p-2 active:opacity-70"
+          style={{ top: '50%', marginTop: -20, opacity: isLast && !onStoriesExhausted ? 0.3 : 1 }}>
+          <Icon name="ChevronRight" size={32} color="#FFFFFF" />
+        </Pressable>
+
+        {story.isVideo ? (
+          <Pressable
+            onPress={() => setAudioMuted((m) => !m)}
+            onPressIn={(e) => e.stopPropagation()}
+            accessibilityRole="button"
+            accessibilityLabel={muteLabel}
+            accessibilityState={{ selected: audioMuted }}
+            className="absolute right-4 z-50 h-10 w-10 items-center justify-center rounded-full bg-black/50 active:opacity-80"
+            style={{ bottom: insets.bottom + (story.caption ? 56 : 20) }}>
+            <Icon name={audioMuted ? 'VolumeX' : 'Volume2'} size={20} color="#FFFFFF" />
+          </Pressable>
+        ) : null}
+
+        {story.caption ? (
+          <View
+            style={{ paddingBottom: insets.bottom + 12, zIndex: 50 }}
+            className="absolute bottom-0 left-0 right-0 px-4">
+            <ThemedText className="mx-auto max-w-[24rem] text-center text-sm text-white/85">
+              {story.caption}
+            </ThemedText>
+          </View>
+        ) : null}
+      </View>
+    </Modal>
+  );
+}

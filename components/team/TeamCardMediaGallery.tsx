@@ -25,6 +25,7 @@ type Props = {
   t: (key: TranslationKey) => string;
   topLeftOverlay?: React.ReactNode;
   topRightOverlay?: React.ReactNode;
+  bottomRightOverlay?: React.ReactNode;
 };
 
 function TeamCardImageSlide({
@@ -118,14 +119,17 @@ function TeamCardMediaMoreChip({ label, onPress }: { label: string; onPress: () 
 function TeamCardMediaOverlays({
   topLeft,
   topRight,
+  bottomRight,
 }: {
   topLeft?: React.ReactNode;
   topRight?: React.ReactNode;
+  bottomRight?: React.ReactNode;
 }) {
   return (
     <>
       {topLeft ? <View className="absolute left-2 top-2 z-10">{topLeft}</View> : null}
       {topRight ? <View className="absolute right-3 top-3 z-10">{topRight}</View> : null}
+      {bottomRight ? <View className="absolute bottom-2 right-2 z-20">{bottomRight}</View> : null}
     </>
   );
 }
@@ -137,6 +141,7 @@ export default function TeamCardMediaGallery({
   t,
   topLeftOverlay,
   topRightOverlay,
+  bottomRightOverlay,
 }: Props) {
   const { slides, moreCount } = media;
   const [activeIndex, setActiveIndex] = useState(0);
@@ -201,7 +206,11 @@ export default function TeamCardMediaGallery({
           onImagePress={slides[0]?.isVideo ? undefined : openProfile}
         />
       ) : null}
-      <TeamCardMediaOverlays topLeft={topLeftOverlay} topRight={topRightOverlay} />
+      <TeamCardMediaOverlays
+        topLeft={topLeftOverlay}
+        topRight={topRightOverlay}
+        bottomRight={bottomRightOverlay}
+      />
       {width > 0 && showChip && moreLabel ? (
         <TeamCardMediaMoreChip label={moreLabel} onPress={openProfile} />
       ) : null}
