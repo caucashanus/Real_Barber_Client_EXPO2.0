@@ -58,8 +58,8 @@ export default function ShopOrderDetailPaymentHero({
   };
 
   return (
-    <View className="gap-2">
-      <View className="gap-0.5">
+    <View className="w-full gap-2 self-stretch">
+      <View className="w-full gap-0.5 self-stretch">
         <ThemedText className="text-base font-semibold text-light-text dark:text-dark-text">
           {fillTranslationParams(t('shopOrderDetailPayPrompt'), { amount: payAmountLabel })}
         </ThemedText>
@@ -76,6 +76,8 @@ export default function ShopOrderDetailPaymentHero({
             title={t('shopOrderDetailPayBankApp')}
             variant="outline"
             size="sm"
+            fullWidth
+            contentAlign="start"
             iconStart="Smartphone"
             onPress={onOpenQr}
           />
@@ -85,6 +87,8 @@ export default function ShopOrderDetailPaymentHero({
             title={paying ? t('shopOrder3Submitting') : t('shopOrderDetailPayOnline')}
             variant="outline"
             size="sm"
+            fullWidth
+            contentAlign="start"
             iconStart={payOnlineOpensTransferSheet ? 'Smartphone' : 'CreditCard'}
             disabled={paying}
             onPress={payOnlineOpensTransferSheet ? onOpenQr : onPayOnline}
@@ -94,6 +98,8 @@ export default function ShopOrderDetailPaymentHero({
           title={t('shopOrderDetailWriteQuestion')}
           variant="outline"
           size="sm"
+          fullWidth
+          contentAlign="start"
           iconStart="MessageCircle"
           onPress={onAskQuestion}
         />
@@ -102,6 +108,8 @@ export default function ShopOrderDetailPaymentHero({
             title={t('shopOrderDetailCancelOrder')}
             variant="outline"
             size="sm"
+            fullWidth
+            contentAlign="start"
             iconStart="X"
             onPress={onCancel}
           />

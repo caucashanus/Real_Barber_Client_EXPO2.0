@@ -1,18 +1,16 @@
+import type { IconName } from '@/components/Icon';
+import { SHOP_ORDER_2_PAYMENT_OPTIONS } from '@/constants/shopOrder2PaymentOptions';
 import type { TranslationKey } from '@/locales';
 import type { ShopOrderDetailUi } from '@/utils/shop/shopOrderDetailUi';
 import { shopOrderPaymentMethodForDisplay } from '@/utils/shop/shopOrderPaymentMethodForDisplay';
 
-/** CRM / checkout method keys → copy (parita web `shopOrderPaymentMethodLabel`). */
-const METHOD_KEYS: Record<string, TranslationKey> = {
+/** CRM tokeny mimo checkout Order 2 → copy (parita web `shopOrderPaymentMethodLabelKey`). */
+const METHOD_LABEL_KEYS: Record<string, TranslationKey> = {
   manual: 'shopCheckoutPaymentMethodManual',
-  qr_bank_transfer: 'shopPaymentQrInstant',
-  cash_on_pickup: 'shopPaymentCash',
-  card_on_pickup: 'shopPaymentCard',
   card_online: 'shopOrderDetailPaymentCardOnline',
   comgate: 'shopOrderDetailPaymentCardOnline',
   cash: 'shopPaymentCash',
   card: 'shopPaymentCard',
-  rbcoins: 'paymentMethodRbc',
   bank_transfer: 'shopCheckoutPaymentMethodManual',
 };
 
@@ -27,6 +25,24 @@ export function resolveShopOrderDisplayPaymentMethod(
   return raw ? raw.toLowerCase() : null;
 }
 
+/** Label + ikona pro řádek metody na detailu (parita web `shopOrderPaymentMethodDisplay`). */
+export function shopOrderPaymentMethodDisplay(
+  method: string | null | undefined,
+  t: (key: TranslationKey) => string
+): { label: string; icon: IconName } | null {
+  const raw = method?.trim().toLowerCase();
+  if (!raw || raw === 'combined' || raw === 'rbcoins') return null;
+
+  const checkout = SHOP_ORDER_2_PAYMENT_OPTIONS.find((o) => o.id === raw);
+  if (checkout) {
+    return { label: t(checkout.labelKey), icon: checkout.icon };
+  }
+
+  const labelKey = METHOD_LABEL_KEYS[raw];
+  if (!labelKey) return null;
+  return { label: t(labelKey), icon: 'CreditCard' };
+}
+
 export function shopOrderDetailPaymentMethodLabel(
   order: Pick<
     ShopOrderDetailUi,
@@ -34,10 +50,5 @@ export function shopOrderDetailPaymentMethodLabel(
   >,
   t: (key: TranslationKey) => string
 ): string | null {
-  const raw = shopOrderPaymentMethodForDisplay(order);
-  if (!raw?.trim()) return null;
-  const key = raw.trim().toLowerCase();
-  const translationKey = METHOD_KEYS[key];
-  if (translationKey) return t(translationKey);
-  return null;
+  return shopOrderPaymentMethodDisplay(shopOrderPaymentMethodForDisplay(order), t)?.label ?? null;
 }

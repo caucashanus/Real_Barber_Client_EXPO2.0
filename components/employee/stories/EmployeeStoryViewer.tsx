@@ -353,7 +353,7 @@ export default function EmployeeStoryViewer({
           style={{
             paddingTop: insets.top,
             paddingLeft: 2,
-            paddingRight: 6,
+            paddingRight: 4,
             zIndex: 50,
           }}
           className="absolute left-0 right-0 top-0 gap-1"
@@ -394,7 +394,8 @@ export default function EmployeeStoryViewer({
               onPress={onClose}
               accessibilityRole="button"
               accessibilityLabel={t('storyLightboxClose')}
-              className="p-2 active:opacity-70">
+              className="p-2 active:opacity-70"
+              style={{ marginRight: 10, transform: [{ translateX: -6 }] }}>
               <Icon name="X" size={22} color="#FFFFFF" />
             </Pressable>
           </View>

@@ -11,7 +11,7 @@ import { useHomePage } from '@/hooks/useHomePage';
 import { useTranslation } from '@/hooks/useTranslation';
 import HomeMoreCirclesSection from '@/components/home/HomeMoreCirclesSection';
 import HomePromoFeedSection from '@/components/home/HomePromoFeedSection';
-import HomeSpotlightSection from '@/components/home/HomeSpotlightSection';
+import HomeActiveCardsTopSection from '@/components/home/HomeActiveCardsTopSection';
 import HomeFastBookStrip from '@/components/home/fast-book/HomeFastBookStrip';
 import HomeNearestBranch from '@/components/home/HomeNearestBranch';
 import HomeHaircutCatalogSection from '@/components/home/HomeHaircutCatalogSection';
@@ -84,6 +84,7 @@ export default function RealBarberHomeTab() {
   const {
     cards: todayTeamCards,
     bookings: homeBookings,
+    readyPickupOrders,
     coupons,
     posters,
     referral,
@@ -140,7 +141,13 @@ export default function RealBarberHomeTab() {
         }>
         <HomeAppearancePrompt />
         <NotificationPromptSheet />
-        <View className="flex-1 pt-4">
+        <View className="flex-1 pt-global">
+          <HomeActiveCardsTopSection
+            bookings={homeBookings}
+            readyPickupOrders={readyPickupOrders}
+            t={t}
+            locale={locale}
+          />
           <View>
             <View className="mb-6">
               <HomeFastBookStrip
@@ -158,8 +165,6 @@ export default function RealBarberHomeTab() {
               t={t}
               onReferralPress={handleReferralPromoPress}
             />
-
-            <HomeSpotlightSection bookings={homeBookings} t={t} locale={locale} />
 
             <View className="mb-4 mt-6 flex-row flex-wrap justify-between">
               {actions.map((a) => (

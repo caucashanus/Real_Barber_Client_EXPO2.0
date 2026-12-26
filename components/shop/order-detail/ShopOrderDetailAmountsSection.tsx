@@ -2,7 +2,7 @@ import { formatPriceMinor } from '@real-barber/domain';
 import React from 'react';
 import { Pressable, View } from 'react-native';
 
-import Icon from '@/components/Icon';
+import Icon, { type IconName } from '@/components/Icon';
 import ThemedText from '@/components/ThemedText';
 import type { TranslationKey } from '@/locales';
 
@@ -13,7 +13,7 @@ type Props = {
   locale: string;
   shippingLabel: string;
   paymentMethodLabel?: string | null;
-  paymentMethodIcon?: 'QrCode' | 'CreditCard';
+  paymentMethodIcon?: IconName;
   qrPaymentInteractive?: boolean;
   onQrPaymentPress?: () => void;
   t: (key: TranslationKey) => string;

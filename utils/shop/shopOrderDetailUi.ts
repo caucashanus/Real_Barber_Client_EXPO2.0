@@ -14,6 +14,7 @@ import {
   parseShopOrderPaymentInstructions,
   type ShopOrderPaymentInstructionsUi,
 } from '@/utils/shop/shopOrderPaymentInstructions';
+import { normalizeShopOrderPickupPin } from '@/utils/shop/shopOrderPickupPin';
 
 export type ShopOrderDetailBillingUi = {
   fullName: string;
@@ -70,6 +71,7 @@ export type ShopOrderDetailUi = {
   totalAmountMinor: number;
   shippingAmountMinor: number;
   fulfillmentMode: string;
+  pickupPin: string | null;
   lines: ShopOrderDetailLineUi[];
   payment: {
     method: string | null;
@@ -182,6 +184,7 @@ export function mapClientOrderToShopOrderDetail(order: ClientOrderDetail): ShopO
     totalAmountMinor: order.totalAmountMinor,
     shippingAmountMinor: order.shippingAmountMinor,
     fulfillmentMode: order.fulfillmentMode,
+    pickupPin: normalizeShopOrderPickupPin(order.pickupPin),
     lines: order.lines.map((line) => ({
       id: line.id,
       label: line.label,

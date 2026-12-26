@@ -52,11 +52,14 @@ export function HomeSpotlightCard({
   nowMs,
   t,
   locale,
+  homeSurface = false,
 }: {
   spotlight: HomeSpotlight;
   nowMs: number;
   t: (key: TranslationKey) => string;
   locale: string;
+  /** Home horní karta — bez CTA; odpočet jen v pill nahoře (ne duplicitně dole). */
+  homeSurface?: boolean;
 }) {
   const { booking, existingReviewRating } = spotlight;
   const { isDark } = useTheme();
@@ -84,16 +87,16 @@ export function HomeSpotlightCard({
         ? formatHomeBookingSlotLabel(booking)
         : null;
 
-  const showBottomRow =
-    presentation.bottomRowLeft !== 'none' || presentation.bottomRowAction !== 'none';
+  const hideBottomCountdownDuplicate =
+    presentation.showHeaderCountdownPill && presentation.bottomRowLeft === 'countdown';
+  const bottomRowTextLabel =
+    bottomLeftLabel && !hideBottomCountdownDuplicate ? bottomLeftLabel : null;
+
+  const showBottomRow = homeSurface
+    ? Boolean(bottomRowTextLabel)
+    : Boolean(bottomRowTextLabel) || presentation.bottomRowAction !== 'none';
   const showEmployeeSubtitle = phase !== 'review';
   const showAddress = phase === 'upcoming' || phase === 'lifecycle_confirmed';
-  const showChevron =
-    phase === 'today' ||
-    phase === 'upcoming' ||
-    phase === 'lifecycle_confirmed' ||
-    phase === 'review';
-
   const openDetail = () => {
     if (presentation.linkTarget === 'review') {
       router.push(getHomeSpotlightReviewScreenPath(booking) as never);
@@ -118,6 +121,11 @@ export function HomeSpotlightCard({
           <SurfaceCard rounded="2xl" className="flex-row overflow-hidden">
             <View className="min-w-0 flex-1">
               <View className="flex-row items-center gap-3 px-4 py-4">
+                <Avatar
+                  size="md"
+                  src={booking.employee?.avatarUrl ?? undefined}
+                  name={booking.employee?.name ?? undefined}
+                />
                 <View className="min-w-0 flex-1">
                   {phase === 'review' ? (
                     <View>
@@ -167,15 +175,22 @@ export function HomeSpotlightCard({
                         ) : null}
                         {presentation.showHeaderCountdownPill && phase !== 'upcoming' ? (
                           <View className="min-h-0 min-w-0 flex-1 flex-row items-center justify-end">
-                            <BookingCountdownPill target={getBookingStartDate(booking)} />
+                            <BookingCountdownPill
+                              target={getBookingStartDate(booking)}
+                              textSize="2xs"
+                              hideSeconds
+                            />
                           </View>
                         ) : null}
                       </View>
                       {showEmployeeSubtitle ? (
                         <ThemedText
                           className="mt-0.5 text-xs text-light-subtext dark:text-dark-subtext"
-                          numberOfLines={1}>
+                          numberOfLines={2}>
                           {booking.employee?.name ?? '—'} · {booking.branch?.name ?? ''}
+                          {homeSurface && phase === 'today'
+                            ? ` · ${formatHomeBookingSlotLabel(booking)}`
+                            : ''}
                         </ThemedText>
                       ) : null}
                     </View>
@@ -190,21 +205,9 @@ export function HomeSpotlightCard({
                     />
                   ) : null}
                 </View>
-                <Avatar
-                  size="md"
-                  src={booking.employee?.avatarUrl ?? undefined}
-                  name={booking.employee?.name ?? undefined}
-                />
-                {showChevron ? (
-                  <Icon
-                    name="ChevronRight"
-                    size={16}
-                    className="shrink-0 text-light-subtext dark:text-dark-subtext"
-                  />
-                ) : null}
               </View>
 
-              {presentation.actions.confirm ? (
+              {!homeSurface && presentation.actions.confirm ? (
                 <View className="px-4 pb-3">
                   <AppButton
                     title={t('bookingDetailConfirmCta')}
@@ -220,7 +223,7 @@ export function HomeSpotlightCard({
                 </View>
               ) : null}
 
-              {presentation.actions.share && !showBottomRow ? (
+              {!homeSurface && presentation.actions.share && !showBottomRow ? (
                 <View className="items-start px-4 pb-4 pt-0">
                   <AppButton
                     {...SPOTLIGHT_OUTLINE_BUTTON}
@@ -236,15 +239,16 @@ export function HomeSpotlightCard({
 
               {showBottomRow ? (
                 <View className="flex-row items-center justify-between gap-2 px-4 pb-4 pt-0">
-                  {bottomLeftLabel ? (
+                  {bottomRowTextLabel ? (
                     <ThemedText
-                      className="min-w-0 shrink text-xs font-semibold tabular-nums text-light-text dark:text-dark-text"
+                      className="min-w-0 shrink text-xs font-semibold leading-snug tabular-nums text-light-text dark:text-dark-text"
                       numberOfLines={1}>
-                      {bottomLeftLabel}
+                      {bottomRowTextLabel}
                     </ThemedText>
                   ) : (
                     <View className="min-w-0 flex-1" />
                   )}
+                  {!homeSurface ? (
                   <View className="min-w-0 shrink flex-row flex-wrap justify-end gap-2">
                     {presentation.bottomRowAction === 'navigate' ? (
                       <AppButton
@@ -281,6 +285,7 @@ export function HomeSpotlightCard({
                       />
                     ) : null}
                   </View>
+                  ) : null}
                 </View>
               ) : null}
             </View>
@@ -288,7 +293,7 @@ export function HomeSpotlightCard({
         </Pressable>
       </View>
 
-      {presentation.actions.navigate ? (
+      {!homeSurface && presentation.actions.navigate ? (
         <BranchNavigateSheet
           ref={navSheetRef}
           branchName={booking.branch?.name}
@@ -296,9 +301,11 @@ export function HomeSpotlightCard({
         />
       ) : null}
 
-      <OperatorCallUsSheet ref={callUsSheetRef} variant="callUs" showBranchOpenStatus />
+      {!homeSurface ? (
+        <OperatorCallUsSheet ref={callUsSheetRef} variant="callUs" showBranchOpenStatus />
+      ) : null}
 
-      {presentation.actions.share ? (
+      {!homeSurface && presentation.actions.share ? (
         <ReservationShareSheet ref={shareSheetRef} bookingId={booking.id} />
       ) : null}
     </>

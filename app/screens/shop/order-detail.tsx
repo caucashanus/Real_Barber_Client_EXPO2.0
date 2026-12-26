@@ -15,6 +15,7 @@ import SiteLoadingSpinner from '@/components/SiteLoadingSpinner';
 import ShopOrderDetailAmountsSection from '@/components/shop/order-detail/ShopOrderDetailAmountsSection';
 import ShopOrderDetailBillingBlock from '@/components/shop/order-detail/ShopOrderDetailBillingBlock';
 import ShopOrderDetailFulfillmentSection from '@/components/shop/order-detail/ShopOrderDetailFulfillmentSection';
+import ShopOrderPickupPinFlipCard from '@/components/shop/order-detail/ShopOrderPickupPinFlipCard';
 import ShopOrderDetailLinesSection from '@/components/shop/order-detail/ShopOrderDetailLinesSection';
 import ShopOrderDetailMetaSection from '@/components/shop/order-detail/ShopOrderDetailMetaSection';
 import ShopOrderDetailSupportSection from '@/components/shop/order-detail/ShopOrderDetailSupportSection';
@@ -33,10 +34,7 @@ import { fillTranslationParams } from '@/utils/fillTranslationParams';
 import { shopOrderDetailToRules } from '@/utils/shop/shopOrderDetailRules';
 import { formatShopOrderNumberDisplay } from '@/utils/shop/shopOrderDetailUi';
 import { resolveShopOrderPaymentUi } from '@/utils/shop/resolveShopOrderPaymentUi';
-import {
-  resolveShopOrderDisplayPaymentMethod,
-  shopOrderDetailPaymentMethodLabel,
-} from '@/utils/shop/shopOrderDetailPaymentLabel';
+import { shopOrderPaymentMethodDisplay } from '@/utils/shop/shopOrderDetailPaymentLabel';
 import { shopOrderPaymentMethodForDisplay } from '@/utils/shop/shopOrderPaymentMethodForDisplay';
 import type { ShopOrderCancelProfile } from '@/utils/shop/shopOrderCancelRequest';
 import {
@@ -112,21 +110,19 @@ export default function ShopOrderDetailScreen() {
   const displayPaymentMethodKey = order
     ? shopOrderPaymentMethodForDisplay(order)?.trim().toLowerCase() ?? null
     : null;
-  const unpaidMethodKey = order
-    ? resolveShopOrderDisplayPaymentMethod(order.remainderPaymentMethod, order.payment.method)
-    : null;
   const isCardGatewayPayment =
     displayPaymentMethodKey === 'card_online' || displayPaymentMethodKey === 'comgate';
-  const paymentMethodLabel =
-    order && situationId !== 'cancelled' ? shopOrderDetailPaymentMethodLabel(order, t) : null;
-  const paymentMethodKey =
-    (order?.paymentState === 'paid' ? displayPaymentMethodKey : unpaidMethodKey) ?? '';
-  const paymentMethodIcon =
-    showQrPayment || paymentMethodKey === 'qr_bank_transfer'
-      ? ('QrCode' as const)
-      : ('CreditCard' as const);
+  const paymentMethodRow =
+    order && situationId !== 'cancelled'
+      ? shopOrderPaymentMethodDisplay(shopOrderPaymentMethodForDisplay(order), t)
+      : null;
+  const paymentMethodLabel = paymentMethodRow?.label ?? null;
+  const paymentMethodIcon = paymentMethodRow?.icon ?? 'CreditCard';
   const qrSummaryInteractive =
-    showQrPayment && order?.paymentState === 'unpaid' && Boolean(paymentTransfer);
+    showQrPayment &&
+    order?.paymentState === 'unpaid' &&
+    displayPaymentMethodKey === 'qr_bank_transfer' &&
+    Boolean(paymentTransfer);
 
   const openQrPayment = (showCodeImmediately = false) => {
     if (!paymentTransfer) return;
@@ -216,6 +212,10 @@ export default function ShopOrderDetailScreen() {
                 onAskQuestion={() => supportSheetRef.current?.show()}
                 t={t}
               />
+
+              {order.pickupPin ? (
+                <ShopOrderPickupPinFlipCard pin={order.pickupPin} t={t} />
+              ) : null}
 
               {order.fulfillmentDetail ? (
                 <ShopOrderDetailFulfillmentSection

@@ -25,6 +25,7 @@ function baseOrder(
     totalAmountMinor: 50000,
     shippingAmountMinor: 0,
     fulfillmentMode: 'digital_only',
+    pickupPin: null,
     lines: [],
     payment: {
       status: 'paid',

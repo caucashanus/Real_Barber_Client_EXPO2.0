@@ -12,7 +12,6 @@ export function clientOrderListDisplayStatusKey(
   const fulfillmentStatus = normalizeShopFulfillmentStatus(item.status);
   const paymentState = normalizeShopPaymentState(item.paymentState, {
     legacyStatus: item.status,
-    legacyPaymentStatus: item.payment.status,
   });
   return shopOrderDisplayStatusKey({ fulfillmentStatus, paymentState });
 }

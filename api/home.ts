@@ -32,6 +32,14 @@ export interface HomeReferralPromo {
   attributionTtlDays: number;
 }
 
+export type HomeReadyPickupOrder = {
+  id: string;
+  source: 'online';
+  orderNumber: number | null;
+  paymentState: string;
+  productImageUrls: string[];
+};
+
 export interface HomeResponse {
   meta: HomeResponseMeta;
   todayTeam: HomepageTodayTeamMember[];
@@ -40,6 +48,40 @@ export interface HomeResponse {
   coupons: ClientCoupon[];
   referral: HomeReferralPromo | null;
   bookings: Booking[];
+  readyPickupOrders: HomeReadyPickupOrder[];
+}
+
+const MAX_HOME_READY_PICKUP = 3;
+
+function parseHomeReadyPickupOrders(raw: unknown): HomeReadyPickupOrder[] {
+  if (!Array.isArray(raw)) return [];
+  const out: HomeReadyPickupOrder[] = [];
+  for (const item of raw) {
+    if (out.length >= MAX_HOME_READY_PICKUP) break;
+    if (!item || typeof item !== 'object') continue;
+    const row = item as Record<string, unknown>;
+    if (row.source !== 'online') continue;
+    const id = typeof row.id === 'string' ? row.id.trim() : '';
+    if (!id) continue;
+    const urlsRaw = row.productImageUrls;
+    if (!Array.isArray(urlsRaw)) continue;
+    const productImageUrls = [
+      ...new Set(
+        urlsRaw
+          .filter((u): u is string => typeof u === 'string' && u.trim().length > 0)
+          .map((u) => u.trim())
+      ),
+    ];
+    if (productImageUrls.length === 0) continue;
+    const orderNumber =
+      typeof row.orderNumber === 'number' && Number.isFinite(row.orderNumber)
+        ? row.orderNumber
+        : null;
+    const paymentState =
+      typeof row.paymentState === 'string' ? row.paymentState.trim() : 'unknown';
+    out.push({ id, source: 'online', orderNumber, paymentState, productImageUrls });
+  }
+  return out;
 }
 
 export interface GetHomeOptions {
@@ -63,6 +105,7 @@ export const EMPTY_HOME_RESPONSE: HomeResponse = {
   coupons: [],
   referral: null,
   bookings: [],
+  readyPickupOrders: [],
 };
 
 function normalizeHomeReferralPromo(raw: unknown): HomeReferralPromo | null {
@@ -108,6 +151,9 @@ function normalizeHomeResponse(raw: HomeResponse | null | undefined): HomeRespon
     bookings: Array.isArray(raw.bookings)
       ? raw.bookings.map((booking) => normalizeBookingCouponUsages(booking))
       : [],
+    readyPickupOrders: parseHomeReadyPickupOrders(
+      (raw as HomeResponse & { readyPickupOrders?: unknown }).readyPickupOrders
+    ),
   };
 }
 

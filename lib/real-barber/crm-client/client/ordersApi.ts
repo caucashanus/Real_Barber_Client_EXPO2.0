@@ -212,6 +212,7 @@ export function parseClientOrderDetail(data: unknown): ClientOrderDetail | null 
     shippingAmountMinor: asNumber(row.shippingAmountMinor) ?? 0,
     currency: asString(row.currency) ?? "CZK",
     fulfillmentMode: asString(row.fulfillmentMode) ?? "",
+    pickupPin: asString(row.pickupPin),
     lines,
     payment: {
       status:

@@ -1,7 +1,7 @@
 import { useFocusEffect } from "expo-router/react-navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { getHome, type HomeReferralPromo } from '@/api/home';
+import { getHome, type HomeReadyPickupOrder, type HomeReferralPromo } from '@/api/home';
 import type { Booking } from '@/api/bookings';
 import type { ClientCoupon } from '@/api/client-coupons';
 import type { ClientPoster } from '@/api/client-posters';
@@ -46,6 +46,7 @@ export function useHomePage() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const [readyPickupOrders, setReadyPickupOrders] = useState<HomeReadyPickupOrder[]>([]);
   const [coupons, setCoupons] = useState<ClientCoupon[]>([]);
   const [posters, setPosters] = useState<ClientPoster[]>([]);
   const [referral, setReferral] = useState<HomeReferralPromo | null>(null);
@@ -61,6 +62,7 @@ export function useHomePage() {
       setHomeReferenceDate(data.meta?.date?.trim() || today);
       setMembers(mergeTodayTeamWithAvailability(team, data.availability));
       setBookings(data.bookings ?? []);
+      setReadyPickupOrders(data.readyPickupOrders ?? []);
       setCoupons(data.coupons ?? []);
       setPosters(data.posters ?? []);
       setReferral(data.referral ?? null);
@@ -162,6 +164,7 @@ export function useHomePage() {
   return {
     cards,
     bookings,
+    readyPickupOrders,
     coupons,
     posters,
     referral,

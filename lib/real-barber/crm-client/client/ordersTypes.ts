@@ -109,6 +109,8 @@ export type ClientOrderDetail = {
   shippingAmountMinor: number;
   currency: string;
   fulfillmentMode: string;
+  /** Osobní odběr — PIN pro vyzvednutí (jen online client API). */
+  pickupPin?: string | null;
   lines: ClientOrderDetailLine[];
   payment: ClientOrderDetailPayment;
   fulfillment: Record<string, unknown>;

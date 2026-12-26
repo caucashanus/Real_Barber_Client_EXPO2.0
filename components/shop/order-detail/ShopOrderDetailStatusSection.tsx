@@ -62,44 +62,68 @@ export default function ShopOrderDetailStatusSection({
     />
   );
 
+  const situationTitle = showPaymentHero ? (
+    <ThemedText className="text-base font-semibold text-light-text dark:text-dark-text">
+      {copy.title}
+    </ThemedText>
+  ) : (
+    <ThemedText className="text-lg font-bold text-light-text dark:text-dark-text">
+      {copy.title}
+    </ThemedText>
+  );
+
+  const paymentHero = showPaymentHero ? (
+    <ShopOrderDetailPaymentHero
+      order={order}
+      locale={locale}
+      deadlineLabel={deadlineLabel}
+      showQr={showQrInHero}
+      showPayOnline={showPayOnline}
+      payOnlineOpensTransferSheet={payOnlineOpensTransferSheet}
+      paying={paying}
+      payError={payError}
+      cancelProfile={cancelProfile}
+      onOpenQr={onOpenQr}
+      onPayOnline={onPayOnline}
+      onAskQuestion={onAskQuestion}
+      t={t}
+    />
+  ) : null;
+
+  const situationBlock = (
+    <View className="w-full gap-1">
+      {situationTitle}
+      <ThemedText className="text-sm leading-5 text-light-subtext dark:text-dark-subtext">
+        {copy.lead}
+      </ThemedText>
+    </View>
+  );
+
   return (
-    <View className="relative w-full gap-2 self-stretch">
-      {showQrCorner ? (
-        <Pressable
-          onPress={onOpenQr}
-          accessibilityRole="button"
-          accessibilityLabel={t('shopOrderDetailShowQr')}
-          className="absolute right-0 top-0 z-10 h-9 w-9 items-center justify-center rounded-full active:bg-light-secondary/80 dark:active:bg-dark-secondary/80">
-          <Icon name="QrCode" size={22} className="opacity-80" />
-        </Pressable>
-      ) : null}
+    <View className="w-full gap-2 self-stretch">
+      <View className="relative w-full self-stretch">
+        {showQrCorner ? (
+          <Pressable
+            onPress={onOpenQr}
+            accessibilityRole="button"
+            accessibilityLabel={t('shopOrderDetailShowQr')}
+            className="absolute right-0 top-0 z-10 h-9 w-9 items-center justify-center rounded-full active:bg-light-secondary/80 dark:active:bg-dark-secondary/80">
+            <Icon name="QrCode" size={22} className="opacity-80" />
+          </Pressable>
+        ) : null}
 
-      <View className={`w-full gap-1 ${showQrCorner ? 'pr-11' : ''}`}>
-        <ThemedText className="text-lg font-bold text-light-text dark:text-dark-text">
-          {copy.title}
-        </ThemedText>
-        <ThemedText className="text-sm leading-5 text-light-subtext dark:text-dark-subtext">
-          {copy.lead}
-        </ThemedText>
+        {showQrCorner ? (
+          <View className="w-full gap-2 self-stretch pr-11">
+            {situationBlock}
+            {paymentHero}
+          </View>
+        ) : (
+          <View className="w-full gap-2 self-stretch">
+            {situationBlock}
+            {paymentHero}
+          </View>
+        )}
       </View>
-
-      {showPaymentHero ? (
-        <ShopOrderDetailPaymentHero
-          order={order}
-          locale={locale}
-          deadlineLabel={deadlineLabel}
-          showQr={showQrInHero}
-          showPayOnline={showPayOnline}
-          payOnlineOpensTransferSheet={payOnlineOpensTransferSheet}
-          paying={paying}
-          payError={payError}
-          cancelProfile={cancelProfile}
-          onOpenQr={onOpenQr}
-          onPayOnline={onPayOnline}
-          onAskQuestion={onAskQuestion}
-          t={t}
-        />
-      ) : null}
 
       {history}
     </View>

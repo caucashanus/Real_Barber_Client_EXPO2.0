@@ -53,6 +53,13 @@ export default function ShopMyOrderCard({ item, locale, dateText, t }: Props) {
               </ThemedText>
             </View>
           ) : null}
+          {item.source === 'online' ? (
+            <View className="rounded-full bg-neutral-100 px-2.5 py-1 dark:bg-neutral-800">
+              <ThemedText className="text-xs font-semibold text-neutral-800 dark:text-neutral-200">
+                {t('shopMyOrdersSourceOnline')}
+              </ThemedText>
+            </View>
+          ) : null}
         </View>
         <View className="flex-row items-start gap-3">
           <Image

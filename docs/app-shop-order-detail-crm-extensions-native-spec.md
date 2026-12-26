@@ -249,8 +249,8 @@ Pod ním **jen jeden** nebo **oba** bloky podle API (pickup + shipping je vzácn
 |--------|-----|-------------|
 | 1 | Tučný řádek | `Shop.myOrders.pickupBranch` → **Pobočka {branchName}** |
 | 2 | Adresa (sekundární barva) | `pickup.formattedAddress` |
-| 3 | CTA outline | `pickupShowOnMap` → **Zobrazit na mapě** — web odkaz **`/mapa`** (explore poboček), **ne** `pickup.mapUrl` |
-| 4 | CTA outline | `pickupNavigateToStore` → **Navigovat k prodejně** — native: stejný sheet/map app pattern jako u rezervace / detailu pobočky |
+| 3 | **Řádek navigace** (ne `Button`) | `pickupShowOnMap` → **Zobrazit na mapě** — ikona mapy vlevo, text, **chevron vpravo**; tap → web **`/mapa`** (explore), **ne** `pickup.mapUrl` |
+| 4 | **Řádek navigace** (ne `Button`) | `pickupNavigateToStore` → **Navigovat k prodejně** — ikona navigace vlevo, chevron vpravo; tap → výběr mapové app (stejný pattern jako detail pobočky / rezervace) |
 
 ---
 

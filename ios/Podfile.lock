@@ -256,6 +256,8 @@ PODS:
   - ExpoRouter (57.0.32):
     - ExpoModulesCore
     - RNScreens
+  - ExpoScreenCapture (57.0.4):
+    - ExpoModulesCore
   - ExpoSecureStore (57.0.4):
     - ExpoModulesCore
   - ExpoSharing (57.0.27):
@@ -2774,6 +2776,7 @@ DEPENDENCIES:
   - ExpoModulesWorkletsAdapter (from `../node_modules/expo-modules-core`)
   - ExpoNotifications (from `../node_modules/expo-notifications/ios`)
   - ExpoRouter (from `../node_modules/expo-router/ios`)
+  - ExpoScreenCapture (from `../node_modules/expo-screen-capture/ios`)
   - ExpoSecureStore (from `../node_modules/expo-secure-store/ios`)
   - ExpoSharing (from `../node_modules/expo-sharing/ios`)
   - ExpoSplashScreen (from `../node_modules/expo-splash-screen/ios`)
@@ -2952,6 +2955,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/expo-notifications/ios"
   ExpoRouter:
     :path: "../node_modules/expo-router/ios"
+  ExpoScreenCapture:
+    :path: "../node_modules/expo-screen-capture/ios"
   ExpoSecureStore:
     :path: "../node_modules/expo-secure-store/ios"
   ExpoSharing:
@@ -3194,6 +3199,7 @@ SPEC CHECKSUMS:
   ExpoModulesWorkletsAdapter: 718164ff618f6245d9b18479dd46af9210eadc6d
   ExpoNotifications: 8106b5866ca36164db9f2b9ffb4930312f1ae014
   ExpoRouter: 324aa2e227c7adec909b5dbbc87dfed727bad9f6
+  ExpoScreenCapture: 9895600e6d3aeeadbdfd776f8d7b309b8fd33a33
   ExpoSecureStore: ff1fd5e073957417ba8f9dec0bebcbd55a60e747
   ExpoSharing: 921727745dc3ac445fdd04b00f4829b0a5c9adeb
   ExpoSplashScreen: ae1b03f681fff2ce4e7658d7ff241e81eafdd678

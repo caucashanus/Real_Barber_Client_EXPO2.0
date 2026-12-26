@@ -4,6 +4,7 @@ module.exports = {
     './App.{js,ts,tsx}',
     './components/**/*.{js,ts,tsx}',
     './app/**/*.{js,ts,tsx}',
+    './constants/**/*.{js,ts,tsx}',
     './global.css', // Include global.css
   ],
   theme: {
