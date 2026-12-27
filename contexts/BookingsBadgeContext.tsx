@@ -16,6 +16,7 @@ import { shouldStaleRefresh } from '@/utils/staleRefresh';
 import { syncBookingLiveActivityFromBookings } from '@/utils/bookingLiveActivitySync';
 import { syncBookingWidgetFromBookings } from '@/utils/widgetBookingSync';
 import { ensureLiveActivityLogoUri, ensureWidgetLogoUri } from '@/utils/widgetSharedAssets';
+import { notifyHomeActiveCardsRefresh } from '@/utils/homeActiveCardsRefresh';
 
 const BOOKINGS_STALE_MS = 60_000;
 

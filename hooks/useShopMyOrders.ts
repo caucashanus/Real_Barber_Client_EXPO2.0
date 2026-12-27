@@ -2,6 +2,7 @@ import type { ClientOrderListItem } from '@real-barber/crm-client';
 import { useCallback, useEffect, useState } from 'react';
 
 import { useShopCrm } from '@/contexts/ShopCrmContext';
+import { sortClientOrdersForMyOrdersList } from '@/utils/shop/clientOrderListRules';
 
 export type ShopMyOrdersFilter = 'all' | 'unpaid';
 
@@ -27,7 +28,7 @@ export function useShopMyOrders(filter: ShopMyOrdersFilter, enabled: boolean) {
         offset: 0,
         ...(filter === 'unpaid' ? { paymentState: 'unpaid' } : {}),
       });
-      setItems(res.items);
+      setItems(sortClientOrdersForMyOrdersList(res.items));
     } catch {
       setError(true);
       setItems([]);

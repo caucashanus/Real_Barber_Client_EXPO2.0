@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import type { HomeReadyPickupOrder } from '@/api/home';
+import type { HomeActiveCardSurface } from '@/constants/homeActiveCards';
 import LiveIndicator from '@/components/LiveIndicator';
 import SurfaceCard from '@/components/layout/SurfaceCard';
 import ThemedText from '@/components/ThemedText';
@@ -18,9 +19,10 @@ const IMAGE_ROTATE_MS = 4000;
 type Props = {
   order: HomeReadyPickupOrder;
   t: (key: TranslationKey) => string;
+  surface?: HomeActiveCardSurface;
 };
 
-export default function HomeReadyPickupOrderCard({ order, t }: Props) {
+export default function HomeReadyPickupOrderCard({ order, t, surface = 'inline' }: Props) {
   const urls = order.productImageUrls;
   const [imageIndex, setImageIndex] = useState(0);
 
@@ -34,6 +36,10 @@ export default function HomeReadyPickupOrderCard({ order, t }: Props) {
   }, [urls.length]);
 
   const numberLabel = formatShopOrderNumberDisplay(order.orderNumber, order.id);
+  const rowClass =
+    surface === 'dock'
+      ? 'flex-row items-start gap-3 px-3 py-3'
+      : 'flex-row items-start gap-3 px-4 py-4';
 
   return (
     <Pressable
@@ -41,7 +47,7 @@ export default function HomeReadyPickupOrderCard({ order, t }: Props) {
       accessibilityRole="button"
       className="active:opacity-70">
       <SurfaceCard rounded="2xl" className="overflow-hidden">
-        <View className="flex-row items-start gap-3 px-4 py-4">
+        <View className={rowClass}>
           <View className="min-w-0 flex-1">
             <View className="flex-row items-center gap-2">
               <ThemedText className="min-w-0 shrink text-sm font-semibold" numberOfLines={1}>

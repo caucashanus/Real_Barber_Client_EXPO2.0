@@ -12,7 +12,7 @@ import { useTheme } from '@/contexts/ThemeContext';
 import type { TranslationKey } from '@/locales';
 
 const FLIP_MS = 500;
-const CARD_HEIGHT = 168;
+const CARD_HEIGHT = 108;
 
 type Props = {
   pin: string;

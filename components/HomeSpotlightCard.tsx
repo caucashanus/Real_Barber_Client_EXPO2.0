@@ -23,6 +23,7 @@ import {
   spotlightPhaseTitleKey,
   spotlightStatusDotLiveVariant,
 } from '@/utils/clientBookingSpotlightPresentation';
+import type { HomeActiveCardSurface } from '@/constants/homeActiveCards';
 import {
   type HomeSpotlight,
   formatHomeBookingSlotLabel,
@@ -53,6 +54,7 @@ export function HomeSpotlightCard({
   t,
   locale,
   homeSurface = false,
+  surface = 'inline',
 }: {
   spotlight: HomeSpotlight;
   nowMs: number;
@@ -60,6 +62,7 @@ export function HomeSpotlightCard({
   locale: string;
   /** Home horní karta — bez CTA; odpočet jen v pill nahoře (ne duplicitně dole). */
   homeSurface?: boolean;
+  surface?: HomeActiveCardSurface;
 }) {
   const { booking, existingReviewRating } = spotlight;
   const { isDark } = useTheme();
@@ -114,13 +117,18 @@ export function HomeSpotlightCard({
     }).catch(() => {});
   };
 
+  const bodyRowClass =
+    surface === 'dock'
+      ? 'flex-row items-center gap-3 px-3 py-3'
+      : 'flex-row items-center gap-3 px-4 py-4';
+
   return (
     <>
       <View className="relative">
         <Pressable onPress={openDetail} accessibilityRole="button" className="active:opacity-70">
           <SurfaceCard rounded="2xl" className="flex-row overflow-hidden">
             <View className="min-w-0 flex-1">
-              <View className="flex-row items-center gap-3 px-4 py-4">
+              <View className={bodyRowClass}>
                 <Avatar
                   size="md"
                   src={booking.employee?.avatarUrl ?? undefined}

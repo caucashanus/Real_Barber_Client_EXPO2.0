@@ -1,5 +1,6 @@
 import { useFocusEffect } from "expo-router/react-navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { DeviceEventEmitter } from 'react-native';
 
 import { getHome, type HomeReadyPickupOrder, type HomeReferralPromo } from '@/api/home';
 import type { Booking } from '@/api/bookings';

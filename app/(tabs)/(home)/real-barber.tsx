@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { Pressable, RefreshControl, useWindowDimensions, View } from 'react-native';
 
 import type { HomeReferralPromo } from '@/api/home';
@@ -12,6 +13,8 @@ import { useTranslation } from '@/hooks/useTranslation';
 import HomeMoreCirclesSection from '@/components/home/HomeMoreCirclesSection';
 import HomePromoFeedSection from '@/components/home/HomePromoFeedSection';
 import HomeActiveCardsTopSection from '@/components/home/HomeActiveCardsTopSection';
+import MobileHomeActiveCardsFloatingDock from '@/components/home/MobileHomeActiveCardsFloatingDock';
+import { HomeActiveCardsChromeProvider } from '@/contexts/HomeActiveCardsChromeContext';
 import HomeFastBookStrip from '@/components/home/fast-book/HomeFastBookStrip';
 import HomeNearestBranch from '@/components/home/HomeNearestBranch';
 import HomeHaircutCatalogSection from '@/components/home/HomeHaircutCatalogSection';
@@ -46,7 +49,12 @@ const HOME_ACTION_IMAGES = {
 } as const;
 
 export default function RealBarberHomeTab() {
-  const { scrollRef, onScroll, scrollEventThrottle, animatedScroll } = useHomeTabScrollSync();
+  const onActiveCardsScrollRef = useRef<(() => void) | null>(null);
+  const { scrollRef, onScroll, scrollEventThrottle, animatedScroll } = useHomeTabScrollSync({
+    onScrollEvent: useCallback((_event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      onActiveCardsScrollRef.current?.();
+    }, []),
+  });
   const { width: screenWidth } = useWindowDimensions();
   const homePromoLayout = useMemo(
     () => getHomePromoCarouselLayout(screenWidth),
@@ -126,28 +134,35 @@ export default function RealBarberHomeTab() {
     }
   }, [loading, suppressBootLoadingUi]);
 
+  const activeCardsEnabled = Boolean(apiToken);
+
   return (
-    <View className="flex-1">
-      <HomeStoryRingsTileSync tiles={storyTiles} />
-      <VisitPlanHomeOnboardingRedirect />
-      <ThemeScroller
-        ref={scrollRef}
-        animatedScroll={animatedScroll}
-        className="flex-1"
-        onScroll={onScroll}
-        scrollEventThrottle={scrollEventThrottle}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={accentColor} />
-        }>
-        <HomeAppearancePrompt />
-        <NotificationPromptSheet />
-        <View className="flex-1 pt-global">
-          <HomeActiveCardsTopSection
-            bookings={homeBookings}
-            readyPickupOrders={readyPickupOrders}
-            t={t}
-            locale={locale}
-          />
+    <HomeActiveCardsChromeProvider
+      bookings={homeBookings}
+      readyPickupOrders={readyPickupOrders}
+      t={t}
+      locale={locale}
+      scrollRef={scrollRef}
+      enabled={activeCardsEnabled}
+      onScrollReady={(handler) => {
+        onActiveCardsScrollRef.current = handler;
+      }}>
+      <View className="flex-1">
+        <HomeStoryRingsTileSync tiles={storyTiles} />
+        <VisitPlanHomeOnboardingRedirect />
+        <ThemeScroller
+          ref={scrollRef}
+          animatedScroll={animatedScroll}
+          className="flex-1"
+          onScroll={onScroll}
+          scrollEventThrottle={scrollEventThrottle}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={accentColor} />
+          }>
+          <HomeAppearancePrompt />
+          <NotificationPromptSheet />
+          <View className="flex-1 pt-global">
+            <HomeActiveCardsTopSection />
           <View>
             <View className="mb-6">
               <HomeFastBookStrip
@@ -210,8 +225,10 @@ export default function RealBarberHomeTab() {
               <HomeHaircutCatalogSection locale={locale} t={t} className="mb-6" />
             </View>
           </View>
-        </View>
-      </ThemeScroller>
-    </View>
+          </View>
+        </ThemeScroller>
+        <MobileHomeActiveCardsFloatingDock />
+      </View>
+    </HomeActiveCardsChromeProvider>
   );
 }

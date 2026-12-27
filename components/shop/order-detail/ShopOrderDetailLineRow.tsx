@@ -9,10 +9,6 @@ import ShopCartLineActionsPopover from '@/components/shop/cart/ShopCartLineActio
 import ThemedText from '@/components/ThemedText';
 import type { TranslationKey } from '@/locales';
 import { fillTranslationParams } from '@/utils/fillTranslationParams';
-import {
-  orderLineStatusTextClass,
-  resolveOrderLineStatus,
-} from '@/utils/shop/resolveOrderLineStatus';
 import { resolveShopOrderLineProductId } from '@/utils/shop/shopOrderLineProductId';
 import {
   shopOrderLineReviewHref,
@@ -62,7 +58,6 @@ export default function ShopOrderDetailLineRow({
   }, [apiToken, line, pdfBusy]);
   const label = line.label?.trim() || '—';
   const productId = resolveShopOrderLineProductId(line);
-  const lineStatus = resolveOrderLineStatus(line.fulfillmentStatus);
   const reviewVisible = shopOrderLineReviewMenuVisible(situationId, line);
   const saleLogId = line.saleLogId?.trim() ?? null;
   const reviewHref =
@@ -109,13 +104,6 @@ export default function ShopOrderDetailLineRow({
             numberOfLines={2}>
             {label}
           </ThemedText>
-          {lineStatus ? (
-            <ThemedText
-              className={`w-full text-left text-sm font-medium ${orderLineStatusTextClass(lineStatus.tone)}`}
-              numberOfLines={1}>
-              {t(lineStatus.labelKey)}
-            </ThemedText>
-          ) : null}
           <ThemedText className="w-full text-left text-sm leading-5">
             <ThemedText className="text-light-subtext dark:text-dark-subtext">{qtyLabel}</ThemedText>
             <ThemedText className="text-light-subtext dark:text-dark-subtext"> · </ThemedText>
