@@ -10,6 +10,7 @@ import React, {
 } from 'react';
 
 import { fetchEmployeeStories } from '@/api/publicHomeStories';
+import { useAuth } from '@/contexts/AuthContext';
 import EmployeeStoryViewer, {
   type EmployeeStoryViewerAuthor,
 } from '@/components/employee/stories/EmployeeStoryViewer';
@@ -19,8 +20,10 @@ import { useHomeStoryRingTiles } from '@/hooks/useHomeStoryRingTiles';
 import { useTranslation } from '@/hooks/useTranslation';
 import {
   mapEmployeeStoriesForViewer,
+  patchStoryLikeOnViewerItems,
   resolveStoryStartIndex,
   type EmployeeStoryViewerItem,
+  type StoryLikeUiState,
 } from '@/utils/employeeStories';
 import { markEmployeeStoryTraySeen } from '@/utils/employeeStoryRingSeen';
 import {
@@ -62,6 +65,7 @@ function HomeStoryViewerLayer({
   onOpenAuthorProfile,
   onStoryIndexChange,
   onStoriesExhausted,
+  onStoryLikeUpdate,
 }: {
   session: ViewerSession | null;
   locale: Locale;
@@ -71,6 +75,7 @@ function HomeStoryViewerLayer({
   onOpenAuthorProfile: () => void;
   onStoryIndexChange: (index: number) => void;
   onStoriesExhausted?: () => void;
+  onStoryLikeUpdate: (storyId: string, update: StoryLikeUiState) => void;
 }) {
   const { t } = useTranslation();
   const author =
@@ -91,6 +96,7 @@ function HomeStoryViewerLayer({
       onOpenAuthorProfile={onOpenAuthorProfile}
       onStoryIndexChange={onStoryIndexChange}
       onStoriesExhausted={onStoriesExhausted}
+      onStoryLikeUpdate={onStoryLikeUpdate}
       t={t}
     />
   );
@@ -106,6 +112,7 @@ function HomeStoryRingsProvider({
   locale: Locale;
 }) {
   const pathname = usePathname();
+  const { apiToken } = useAuth();
   const openingRef = useRef(false);
   const chainTilesRef = useRef<HomeStoryRingTile[] | null>(null);
   const awaitingProfileRouteRef = useRef(false);
@@ -153,7 +160,7 @@ function HomeStoryRingsProvider({
 
   const loadStoriesForTile = useCallback(
     async (tile: HomeStoryRingTile): Promise<ViewerSession | null> => {
-      const data = await fetchEmployeeStories(tile.slug, locale);
+      const data = await fetchEmployeeStories(tile.slug, locale, apiToken);
       if (!data?.stories.length) return null;
       const stories = mapEmployeeStoriesForViewer(data.stories);
       const storyIndex = resolveStoryStartIndex(stories, tile.previewStoryId);
@@ -170,8 +177,18 @@ function HomeStoryRingsProvider({
         chainEnabled: false,
       };
     },
-    [locale, tiles]
+    [apiToken, locale, tiles]
   );
+
+  const onStoryLikeUpdate = useCallback((storyId: string, update: StoryLikeUiState) => {
+    setSession((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        stories: patchStoryLikeOnViewerItems(prev.stories, storyId, update),
+      };
+    });
+  }, []);
 
   const withOpeningGuard = useCallback(
     async (employeeId: string | null, task: () => Promise<void>) => {
@@ -273,6 +290,7 @@ function HomeStoryRingsProvider({
         }}
         onStoryIndexChange={onStoryIndexChange}
         onStoriesExhausted={session?.chainEnabled ? onStoriesExhausted : undefined}
+        onStoryLikeUpdate={onStoryLikeUpdate}
       />
     </HomeStoryRingsContext.Provider>
   );

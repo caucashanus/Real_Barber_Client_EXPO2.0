@@ -10,7 +10,27 @@ export type EmployeeStoryViewerItem = {
   textPosition: StoryTextPosition | null;
   caption: string | null;
   backgroundColor: string | null;
+  likesCount: number;
+  likedByMe: boolean;
 };
+
+export type StoryLikeUiState = {
+  likedByMe: boolean;
+  likesCount: number;
+};
+
+export function patchStoryLikeOnViewerItems(
+  stories: EmployeeStoryViewerItem[],
+  storyId: string,
+  update: StoryLikeUiState
+): EmployeeStoryViewerItem[] {
+  return stories.map((s) => (s.id === storyId ? { ...s, ...update } : s));
+}
+
+function normalizeLikesCount(value: number | null | undefined): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return 0;
+  return Math.max(0, Math.floor(value));
+}
 
 export function isEmployeeStoryVideo(
   mediaType: string | null | undefined,
@@ -42,6 +62,8 @@ export function mapEmployeeStoriesForViewer(
       textPosition: textContent ? parseStoryTextPosition(story.textPosition) : null,
       caption: story.caption?.trim() || null,
       backgroundColor: bg || null,
+      likesCount: normalizeLikesCount(story.likesCount),
+      likedByMe: story.likedByMe === true,
     };
   });
 }

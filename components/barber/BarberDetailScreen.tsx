@@ -23,6 +23,7 @@ import {
   useDetailScrollContentClassName,
   useDetailTopHeader,
 } from '@/contexts/DetailScreenLayoutContext';
+import { useAuth } from '@/contexts/AuthContext';
 import { useOptionalHomeStoryRings } from '@/contexts/HomeStoryRingsContext';
 import { useHomeTabScrollSync } from '@/hooks/useHomeTabScrollSync';
 import { useBarberDetailScreen } from '@/hooks/useBarberDetailScreen';
@@ -64,8 +65,10 @@ import { showIsNew } from '@/utils/crmIsNew';
 import { resolveEmployeeBirthdayBadgeForProfile } from '@/utils/employeeBirthday';
 import {
   mapEmployeeStoriesForViewer,
+  patchStoryLikeOnViewerItems,
   resolveStoryStartIndex,
   type EmployeeStoryViewerItem,
+  type StoryLikeUiState,
 } from '@/utils/employeeStories';
 import { buildTeamProfileNavSections } from '@/utils/buildTeamProfileNavSections';
 import { barberDetailHref } from '@/constants/profileDetailRoutes';
@@ -153,6 +156,7 @@ export default function BarberDetailScreen() {
   const storyDeepLinkHandledRef = useRef(false);
   const storyMaxViewedIndexRef = useRef(0);
   const homeStoryRings = useOptionalHomeStoryRings();
+  const { apiToken } = useAuth();
 
   useFocusEffect(
     useCallback(() => {
@@ -226,10 +230,14 @@ export default function BarberDetailScreen() {
 
   const fetchMappedEmployeeStories = useCallback(async () => {
     if (!employeeSlug) return null;
-    const payload = await fetchEmployeeStories(employeeSlug, locale);
+    const payload = await fetchEmployeeStories(employeeSlug, locale, apiToken);
     if (!payload?.stories.length) return null;
     return mapEmployeeStoriesForViewer(payload.stories);
-  }, [employeeSlug, locale]);
+  }, [apiToken, employeeSlug, locale]);
+
+  const handleStoryLikeUpdate = useCallback((storyId: string, update: StoryLikeUiState) => {
+    setStoryViewerStories((prev) => patchStoryLikeOnViewerItems(prev, storyId, update));
+  }, []);
 
   const openEmployeeStories = useCallback(async () => {
     const mapped = await fetchMappedEmployeeStories();
@@ -240,7 +248,7 @@ export default function BarberDetailScreen() {
     async (highlight: NormalizedEmployeeHighlight) => {
       setHighlightLoadingId(highlight.id);
       try {
-        const payload = await fetchHighlightStories(highlight.id, locale);
+        const payload = await fetchHighlightStories(highlight.id, locale, apiToken);
         if (!payload?.stories.length) return;
         const cover =
           payload.highlight.coverUrl?.trim() || highlight.coverImageUrl;
@@ -253,7 +261,7 @@ export default function BarberDetailScreen() {
         setHighlightLoadingId(null);
       }
     },
-    [locale, openStoryViewer]
+    [apiToken, locale, openStoryViewer]
   );
 
   useEffect(() => {
@@ -587,6 +595,7 @@ export default function BarberDetailScreen() {
         highlightHeader={storyHighlightHeader}
         onClose={closeStoryViewer}
         onStoryIndexChange={handleStoryViewerIndexChange}
+        onStoryLikeUpdate={handleStoryLikeUpdate}
         t={t}
       />
 

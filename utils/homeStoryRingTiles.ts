@@ -89,7 +89,10 @@ export function indexHomeStoryRingTilesByEmployeeId(
   return index;
 }
 
-export async function loadHomeStoryRingTiles(locale: Locale): Promise<HomeStoryRingTile[]> {
-  const data = await fetchHomeStoryRings(locale);
+export async function loadHomeStoryRingTiles(
+  locale: Locale,
+  apiToken?: string | null
+): Promise<HomeStoryRingTile[]> {
+  const data = await fetchHomeStoryRings(locale, apiToken);
   return buildHomeStoryRingTiles(data.rings, locale);
 }

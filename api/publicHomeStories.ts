@@ -16,6 +16,9 @@ export type HomeStoryRingPreviewRaw = {
   publishedAt?: string | null;
   mediaType?: string | null;
   thumbnailUrl?: string | null;
+  likesCount?: number | null;
+  likedByMe?: boolean | null;
+  isViewed?: boolean | null;
 };
 
 export type HomeStoryRingItemRaw = {
@@ -25,6 +28,7 @@ export type HomeStoryRingItemRaw = {
 
 export type HomeStoryRingsResponse = {
   rings: HomeStoryRingItemRaw[];
+  meta?: { authenticated?: boolean };
 };
 
 export type EmployeeStoryItemRaw = {
@@ -40,12 +44,24 @@ export type EmployeeStoryItemRaw = {
   textPosition?: string | null;
   caption?: string | null;
   backgroundColor?: string | null;
+  likesCount?: number | null;
+  likedByMe?: boolean | null;
+  isViewed?: boolean | null;
 };
 
 export type EmployeeStoriesResponse = {
   employee: HomeStoryRingEmployeeRaw;
   stories: EmployeeStoryItemRaw[];
+  meta?: { authenticated?: boolean };
 };
+
+function publicStoryHeaders(apiToken?: string | null): HeadersInit {
+  const token = apiToken?.trim();
+  return {
+    Accept: 'application/json',
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+}
 
 async function parseJson<T>(res: Response): Promise<T | null> {
   if (!res.ok) return null;
@@ -54,11 +70,14 @@ async function parseJson<T>(res: Response): Promise<T | null> {
   return JSON.parse(text) as T;
 }
 
-export async function fetchHomeStoryRings(locale: string): Promise<HomeStoryRingsResponse> {
+export async function fetchHomeStoryRings(
+  locale: string,
+  apiToken?: string | null
+): Promise<HomeStoryRingsResponse> {
   const res = await fetch(
     `${CRM_BASE}/api/public/home-story-rings?locale=${encodeURIComponent(locale)}`,
     {
-      headers: { Accept: 'application/json' },
+      headers: publicStoryHeaders(apiToken),
       cache: 'no-store',
     }
   );
@@ -89,11 +108,12 @@ function normalizeHighlightStoryItems(stories: EmployeeStoryItemRaw[]): Employee
 /** GET /api/highlights/{id} — parita web BFF (CRM, ne `/api/public/...`). */
 export async function fetchHighlightStories(
   highlightId: string,
-  locale: string
+  locale: string,
+  apiToken?: string | null
 ): Promise<HighlightStoriesResponse | null> {
   const res = await fetch(
     `${CRM_BASE}/api/highlights/${encodeURIComponent(highlightId)}?locale=${encodeURIComponent(locale)}`,
-    { headers: { Accept: 'application/json' }, cache: 'no-store' }
+    { headers: publicStoryHeaders(apiToken), cache: 'no-store' }
   );
   const data = await parseJson<PublicHighlightDetailResponse>(res);
   const stories = normalizeHighlightStoryItems(data?.stories ?? []);
@@ -110,12 +130,13 @@ export async function fetchHighlightStories(
 
 export async function fetchEmployeeStories(
   idOrSlug: string,
-  locale: string
+  locale: string,
+  apiToken?: string | null
 ): Promise<EmployeeStoriesResponse | null> {
   const res = await fetch(
     `${CRM_BASE}/api/public/employees/${encodeURIComponent(idOrSlug)}/stories?locale=${encodeURIComponent(locale)}`,
     {
-      headers: { Accept: 'application/json' },
+      headers: publicStoryHeaders(apiToken),
       cache: 'no-store',
     }
   );
