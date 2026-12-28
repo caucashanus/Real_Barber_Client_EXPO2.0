@@ -26,9 +26,14 @@ export type HomeStoryRingItemRaw = {
   preview: HomeStoryRingPreviewRaw;
 };
 
+export type HomeStoryRingsMeta = {
+  authenticated?: boolean;
+  unviewedRingCount?: number | null;
+};
+
 export type HomeStoryRingsResponse = {
   rings: HomeStoryRingItemRaw[];
-  meta?: { authenticated?: boolean };
+  meta?: HomeStoryRingsMeta;
 };
 
 export type EmployeeStoryItemRaw = {
@@ -82,8 +87,8 @@ export async function fetchHomeStoryRings(
     }
   );
   const data = await parseJson<HomeStoryRingsResponse>(res);
-  if (!data?.rings) return { rings: [] };
-  return { rings: data.rings };
+  if (!data?.rings) return { rings: [], meta: data?.meta };
+  return { rings: data.rings, meta: data.meta };
 }
 
 export type PublicHighlightDetailResponse = {

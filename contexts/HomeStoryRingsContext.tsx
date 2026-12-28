@@ -21,19 +21,24 @@ import { useTranslation } from '@/hooks/useTranslation';
 import {
   mapEmployeeStoriesForViewer,
   patchStoryLikeOnViewerItems,
-  resolveStoryStartIndex,
   type EmployeeStoryViewerItem,
   type StoryLikeUiState,
 } from '@/utils/employeeStories';
-import { markEmployeeStoryTraySeen } from '@/utils/employeeStoryRingSeen';
+import {
+  firstUnviewedStoryTrayIndex,
+  getEmployeeStoryViewsSnapshot,
+  hydrateEmployeeStoryViews,
+  persistStoryTrayViews,
+  storyIdsForTrayRange,
+  subscribeEmployeeStoryViews,
+  syncKnownActiveStoryIds,
+} from '@/utils/employeeStoryViewState';
 import {
   indexHomeStoryRingTilesByEmployeeId,
+  loadHomeStoryRingTiles,
   type HomeStoryRingTile,
+  type HomeStoryRingsSyncPayload,
 } from '@/utils/homeStoryRingTiles';
-
-function shouldMarkStoryTraySeen(maxViewedIndex: number, storyCount: number): boolean {
-  return storyCount > 0 && maxViewedIndex >= storyCount - 1;
-}
 
 type OpenOptions = { chain?: boolean };
 
@@ -49,12 +54,15 @@ type ViewerSession = {
 type HomeStoryRingsContextValue = {
   tiles: HomeStoryRingTile[];
   tilesByEmployeeId: Record<string, HomeStoryRingTile>;
+  unviewedRingCount?: number;
   loadingEmployeeId: string | null;
   openStoriesFromTile: (tile: HomeStoryRingTile, options?: OpenOptions) => Promise<void>;
 };
 
 const HomeStoryRingsContext = createContext<HomeStoryRingsContextValue | null>(null);
-const HomeStoryTilesSyncContext = createContext<(tiles: HomeStoryRingTile[]) => void>(() => {});
+const HomeStoryTilesSyncContext = createContext<(payload: HomeStoryRingsSyncPayload) => void>(
+  () => {}
+);
 
 function HomeStoryViewerLayer({
   session,
@@ -105,10 +113,14 @@ function HomeStoryViewerLayer({
 function HomeStoryRingsProvider({
   children,
   tiles,
+  unviewedRingCount,
+  refreshHomeStoryRings,
   locale,
 }: {
   children: React.ReactNode;
   tiles: HomeStoryRingTile[];
+  unviewedRingCount?: number;
+  refreshHomeStoryRings?: () => Promise<void>;
   locale: Locale;
 }) {
   const pathname = usePathname();
@@ -121,6 +133,7 @@ function HomeStoryRingsProvider({
   const [chainAwaiting, setChainAwaiting] = useState(false);
   const [viewerObscured, setViewerObscured] = useState(false);
   const maxViewedStoryIndexRef = useRef(0);
+  const sessionInitialStoryIndexRef = useRef(0);
 
   const resetMaxViewed = useCallback((index: number) => {
     maxViewedStoryIndexRef.current = index;
@@ -130,18 +143,28 @@ function HomeStoryRingsProvider({
     maxViewedStoryIndexRef.current = Math.max(maxViewedStoryIndexRef.current, index);
   }, []);
 
-  const markSessionTraySeenIfComplete = useCallback((completed: ViewerSession) => {
-    if (
-      !shouldMarkStoryTraySeen(maxViewedStoryIndexRef.current, completed.stories.length)
-    ) {
-      return;
-    }
-    void markEmployeeStoryTraySeen(
-      completed.author.employeeId,
-      completed.previewStoryId,
-      completed.stories
-    );
-  }, []);
+  const markSessionStoriesViewed = useCallback(
+    async (completed: ViewerSession) => {
+      const orderedIds = completed.stories.map((s) => s.id);
+      const toIndex = Math.max(maxViewedStoryIndexRef.current, completed.storyIndex);
+      const viewedIds = storyIdsForTrayRange(
+        orderedIds,
+        sessionInitialStoryIndexRef.current,
+        toIndex
+      );
+      if (viewedIds.length === 0) return;
+      await persistStoryTrayViews(apiToken, completed.author.employeeId, viewedIds, orderedIds);
+    },
+    [apiToken]
+  );
+
+  const finalizeViewerSession = useCallback(
+    async (completed: ViewerSession | null) => {
+      if (completed) await markSessionStoriesViewed(completed);
+      await refreshHomeStoryRings?.();
+    },
+    [markSessionStoriesViewed, refreshHomeStoryRings]
+  );
 
   useEffect(() => {
     if (!session || !viewerObscured) return;
@@ -163,7 +186,11 @@ function HomeStoryRingsProvider({
       const data = await fetchEmployeeStories(tile.slug, locale, apiToken);
       if (!data?.stories.length) return null;
       const stories = mapEmployeeStoriesForViewer(data.stories);
-      const storyIndex = resolveStoryStartIndex(stories, tile.previewStoryId);
+      const storyIds = stories.map((s) => s.id);
+      await hydrateEmployeeStoryViews();
+      const store = getEmployeeStoryViewsSnapshot();
+      syncKnownActiveStoryIds(tile.employeeId, storyIds);
+      const storyIndex = firstUnviewedStoryTrayIndex(store, tile.employeeId, storyIds);
       return {
         author: {
           employeeId: tile.employeeId,
@@ -211,6 +238,7 @@ function HomeStoryRingsProvider({
         const nextSession = await loadStoriesForTile(tile);
         if (!nextSession) return;
         chainTilesRef.current = options?.chain ? tiles : null;
+        sessionInitialStoryIndexRef.current = nextSession.storyIndex;
         resetMaxViewed(nextSession.storyIndex);
         setSession({ ...nextSession, chainEnabled: Boolean(options?.chain) });
       });
@@ -220,14 +248,14 @@ function HomeStoryRingsProvider({
 
   const closeViewer = useCallback(() => {
   setSession((prev) => {
-      if (prev) markSessionTraySeenIfComplete(prev);
+      void finalizeViewerSession(prev);
       return null;
     });
     chainTilesRef.current = null;
     setChainAwaiting(false);
     setViewerObscured(false);
     awaitingProfileRouteRef.current = false;
-  }, [markSessionTraySeenIfComplete]);
+  }, [finalizeViewerSession]);
 
   const onStoryIndexChange = useCallback((index: number) => {
     bumpMaxViewed(index);
@@ -250,10 +278,12 @@ function HomeStoryRingsProvider({
     await withOpeningGuard(nextTile.employeeId, async () => {
       setChainAwaiting(true);
       try {
-        if (prevSession) markSessionTraySeenIfComplete(prevSession);
+        if (prevSession) await markSessionStoriesViewed(prevSession);
+        await refreshHomeStoryRings?.();
         const nextSession = await loadStoriesForTile(nextTile);
         if (!nextSession) closeViewer();
         else {
+          sessionInitialStoryIndexRef.current = nextSession.storyIndex;
           resetMaxViewed(nextSession.storyIndex);
           setSession({ ...nextSession, chainTileIndex: nextTileIndex, chainEnabled: true });
         }
@@ -264,15 +294,22 @@ function HomeStoryRingsProvider({
   }, [
     closeViewer,
     loadStoriesForTile,
-    markSessionTraySeenIfComplete,
+    markSessionStoriesViewed,
     resetMaxViewed,
+    refreshHomeStoryRings,
     session,
     withOpeningGuard,
   ]);
 
   const value = useMemo(
-    () => ({ tiles, tilesByEmployeeId, loadingEmployeeId, openStoriesFromTile }),
-    [loadingEmployeeId, openStoriesFromTile, tiles, tilesByEmployeeId]
+    () => ({
+      tiles,
+      tilesByEmployeeId,
+      unviewedRingCount,
+      loadingEmployeeId,
+      openStoriesFromTile,
+    }),
+    [loadingEmployeeId, openStoriesFromTile, tiles, tilesByEmployeeId, unviewedRingCount]
   );
 
   return (
@@ -316,30 +353,58 @@ export function HomeStoryRingsScope({
   children: React.ReactNode;
   fetchTiles?: boolean;
 }) {
-  const { tiles: fetched } = useHomeStoryRingTiles(locale, { enabled: fetchTiles });
-  const [synced, setSynced] = useState<HomeStoryRingTile[]>([]);
-  const tiles = fetchTiles ? fetched : synced;
+  const { apiToken } = useAuth();
+  const {
+    tiles: fetchedTiles,
+    unviewedRingCount: fetchedUnviewedRingCount,
+    refresh: refreshFetched,
+  } = useHomeStoryRingTiles(locale, { enabled: fetchTiles });
+  const [synced, setSynced] = useState<HomeStoryRingsSyncPayload>({ tiles: [] });
+  const tiles = fetchTiles ? fetchedTiles : synced.tiles;
+  const unviewedRingCount = fetchTiles ? fetchedUnviewedRingCount : synced.unviewedRingCount;
+
+  const refreshSynced = useCallback(async () => {
+    if (!apiToken?.trim()) return;
+    const result = await loadHomeStoryRingTiles(locale, apiToken);
+    setSynced(result);
+  }, [apiToken, locale]);
+
+  const refreshHomeStoryRings = fetchTiles ? refreshFetched : refreshSynced;
+
+  useEffect(() => {
+    return subscribeEmployeeStoryViews(() => {
+      void refreshHomeStoryRings();
+    });
+  }, [refreshHomeStoryRings]);
 
   return (
     <HomeStoryTilesSyncContext.Provider value={setSynced}>
-      <HomeStoryRingsProvider tiles={tiles} locale={locale}>
+      <HomeStoryRingsProvider
+        tiles={tiles}
+        unviewedRingCount={unviewedRingCount}
+        refreshHomeStoryRings={refreshHomeStoryRings}
+        locale={locale}>
         {children}
       </HomeStoryRingsProvider>
     </HomeStoryTilesSyncContext.Provider>
   );
 }
 
-export function HomeStoryRingsTileSync({ tiles }: { tiles: HomeStoryRingTile[] }) {
-  const syncTiles = useContext(HomeStoryTilesSyncContext);
+export function HomeStoryRingsTileSync({ payload }: { payload: HomeStoryRingsSyncPayload }) {
+  const syncPayload = useContext(HomeStoryTilesSyncContext);
   useEffect(() => {
-    syncTiles(tiles);
-  }, [syncTiles, tiles]);
+    syncPayload(payload);
+  }, [payload, syncPayload]);
   return null;
 }
 
 export function HomeStoryRingsFetchSync({ locale }: { locale: Locale }) {
-  const { tiles } = useHomeStoryRingTiles(locale);
-  return <HomeStoryRingsTileSync tiles={tiles} />;
+  const { tiles, unviewedRingCount, authenticated, refresh } = useHomeStoryRingTiles(locale);
+  return (
+    <HomeStoryRingsTileSync
+      payload={{ tiles, unviewedRingCount, ...(authenticated ? { authenticated } : {}) }}
+    />
+  );
 }
 
 /** @deprecated Alias — použij `HomeStoryRingsScope`. */

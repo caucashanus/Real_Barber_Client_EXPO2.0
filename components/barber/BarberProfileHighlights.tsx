@@ -1,7 +1,9 @@
 import React from 'react';
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 
-import HomeStoryRingAvatar from '@/components/home/stories/HomeStoryRingAvatar';
+import HomeStoryRingAvatar, {
+  STORY_RING_INNER_INSET_GAP_PX,
+} from '@/components/home/stories/HomeStoryRingAvatar';
 import ThemedText from '@/components/ThemedText';
 import type { TranslationKey } from '@/locales';
 import { fillTranslationParams } from '@/utils/fillTranslationParams';
@@ -26,6 +28,7 @@ function HighlightCover({ coverUri }: { coverUri: string }) {
       thumbUri={coverUri}
       size={EMPLOYEE_HIGHLIGHT_COVER_SIZE_PX}
       ringWidth={HIGHLIGHT_RING_WIDTH}
+      innerInsetGap={STORY_RING_INNER_INSET_GAP_PX}
     />
   );
 }

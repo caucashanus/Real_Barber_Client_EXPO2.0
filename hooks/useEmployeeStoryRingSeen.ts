@@ -1,31 +1,32 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 
 import type { HomeStoryRingVariant } from '@/components/home/stories/HomeStoryRingAvatar';
-import {
-  getEmployeeStoryRingSeenSnapshot,
-  hydrateEmployeeStoryRingSeen,
-  isEmployeeStoryRingUnseen,
-  markEmployeeStoryTraySeen,
-  subscribeEmployeeStoryRingSeen,
-  type EmployeeStoryRingSeenMap,
-} from '@/utils/employeeStoryRingSeen';
 import type { EmployeeStoryViewerItem } from '@/utils/employeeStories';
+import {
+  employeeStoryRingHasUnviewed,
+  getEmployeeStoryViewsSnapshot,
+  hydrateEmployeeStoryViews,
+  markEmployeeStoriesViewed,
+  subscribeEmployeeStoryViews,
+  syncKnownActiveStoryIds,
+  type EmployeeStoryViewsStore,
+} from '@/utils/employeeStoryViewState';
 
 export function useEmployeeStoryRingSeen() {
-  const seen = useSyncExternalStore(
-    subscribeEmployeeStoryRingSeen,
-    getEmployeeStoryRingSeenSnapshot,
-    getEmployeeStoryRingSeenSnapshot
+  const store = useSyncExternalStore(
+    subscribeEmployeeStoryViews,
+    getEmployeeStoryViewsSnapshot,
+    getEmployeeStoryViewsSnapshot
   );
 
   useEffect(() => {
-    void hydrateEmployeeStoryRingSeen();
+    void hydrateEmployeeStoryViews();
   }, []);
 
   const isUnseen = useCallback(
     (employeeId: string, previewStoryId: string) =>
-      isEmployeeStoryRingUnseen(seen, employeeId, previewStoryId),
-    [seen]
+      employeeStoryRingHasUnviewed(store, employeeId, previewStoryId),
+    [store]
   );
 
   const variantFor = useCallback(
@@ -34,16 +35,22 @@ export function useEmployeeStoryRingSeen() {
     [isUnseen]
   );
 
-  const markTraySeen = useCallback(
-    async (
-      employeeId: string,
-      previewStoryId: string,
-      stories: Pick<EmployeeStoryViewerItem, 'id'>[]
-    ) => {
-      await markEmployeeStoryTraySeen(employeeId, previewStoryId, stories);
+  const syncActiveStoryIds = useCallback((employeeId: string, storyIds: string[]) => {
+    syncKnownActiveStoryIds(employeeId, storyIds);
+  }, []);
+
+  const markStoriesViewed = useCallback(
+    async (employeeId: string, storyIds: string[], activeStoryIds?: string[]) => {
+      await markEmployeeStoriesViewed(employeeId, storyIds, activeStoryIds);
     },
     []
   );
 
-  return { seen: seen as EmployeeStoryRingSeenMap, isUnseen, variantFor, markTraySeen };
+  return {
+    store: store as EmployeeStoryViewsStore,
+    isUnseen,
+    variantFor,
+    syncActiveStoryIds,
+    markStoriesViewed,
+  };
 }

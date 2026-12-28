@@ -100,6 +100,7 @@ export default function RealBarberHomeTab() {
     refreshing,
     error: todayTeamError,
     storyTiles,
+    storyUnviewedRingCount,
     refresh,
   } = useHomePage();
 
@@ -148,7 +149,9 @@ export default function RealBarberHomeTab() {
         onActiveCardsScrollRef.current = handler;
       }}>
       <View className="flex-1">
-        <HomeStoryRingsTileSync tiles={storyTiles} />
+        <HomeStoryRingsTileSync
+          payload={{ tiles: storyTiles, unviewedRingCount: storyUnviewedRingCount }}
+        />
         <VisitPlanHomeOnboardingRedirect />
         <ThemeScroller
           ref={scrollRef}

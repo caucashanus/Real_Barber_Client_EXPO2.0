@@ -66,7 +66,7 @@ import { resolveEmployeeBirthdayBadgeForProfile } from '@/utils/employeeBirthday
 import {
   mapEmployeeStoriesForViewer,
   patchStoryLikeOnViewerItems,
-  resolveStoryStartIndex,
+  resolveStoryIndexById,
   type EmployeeStoryViewerItem,
   type StoryLikeUiState,
 } from '@/utils/employeeStories';
@@ -78,7 +78,14 @@ import {
   sortedEmployeeHighlights,
   type NormalizedEmployeeHighlight,
 } from '@/utils/sortedEmployeeHighlights';
-import { markEmployeeStoryTraySeen } from '@/utils/employeeStoryRingSeen';
+import {
+  firstUnviewedStoryTrayIndex,
+  getEmployeeStoryViewsSnapshot,
+  hydrateEmployeeStoryViews,
+  persistStoryTrayViews,
+  storyIdsForTrayRange,
+  syncKnownActiveStoryIds,
+} from '@/utils/employeeStoryViewState';
 
 export default function BarberDetailScreen() {
   const { id, story: storyDeepLink } = useLocalSearchParams<{ id: string; story?: string }>();
@@ -155,6 +162,7 @@ export default function BarberDetailScreen() {
   const [highlightLoadingId, setHighlightLoadingId] = useState<string | null>(null);
   const storyDeepLinkHandledRef = useRef(false);
   const storyMaxViewedIndexRef = useRef(0);
+  const storySessionInitialIndexRef = useRef(0);
   const homeStoryRings = useOptionalHomeStoryRings();
   const { apiToken } = useAuth();
 
@@ -195,6 +203,7 @@ export default function BarberDetailScreen() {
 
   const openStoryViewer = useCallback(
     (stories: EmployeeStoryViewerItem[], startIndex: number, highlight?: EmployeeStoryHighlightHeader | null) => {
+      storySessionInitialIndexRef.current = startIndex;
       storyMaxViewedIndexRef.current = startIndex;
       setStoryViewerStories(stories);
       setStoryViewerIndex(startIndex);
@@ -210,23 +219,21 @@ export default function BarberDetailScreen() {
   }, []);
 
   const closeStoryViewer = useCallback(() => {
-    const isEmployeeTray =
-      !storyHighlightHeader && storyViewerStories.length > 0 && profileStoryPreviewId;
-    if (
-      isEmployeeTray &&
-      employee &&
-      storyMaxViewedIndexRef.current >= storyViewerStories.length - 1
-    ) {
-      void markEmployeeStoryTraySeen(employee.id, profileStoryPreviewId, storyViewerStories);
+    const isEmployeeTray = !storyHighlightHeader && storyViewerStories.length > 0;
+    if (isEmployeeTray && employee) {
+      const orderedIds = storyViewerStories.map((s) => s.id);
+      const viewedIds = storyIdsForTrayRange(
+        orderedIds,
+        storySessionInitialIndexRef.current,
+        storyMaxViewedIndexRef.current
+      );
+      if (viewedIds.length > 0) {
+        void persistStoryTrayViews(apiToken, employee.id, viewedIds, orderedIds);
+      }
     }
     setStoryViewerOpen(false);
     setStoryHighlightHeader(null);
-  }, [
-    employee,
-    profileStoryPreviewId,
-    storyHighlightHeader,
-    storyViewerStories,
-  ]);
+  }, [employee, storyHighlightHeader, storyViewerStories]);
 
   const fetchMappedEmployeeStories = useCallback(async () => {
     if (!employeeSlug) return null;
@@ -241,8 +248,14 @@ export default function BarberDetailScreen() {
 
   const openEmployeeStories = useCallback(async () => {
     const mapped = await fetchMappedEmployeeStories();
-    if (mapped) openStoryViewer(mapped, 0, null);
-  }, [fetchMappedEmployeeStories, openStoryViewer]);
+    if (!mapped || !employee) return;
+    const storyIds = mapped.map((s) => s.id);
+    await hydrateEmployeeStoryViews();
+    const store = getEmployeeStoryViewsSnapshot();
+    syncKnownActiveStoryIds(employee.id, storyIds);
+    const startIndex = firstUnviewedStoryTrayIndex(store, employee.id, storyIds);
+    openStoryViewer(mapped, startIndex, null);
+  }, [employee, fetchMappedEmployeeStories, openStoryViewer]);
 
   const openHighlightStories = useCallback(
     async (highlight: NormalizedEmployeeHighlight) => {
@@ -270,7 +283,7 @@ export default function BarberDetailScreen() {
     storyDeepLinkHandledRef.current = true;
     void fetchMappedEmployeeStories().then((mapped) => {
       if (!mapped) return;
-      openStoryViewer(mapped, resolveStoryStartIndex(mapped, storyId.trim()), null);
+      openStoryViewer(mapped, resolveStoryIndexById(mapped, storyId.trim()), null);
     });
   }, [employeeSlug, fetchMappedEmployeeStories, openStoryViewer, storyDeepLink]);
 

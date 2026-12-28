@@ -8,6 +8,7 @@ import { useHomeStoryRings } from '@/contexts/HomeStoryRingsContext';
 import { useEmployeeStoryRingSeen } from '@/hooks/useEmployeeStoryRingSeen';
 import type { TranslationKey } from '@/locales';
 import type { HomeStoryRingTile } from '@/utils/homeStoryRingTiles';
+import { homeStoryRingVariantForTile } from '@/utils/homeStoryRingTiles';
 import { fillTranslationParams } from '@/utils/fillTranslationParams';
 import {
   CAROUSEL_BLEED_OUTER_CLASSNAME,
@@ -24,11 +25,11 @@ type Props = {
 };
 
 export default function HomeStoryRingsSection({ t, className = '' }: Props) {
-  const { tiles, loadingEmployeeId, openStoriesFromTile } = useHomeStoryRings();
-  const { variantFor } = useEmployeeStoryRingSeen();
+  const { tiles, unviewedRingCount, loadingEmployeeId, openStoriesFromTile } = useHomeStoryRings();
+  const { store } = useEmployeeStoryRingSeen();
 
   const renderItem = useCallback<ListRenderItem<HomeStoryRingTile>>(
-    ({ item }) => {
+    ({ item, index: ringIndex }) => {
       const disabled = loadingEmployeeId != null;
       const label = fillTranslationParams(t('homeStoryRingLabel'), { name: item.name });
       return (
@@ -42,7 +43,7 @@ export default function HomeStoryRingsSection({ t, className = '' }: Props) {
           <HomeStoryRingAvatar
             thumbUri={item.thumb}
             size={RING_SIZE}
-            variant={variantFor(item.employeeId, item.previewStoryId)}
+            variant={homeStoryRingVariantForTile(ringIndex, unviewedRingCount, store, item)}
           />
           <ThemedText className="mt-2 w-full text-center text-xs font-semibold leading-tight" numberOfLines={2}>
             {item.name}
@@ -50,7 +51,7 @@ export default function HomeStoryRingsSection({ t, className = '' }: Props) {
         </Pressable>
       );
     },
-    [loadingEmployeeId, openStoriesFromTile, t, variantFor]
+    [loadingEmployeeId, openStoriesFromTile, store, t, unviewedRingCount]
   );
 
   if (tiles.length === 0) return null;
@@ -65,6 +66,7 @@ export default function HomeStoryRingsSection({ t, className = '' }: Props) {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={{ paddingHorizontal: SITE_CAROUSEL_PAGE_GUTTER_PX }}
           renderItem={renderItem}
+          extraData={{ store, unviewedRingCount }}
         />
       </View>
     </Section>

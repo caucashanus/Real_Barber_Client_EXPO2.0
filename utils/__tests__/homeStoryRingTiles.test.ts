@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import {
   buildHomeStoryRingTiles,
+  homeStoryRingVariantForIndex,
+  homeStoryRingVariantForTile,
   indexHomeStoryRingTilesByEmployeeId,
+  normalizeUnviewedRingCount,
   slugFromEmployeeWebUrl,
 } from '@/utils/homeStoryRingTiles';
 import type { HomeStoryRingItemRaw } from '@/api/publicHomeStories';
@@ -62,6 +65,37 @@ describe('buildHomeStoryRingTiles', () => {
     const tiles = buildHomeStoryRingTiles([baseRing()], 'en');
     expect(tiles[0]?.slug).toBe('jan-novak');
     expect(tiles[0]?.name).toBe('Jan Novak EN');
+  });
+});
+
+describe('homeStoryRingVariantForIndex', () => {
+  it('marks first N rings active from CRM meta', () => {
+    expect(homeStoryRingVariantForIndex(0, 2)).toBe('active');
+    expect(homeStoryRingVariantForIndex(1, 2)).toBe('active');
+    expect(homeStoryRingVariantForIndex(2, 2)).toBe('muted');
+  });
+});
+
+describe('homeStoryRingVariantForTile', () => {
+  it('grays ring when local tray fully viewed even inside CRM unviewed bucket', () => {
+    const store = {
+      emp: {
+        viewedStoryIds: ['a', 'b'],
+        activeStoryIds: ['a', 'b'],
+      },
+    };
+    const tile = {
+      employeeId: 'emp',
+      previewStoryId: 'b',
+    };
+    expect(homeStoryRingVariantForTile(0, 5, store, tile)).toBe('muted');
+  });
+});
+
+describe('normalizeUnviewedRingCount', () => {
+  it('rejects invalid values', () => {
+    expect(normalizeUnviewedRingCount(-1)).toBeUndefined();
+    expect(normalizeUnviewedRingCount(2.9)).toBe(2);
   });
 });
 

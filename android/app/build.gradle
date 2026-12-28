@@ -99,8 +99,8 @@ android {
         applicationId 'com.realbarber.client'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 108
-        versionName "2.4.6"
+        versionCode 109
+        versionName "2.4.7"
 
         manifestPlaceholders = [GOOGLE_MAPS_ANDROID_API_KEY: googleMapsAndroidApiKey]
 

@@ -53,6 +53,9 @@ export function useHomePage() {
   const [referral, setReferral] = useState<HomeReferralPromo | null>(null);
   const [members, setMembers] = useState<MergedTodayTeamMember[]>([]);
   const [storyTiles, setStoryTiles] = useState<HomeStoryRingTile[]>([]);
+  const [storyUnviewedRingCount, setStoryUnviewedRingCount] = useState<number | undefined>(
+    undefined
+  );
   const [homeReferenceDate, setHomeReferenceDate] = useState(today);
   const lastFetchedAtRef = useRef(0);
   const inflightRef = useRef<Promise<void> | null>(null);
@@ -95,10 +98,13 @@ export function useHomePage() {
         try {
           const [data, rings] = await Promise.all([
             getHome({ date: today, locale, apiToken }),
-            loadHomeStoryRingTiles(locale),
+            apiToken?.trim()
+              ? loadHomeStoryRingTiles(locale, apiToken)
+              : Promise.resolve({ tiles: [] as HomeStoryRingTile[] }),
           ]);
           applyHomeData(data);
-          setStoryTiles(rings);
+          setStoryTiles(rings.tiles);
+          setStoryUnviewedRingCount(rings.unviewedRingCount);
         } catch (e) {
           if (options?.force && lastFetchedAtRef.current === 0) {
             setMembers([]);
@@ -107,6 +113,7 @@ export function useHomePage() {
             setPosters([]);
             setReferral(null);
             setStoryTiles([]);
+            setStoryUnviewedRingCount(undefined);
           }
           if (!options?.silent) {
             setError(e instanceof Error ? e.message : 'Failed to load');
@@ -170,6 +177,7 @@ export function useHomePage() {
     posters,
     referral,
     storyTiles,
+    storyUnviewedRingCount,
     loading,
     refreshing,
     error,

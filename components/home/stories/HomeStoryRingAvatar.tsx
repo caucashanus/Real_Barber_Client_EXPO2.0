@@ -20,10 +20,15 @@ export const HOME_STORY_RING_GRADIENT_TO_TOP_RIGHT = {
 
 export type HomeStoryRingVariant = 'muted' | 'active';
 
+/** Parita web `bg-background` + `p-0.5` / `p-[3px]` mezi gradientem a fotkou. */
+export const STORY_RING_INNER_INSET_GAP_PX = 2;
+
 type Props = {
   thumbUri?: string;
   size: number;
   ringWidth?: number;
+  /** Druhý vnitřní kruh (mezera + `bg-muted` pod fotkou); chip/home ring = 0. */
+  innerInsetGap?: number;
   /** `active` — barevný Instagram ring u nevypršených story; `muted` — šedý (highlights apod.). */
   variant?: HomeStoryRingVariant;
   children?: React.ReactNode;
@@ -34,11 +39,21 @@ export default function HomeStoryRingAvatar({
   thumbUri,
   size,
   ringWidth = 3,
+  innerInsetGap = 0,
   variant = 'muted',
   children,
 }: Props) {
-  const inner = size - ringWidth * 2;
+  const ringInner = size - ringWidth * 2;
+  const inset = Math.max(0, innerInsetGap);
+  const faceSize = ringInner - inset * 2;
   const isActive = variant === 'active';
+
+  const face =
+    children ??
+    (thumbUri ? (
+      <Image source={{ uri: thumbUri }} style={{ width: faceSize, height: faceSize }} contentFit="cover" />
+    ) : null);
+
   return (
     <LinearGradient
       colors={isActive ? [...HOME_STORY_RING_ACTIVE_GRADIENT] : [...GRADIENT_MUTED]}
@@ -52,20 +67,40 @@ export default function HomeStoryRingAvatar({
         alignItems: 'center',
         justifyContent: 'center',
       }}>
-      <View
-        className="overflow-hidden bg-light-primary dark:bg-dark-primary"
-        style={{
-          width: inner,
-          height: inner,
-          borderRadius: inner / 2,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}>
-        {children ??
-          (thumbUri ? (
-            <Image source={{ uri: thumbUri }} style={{ width: inner, height: inner }} contentFit="cover" />
-          ) : null)}
-      </View>
+      {inset > 0 ? (
+        <View
+          className="bg-light-primary dark:bg-dark-primary"
+          style={{
+            width: ringInner,
+            height: ringInner,
+            borderRadius: ringInner / 2,
+            padding: inset,
+          }}>
+          <View
+            className="overflow-hidden bg-light-secondary dark:bg-dark-secondary"
+            style={{
+              width: faceSize,
+              height: faceSize,
+              borderRadius: faceSize / 2,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
+            {face}
+          </View>
+        </View>
+      ) : (
+        <View
+          className="overflow-hidden bg-light-primary dark:bg-dark-primary"
+          style={{
+            width: ringInner,
+            height: ringInner,
+            borderRadius: ringInner / 2,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}>
+          {face}
+        </View>
+      )}
     </LinearGradient>
   );
 }

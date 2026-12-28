@@ -68,10 +68,11 @@ export function mapEmployeeStoriesForViewer(
   });
 }
 
-export function resolveStoryStartIndex(
+/** Deep link `?story=uuid` — jiný vstup než tap na ring. */
+export function resolveStoryIndexById(
   stories: EmployeeStoryViewerItem[],
-  previewStoryId: string
+  storyId: string
 ): number {
-  const idx = stories.findIndex((s) => s.id === previewStoryId);
+  const idx = stories.findIndex((s) => s.id === storyId);
   return idx >= 0 ? idx : 0;
 }

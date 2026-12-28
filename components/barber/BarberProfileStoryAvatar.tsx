@@ -1,14 +1,17 @@
 import React from 'react';
 import { Pressable } from 'react-native';
 
-import HomeStoryRingAvatar from '@/components/home/stories/HomeStoryRingAvatar';
+import HomeStoryRingAvatar, {
+  STORY_RING_INNER_INSET_GAP_PX,
+} from '@/components/home/stories/HomeStoryRingAvatar';
 import Avatar from '@/components/Avatar';
 import { useEmployeeStoryRingSeen } from '@/hooks/useEmployeeStoryRingSeen';
 
 export const BARBER_PROFILE_AVATAR_OUTER_PX = 100;
 
 const RING_WIDTH = 3;
-const INNER_SIZE = BARBER_PROFILE_AVATAR_OUTER_PX - RING_WIDTH * 2;
+const RING_INNER_PX = BARBER_PROFILE_AVATAR_OUTER_PX - RING_WIDTH * 2;
+const FACE_SIZE_PX = RING_INNER_PX - STORY_RING_INNER_INSET_GAP_PX * 2;
 
 type Props = {
   employeeId: string;
@@ -45,8 +48,9 @@ export default function BarberProfileStoryAvatar({
       <HomeStoryRingAvatar
         size={BARBER_PROFILE_AVATAR_OUTER_PX}
         ringWidth={RING_WIDTH}
+        innerInsetGap={STORY_RING_INNER_INSET_GAP_PX}
         variant={previewId ? variantFor(employeeId, previewId) : 'active'}>
-        {avatar(INNER_SIZE)}
+        {avatar(FACE_SIZE_PX)}
       </HomeStoryRingAvatar>
     </Pressable>
   );

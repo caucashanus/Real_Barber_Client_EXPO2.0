@@ -7,6 +7,7 @@ import {
   indexHomeStoryRingTilesByEmployeeId,
   loadHomeStoryRingTiles,
   type HomeStoryRingTile,
+  type HomeStoryRingsLoadResult,
 } from '@/utils/homeStoryRingTiles';
 
 type Options = { enabled?: boolean };
@@ -14,13 +15,17 @@ type Options = { enabled?: boolean };
 export function useHomeStoryRingTiles(locale: Locale, options?: Options) {
   const enabled = options?.enabled !== false;
   const { apiToken } = useAuth();
-  const [tiles, setTiles] = useState<HomeStoryRingTile[]>([]);
+  const [payload, setPayload] = useState<HomeStoryRingsLoadResult>({ tiles: [] });
 
   const refresh = useCallback(async () => {
+    if (!apiToken?.trim()) {
+      setPayload({ tiles: [] });
+      return;
+    }
     try {
-      setTiles(await loadHomeStoryRingTiles(locale, apiToken));
+      setPayload(await loadHomeStoryRingTiles(locale, apiToken));
     } catch {
-      setTiles([]);
+      setPayload({ tiles: [] });
     }
   }, [apiToken, locale]);
 
@@ -31,9 +36,15 @@ export function useHomeStoryRingTiles(locale: Locale, options?: Options) {
   );
 
   const tilesByEmployeeId = useMemo(
-    () => indexHomeStoryRingTilesByEmployeeId(tiles),
-    [tiles]
+    () => indexHomeStoryRingTilesByEmployeeId(payload.tiles),
+    [payload.tiles]
   );
 
-  return { tiles, tilesByEmployeeId, refresh };
+  return {
+    tiles: payload.tiles,
+    unviewedRingCount: payload.unviewedRingCount,
+    authenticated: payload.authenticated,
+    tilesByEmployeeId,
+    refresh,
+  };
 }

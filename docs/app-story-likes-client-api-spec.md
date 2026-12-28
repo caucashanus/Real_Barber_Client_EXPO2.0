@@ -31,7 +31,28 @@ Neplatný Bearer u public GET → chování jako **guest** (ne 401 na celý requ
 | `preview.likedByMe` | ne | ano |
 | `preview.isViewed` | ne | ano (CRM) |
 | `meta.authenticated` | false | true |
+| `meta.unviewedRingCount` | ne | ano — prvních N ringů = neviděný pás (duhová); zbytek šedá; **ne** odvozovat z `preview.isViewed` |
+| `rings[]` pořadí | podle data náhledu | CRM přesune ringy s neviděným pásem nahoru (stabilně) |
 | Cache | veřejná (CDN TTL) | private, no-store |
+
+### Homepage ring — handoff app (pouze s Bearer)
+
+`GET /api/public/home-story-rings?locale=cs`  
+`Authorization: Bearer <ClientApiToken>` (client / employee / user token rozpoznaný CRM).
+
+**Nová / rozšířená pole**
+
+| Pole | Význam |
+|------|--------|
+| `meta.authenticated` | `true` — Bearer platný, personalizovaná odpověď. |
+| `meta.unviewedRingCount` | Celé číslo ≥ 0. Počet ringů **od začátku** `rings[]`, u kterých holič má v **celém pásu** ještě alespoň jednu neviděnou story. Ringy s indexem `0 … unviewedRingCount - 1` = skupina **A**; zbytek = skupina **B** (v pásu už vše viděné). |
+| `preview.likedByMe` | Olajkoval přihlášený user **tuto náhledovou** story (`preview.storyId`). |
+| `preview.isViewed` | User už viděl **jen** náhledovou story — **ne** celý ring. Pro barvu ringu **nepoužívat** (holič může mít `isViewed: true` na preview a přesto být ve skupině A). |
+| `preview.likesCount` | Beze změny — globální počet lajků na `preview.storyId`. |
+
+Na jednotlivých ringech **není** `hasUnviewed` ani `ringState` — jen pořadí v poli + `meta.unviewedRingCount`.
+
+**UI (Expo)** — `homeStoryRingVariantForIndex(ringIndex, meta.unviewedRingCount)`; pořadí = `tiles[]` z API (bez client sortu); po zavření vieweru `loadHomeStoryRingTiles(locale, apiToken)` znovu.
 
 ### Story holiče (hlavní viewer kanál)
 
